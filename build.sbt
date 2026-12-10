@@ -4,13 +4,13 @@ import uk.gov.hmrc.versioning.SbtGitVersioning.autoImport.majorVersion
 
 lazy val appName: String = "ctc-presentation-notification-frontend"
 
-ThisBuild / majorVersion := 0
-ThisBuild / scalaVersion := "3.5.0"
+ThisBuild / majorVersion      := 0
+ThisBuild / scalaVersion      := "3.5.0"
 ThisBuild / scalafmtOnCompile := true
 
 lazy val microservice = Project(appName, file("."))
   .enablePlugins(play.sbt.PlayScala, SbtDistributablesPlugin, ScalaxbPlugin)
-  .disablePlugins(JUnitXmlReportPlugin) //Required to prevent https://github.com/scalatest/scalatest/issues/1427
+  .disablePlugins(JUnitXmlReportPlugin) // Required to prevent https://github.com/scalatest/scalatest/issues/1427
   .settings(
     name := appName,
     RoutesKeys.routesImport ++= Seq("models._", "models.OptionBinder._"),
@@ -38,13 +38,13 @@ lazy val microservice = Project(appName, file("."))
       "-Wconf:msg=Flag .* set repeatedly:s",
       "-Wconf:src=src_managed/.*:s"
     ),
-    Assets / pipelineStages := Seq(digest),
+    Assets / pipelineStages   := Seq(digest),
     ThisBuild / useSuperShell := false
   )
   .settings(
-    Compile / scalaxb / scalaxbXsdSource := new File("./conf/xsd"),
+    Compile / scalaxb / scalaxbXsdSource       := new File("./conf/xsd"),
     Compile / scalaxb / scalaxbDispatchVersion := "1.1.3",
-    Compile / scalaxb / scalaxbPackageName := "generated"
+    Compile / scalaxb / scalaxbPackageName     := "generated"
   )
   .settings(CodeCoverageSettings.settings *)
 
