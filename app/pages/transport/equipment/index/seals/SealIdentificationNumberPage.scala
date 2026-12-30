@@ -31,4 +31,5 @@ case class SealIdentificationNumberPage(equipmentIndex: Index, sealIndex: Index)
 
   override def route(userAnswers: UserAnswers, departureId: String, mode: Mode): Option[Call] =
     Some(routes.SealIdentificationNumberController.onPageLoad(departureId, mode, equipmentIndex, sealIndex))
+
 }

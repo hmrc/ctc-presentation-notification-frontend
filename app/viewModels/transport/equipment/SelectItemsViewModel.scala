@@ -29,6 +29,7 @@ object SelectItemsViewModel {
 
     def apply(userAnswers: UserAnswers, selectedItem: Option[Item] = None): SelectItemsViewModel =
       SelectItemsViewModel(userAnswers, selectedItem)
+
   }
 
   def apply(userAnswers: UserAnswers, selectedItem: Option[Item] = None): SelectItemsViewModel = {
@@ -38,11 +39,9 @@ object SelectItemsViewModel {
       equipmentIndex <- 0 until userAnswers.get(EquipmentsSection).map(_.value.length).getOrElse(0)
       itemIndex      <- 0 until userAnswers.get(ItemsSection(Index(equipmentIndex))).map(_.value.length).getOrElse(0)
       itemToFilter   <- userAnswers.get(ItemPage(Index(equipmentIndex), Index(itemIndex)))
-    } yield itemToFilter).foldLeft(allItems) {
-      (items, itemToFilter) =>
-        items.filterNot(_ == itemToFilter)
-    }
+    } yield itemToFilter).foldLeft(allItems)((items, itemToFilter) => items.filterNot(_ == itemToFilter))
 
     SelectItemsViewModel(SelectableList(filteredList ++ selectedItem.toSeq))
   }
+
 }

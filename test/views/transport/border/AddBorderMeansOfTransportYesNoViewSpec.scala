@@ -29,19 +29,21 @@ class AddBorderMeansOfTransportYesNoViewSpec extends YesNoViewBehaviours {
 
   override val prefix: String = "transport.border.addBorderMeansOfTransportYesNo"
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithSectionCaption("Border means of transport")
+  behave.like(pageWithSectionCaption("Border means of transport"))
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent("p", "This is the means of transport used from a UK port or airport to another customs territory.")
+  behave.like(
+    pageWithContent("p", "This is the means of transport used from a UK port or airport to another customs territory.")
+  )
 
-  behave like pageWithHint("Adding identification is optional.")
+  behave.like(pageWithHint("Adding identification is optional."))
 
-  behave like pageWithRadioItems()
+  behave.like(pageWithRadioItems())
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

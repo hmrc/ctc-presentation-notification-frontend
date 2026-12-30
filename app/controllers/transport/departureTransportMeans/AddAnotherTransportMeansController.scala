@@ -36,14 +36,14 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class AddAnotherTransportMeansController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  actions: Actions,
-  formProvider: AddAnotherFormProvider,
-  val controllerComponents: MessagesControllerComponents,
-  view: AddAnotherTransportMeansView,
-  viewModelProvider: AddAnotherTransportMeansViewModelProvider,
-  navigatorProvider: DepartureTransportMeansGroupNavigatorProvider
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    actions: Actions,
+    formProvider: AddAnotherFormProvider,
+    val controllerComponents: MessagesControllerComponents,
+    view: AddAnotherTransportMeansView,
+    viewModelProvider: AddAnotherTransportMeansViewModelProvider,
+    navigatorProvider: DepartureTransportMeansGroupNavigatorProvider
 )(implicit config: FrontendAppConfig, ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
@@ -65,8 +65,8 @@ class AddAnotherTransportMeansController @Inject() (
       }
   }
 
-  def onSubmit(departureId: String, mode: Mode): Action[AnyContent] = actions.requireData(departureId).async {
-    implicit request =>
+  def onSubmit(departureId: String, mode: Mode): Action[AnyContent] =
+    actions.requireData(departureId).async { implicit request =>
       val viewModel = viewModelProvider(request.userAnswers, departureId, mode)
       form(viewModel)
         .bindFromRequest()
@@ -74,13 +74,13 @@ class AddAnotherTransportMeansController @Inject() (
           formWithErrors => Future.successful(BadRequest(view(formWithErrors, viewModel))),
           value => redirect(departureId, mode, value, viewModel.nextIndex)
         )
-  }
+    }
 
   private def redirect(
-    departureId: String,
-    mode: Mode,
-    value: Boolean,
-    nextIndex: Index
+      departureId: String,
+      mode: Mode,
+      value: Boolean,
+      nextIndex: Index
   )(implicit request: MandatoryDataRequest[?]): Future[Result] =
     for {
       updatedAnswers <- Future.fromTry(request.userAnswers.set(AddAnotherTransportMeansPage, value))

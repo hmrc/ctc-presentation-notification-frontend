@@ -36,10 +36,12 @@ import scala.concurrent.Future
 
 class RemoveItemControllerSpec extends SpecBase with AppWithDefaultMockFixtures {
 
-  private val formProvider         = new YesNoFormProvider()
-  private val form                 = formProvider("transport.equipment.removeItem", equipmentIndex.display)
-  private val mode                 = NormalMode
-  private lazy val removeItemRoute = equipmentRoutes.RemoveItemController.onPageLoad(departureId, mode, equipmentIndex, itemIndex).url
+  private val formProvider = new YesNoFormProvider()
+  private val form         = formProvider("transport.equipment.removeItem", equipmentIndex.display)
+  private val mode         = NormalMode
+
+  private lazy val removeItemRoute =
+    equipmentRoutes.RemoveItemController.onPageLoad(departureId, mode, equipmentIndex, itemIndex).url
 
   private val item: Item = Item(1234, "desc")
 
@@ -73,7 +75,7 @@ class RemoveItemControllerSpec extends SpecBase with AppWithDefaultMockFixtures 
         )
 
         reset(mockSessionRepository)
-        when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+        when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
 
         val request = FakeRequest(POST, removeItemRoute)
           .withFormUrlEncodedBody(("value", "true"))
@@ -83,7 +85,9 @@ class RemoveItemControllerSpec extends SpecBase with AppWithDefaultMockFixtures 
         status(result) mustEqual SEE_OTHER
 
         redirectLocation(result).value mustEqual
-          controllers.transport.equipment.routes.ApplyAnotherItemController.onPageLoad(departureId, mode, equipmentIndex).url
+          controllers.transport.equipment.routes.ApplyAnotherItemController
+            .onPageLoad(departureId, mode, equipmentIndex)
+            .url
 
         val userAnswersCaptor: ArgumentCaptor[UserAnswers] = ArgumentCaptor.forClass(classOf[UserAnswers])
         verify(mockSessionRepository).set(userAnswersCaptor.capture())
@@ -99,7 +103,7 @@ class RemoveItemControllerSpec extends SpecBase with AppWithDefaultMockFixtures 
         )
 
         reset(mockSessionRepository)
-        when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+        when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
 
         val request = FakeRequest(POST, removeItemRoute)
           .withFormUrlEncodedBody(("value", "false"))
@@ -109,7 +113,9 @@ class RemoveItemControllerSpec extends SpecBase with AppWithDefaultMockFixtures 
         status(result) mustEqual SEE_OTHER
 
         redirectLocation(result).value mustEqual
-          controllers.transport.equipment.routes.ApplyAnotherItemController.onPageLoad(departureId, mode, equipmentIndex).url
+          controllers.transport.equipment.routes.ApplyAnotherItemController
+            .onPageLoad(departureId, mode, equipmentIndex)
+            .url
 
         val userAnswersCaptor: ArgumentCaptor[UserAnswers] = ArgumentCaptor.forClass(classOf[UserAnswers])
         verify(mockSessionRepository).set(userAnswersCaptor.capture())
@@ -165,4 +171,5 @@ class RemoveItemControllerSpec extends SpecBase with AppWithDefaultMockFixtures 
       redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

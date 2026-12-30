@@ -38,7 +38,8 @@ class DepartureTransportMeansGroupNavigatorSpec extends SpecBase with Generators
           navigator
             .nextPage(AddAnotherTransportMeansPage, userAnswers, departureId, mode)
             .mustEqual(
-              controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationController.onPageLoad(departureId, NormalMode, transportIndex)
+              controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationController
+                .onPageLoad(departureId, NormalMode, transportIndex)
             )
         }
 
@@ -50,11 +51,10 @@ class DepartureTransportMeansGroupNavigatorSpec extends SpecBase with Generators
             .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
         }
 
-        "to tech difficulties when AddAnotherTransportMeansPage does not exist" in {
+        "to tech difficulties when AddAnotherTransportMeansPage does not exist" in
           navigator
             .nextPage(AddAnotherTransportMeansPage, emptyUserAnswers, departureId, mode)
             .mustEqual(controllers.routes.ErrorController.technicalDifficulties())
-        }
       }
     }
 
@@ -68,7 +68,8 @@ class DepartureTransportMeansGroupNavigatorSpec extends SpecBase with Generators
           navigator
             .nextPage(AddAnotherTransportMeansPage, userAnswers, departureId, mode)
             .mustEqual(
-              controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationController.onPageLoad(departureId, NormalMode, transportIndex)
+              controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationController
+                .onPageLoad(departureId, NormalMode, transportIndex)
             )
         }
 
@@ -80,12 +81,12 @@ class DepartureTransportMeansGroupNavigatorSpec extends SpecBase with Generators
             .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
         }
 
-        "to tech difficulties when AddAnotherTransportMeansPage does not exist" in {
+        "to tech difficulties when AddAnotherTransportMeansPage does not exist" in
           navigator
             .nextPage(AddAnotherTransportMeansPage, emptyUserAnswers, departureId, mode)
             .mustEqual(controllers.routes.ErrorController.technicalDifficulties())
-        }
       }
     }
   }
+
 }

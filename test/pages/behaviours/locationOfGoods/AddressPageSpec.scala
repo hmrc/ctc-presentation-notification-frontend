@@ -30,4 +30,5 @@ class AddressPageSpec extends PageBehaviours {
 
     beRemovable[DynamicAddress](AddressPage)
   }
+
 }

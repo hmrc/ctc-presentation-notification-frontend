@@ -41,10 +41,12 @@ class InlandModeControllerSpec extends SpecBase with AppWithDefaultMockFixtures 
 
   private val inlandModes: Seq[InlandMode] = Seq(inland1, inland2)
 
-  private val formProvider                    = new EnumerableFormProvider()
-  private val form                            = formProvider[InlandMode]("transport.inlandModeOfTransport", inlandModes)
-  private val mode                            = NormalMode
-  private lazy val inlandModeOfTransportRoute = controllers.transport.routes.InlandModeController.onPageLoad(departureId, mode).url
+  private val formProvider = new EnumerableFormProvider()
+  private val form         = formProvider[InlandMode]("transport.inlandModeOfTransport", inlandModes)
+  private val mode         = NormalMode
+
+  private lazy val inlandModeOfTransportRoute =
+    controllers.transport.routes.InlandModeController.onPageLoad(departureId, mode).url
 
   private val mockTransportModeCodesService: TransportModeCodesService = mock[TransportModeCodesService]
 
@@ -98,7 +100,7 @@ class InlandModeControllerSpec extends SpecBase with AppWithDefaultMockFixtures 
 
     "must redirect to the next page when valid data is submitted" in {
 
-      when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+      when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
 
       setExistingUserAnswers(emptyUserAnswers)
 
@@ -155,4 +157,5 @@ class InlandModeControllerSpec extends SpecBase with AppWithDefaultMockFixtures 
       redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

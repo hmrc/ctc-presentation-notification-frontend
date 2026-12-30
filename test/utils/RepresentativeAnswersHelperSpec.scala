@@ -22,7 +22,12 @@ import models.Mode
 import org.scalacheck.Arbitrary.arbitrary
 import org.scalacheck.Gen
 import pages.ActingAsRepresentativePage
-import pages.representative.{AddRepresentativeContactDetailsYesNoPage, EoriPage, NamePage, RepresentativePhoneNumberPage}
+import pages.representative.{
+  AddRepresentativeContactDetailsYesNoPage,
+  EoriPage,
+  NamePage,
+  RepresentativePhoneNumberPage
+}
 
 class RepresentativeAnswersHelperSpec extends SpecBase with AppWithDefaultMockFixtures with Generators {
 
@@ -30,176 +35,161 @@ class RepresentativeAnswersHelperSpec extends SpecBase with AppWithDefaultMockFi
 
     "actingAsRepresentative" - {
       "must return None" - {
-        "when ActingAsRepresentativePage is undefined" in {
-          forAll(arbitrary[Mode]) {
-            mode =>
-              val helper = new RepresentativeAnswersHelper(emptyUserAnswers, departureId, mode)
-              val result = helper.actingAsRepresentative
-              result must not be defined
+        "when ActingAsRepresentativePage is undefined" in
+          forAll(arbitrary[Mode]) { mode =>
+            val helper = new RepresentativeAnswersHelper(emptyUserAnswers, departureId, mode)
+            val result = helper.actingAsRepresentative
+            result must not be defined
           }
-        }
       }
 
       "must return Some(Row)" - {
-        s"when Representative is defined" in {
-          forAll(arbitrary[Mode]) {
-            mode =>
-              val answers = emptyUserAnswers.setValue(ActingAsRepresentativePage, true)
-              val helper  = new RepresentativeAnswersHelper(answers, departureId, mode)
-              val result  = helper.actingAsRepresentative.get
+        s"when Representative is defined" in
+          forAll(arbitrary[Mode]) { mode =>
+            val answers = emptyUserAnswers.setValue(ActingAsRepresentativePage, true)
+            val helper  = new RepresentativeAnswersHelper(answers, departureId, mode)
+            val result  = helper.actingAsRepresentative.get
 
-              result.key.value mustEqual "Are you acting as a representative?"
-              result.value.value mustEqual "Yes"
-              val actions = result.actions.get.items
-              actions.size mustEqual 1
-              val action = actions.head
-              action.content.value mustEqual "Change"
-              action.href mustEqual controllers.routes.ActingAsRepresentativeController.onPageLoad(departureId, mode).url
-              action.visuallyHiddenText.get mustEqual "if you are acting as a representative"
-              action.id mustEqual "change-acting-as-representative"
+            result.key.value mustEqual "Are you acting as a representative?"
+            result.value.value mustEqual "Yes"
+            val actions = result.actions.get.items
+            actions.size mustEqual 1
+            val action = actions.head
+            action.content.value mustEqual "Change"
+            action.href mustEqual controllers.routes.ActingAsRepresentativeController.onPageLoad(departureId, mode).url
+            action.visuallyHiddenText.get mustEqual "if you are acting as a representative"
+            action.id mustEqual "change-acting-as-representative"
           }
-        }
       }
     }
 
     "eori" - {
       "must return None" - {
-        s"when Representative is undefined in departure data IE015/013" in {
-          forAll(arbitrary[Mode]) {
-            mode =>
-              val helper = new RepresentativeAnswersHelper(emptyUserAnswers, departureId, mode)
-              val result = helper.eori
+        s"when Representative is undefined in departure data IE015/013" in
+          forAll(arbitrary[Mode]) { mode =>
+            val helper = new RepresentativeAnswersHelper(emptyUserAnswers, departureId, mode)
+            val result = helper.eori
 
-              result must not be defined
+            result must not be defined
           }
-        }
       }
 
       "must return Some(Row)" - {
-        s"when Eori is answered" in {
-          forAll(arbitrary[Mode], Gen.alphaNumStr) {
-            (mode, eori) =>
-              val answers = emptyUserAnswers.setValue(EoriPage, eori)
-              val helper  = new RepresentativeAnswersHelper(answers, departureId, mode)
-              val result  = helper.eori.get
+        s"when Eori is answered" in
+          forAll(arbitrary[Mode], Gen.alphaNumStr) { (mode, eori) =>
+            val answers = emptyUserAnswers.setValue(EoriPage, eori)
+            val helper  = new RepresentativeAnswersHelper(answers, departureId, mode)
+            val result  = helper.eori.get
 
-              result.key.value mustEqual "EORI number or Trader Identification Number (TIN)"
-              result.value.value mustEqual eori
-              val actions = result.actions.get.items
-              actions.size mustEqual 1
-              val action = actions.head
-              action.content.value mustEqual "Change"
-              action.href mustEqual controllers.representative.routes.EoriController.onPageLoad(departureId, mode).url
-              action.visuallyHiddenText.get mustEqual "representative’s EORI number or Trader Identification Number (TIN)"
-              action.id mustEqual "change-representative-eori"
+            result.key.value mustEqual "EORI number or Trader Identification Number (TIN)"
+            result.value.value mustEqual eori
+            val actions = result.actions.get.items
+            actions.size mustEqual 1
+            val action = actions.head
+            action.content.value mustEqual "Change"
+            action.href mustEqual controllers.representative.routes.EoriController.onPageLoad(departureId, mode).url
+            action.visuallyHiddenText.get mustEqual "representative’s EORI number or Trader Identification Number (TIN)"
+            action.id mustEqual "change-representative-eori"
           }
-        }
       }
     }
 
     "addRepresentativeContactDetails" - {
       "must return None" - {
-        s"when Representative Contact is undefined" in {
-          forAll(arbitrary[Mode]) {
-            mode =>
-              val helper = new RepresentativeAnswersHelper(emptyUserAnswers, departureId, mode)
-              val result = helper.addRepresentativeContactDetails()
+        s"when Representative Contact is undefined" in
+          forAll(arbitrary[Mode]) { mode =>
+            val helper = new RepresentativeAnswersHelper(emptyUserAnswers, departureId, mode)
+            val result = helper.addRepresentativeContactDetails()
 
-              result must not be defined
+            result must not be defined
           }
-        }
       }
 
       "must return Some(Row)" - {
-        s"when Representative is defined" in {
-          forAll(arbitrary[Mode]) {
-            mode =>
-              val answers = emptyUserAnswers.setValue(AddRepresentativeContactDetailsYesNoPage, true)
-              val helper  = new RepresentativeAnswersHelper(answers, departureId, mode)
-              val result  = helper.addRepresentativeContactDetails().get
+        s"when Representative is defined" in
+          forAll(arbitrary[Mode]) { mode =>
+            val answers = emptyUserAnswers.setValue(AddRepresentativeContactDetailsYesNoPage, true)
+            val helper  = new RepresentativeAnswersHelper(answers, departureId, mode)
+            val result  = helper.addRepresentativeContactDetails().get
 
-              result.key.value mustEqual "Do you want to add your details?"
-              result.value.value mustEqual "Yes"
-              val actions = result.actions.get.items
-              actions.size mustEqual 1
-              val action = actions.head
-              action.content.value mustEqual "Change"
-              action.href mustEqual controllers.representative.routes.AddRepresentativeContactDetailsYesNoController.onPageLoad(departureId, mode).url
-              action.visuallyHiddenText.get mustEqual "if you want to add your details"
-              action.id mustEqual "change-add-contact-details"
+            result.key.value mustEqual "Do you want to add your details?"
+            result.value.value mustEqual "Yes"
+            val actions = result.actions.get.items
+            actions.size mustEqual 1
+            val action = actions.head
+            action.content.value mustEqual "Change"
+            action.href mustEqual controllers.representative.routes.AddRepresentativeContactDetailsYesNoController
+              .onPageLoad(departureId, mode)
+              .url
+            action.visuallyHiddenText.get mustEqual "if you want to add your details"
+            action.id mustEqual "change-add-contact-details"
           }
-        }
       }
     }
 
     "name" - {
       "must return None" - {
-        s"when Representative Contact is undefined in departure data IE015/013" in {
-          forAll(arbitrary[Mode]) {
-            mode =>
-              val helper = new RepresentativeAnswersHelper(emptyUserAnswers, departureId, mode)
-              val result = helper.name
+        s"when Representative Contact is undefined in departure data IE015/013" in
+          forAll(arbitrary[Mode]) { mode =>
+            val helper = new RepresentativeAnswersHelper(emptyUserAnswers, departureId, mode)
+            val result = helper.name
 
-              result must not be defined
+            result must not be defined
           }
-        }
       }
 
       "must return Some(Row)" - {
-        s"when Representative Contact name is answered" in {
-          forAll(arbitrary[Mode], Gen.alphaNumStr) {
-            (mode, name) =>
-              val answers = emptyUserAnswers.setValue(NamePage, name)
-              val helper  = new RepresentativeAnswersHelper(answers, departureId, mode)
-              val result  = helper.name.get
+        s"when Representative Contact name is answered" in
+          forAll(arbitrary[Mode], Gen.alphaNumStr) { (mode, name) =>
+            val answers = emptyUserAnswers.setValue(NamePage, name)
+            val helper  = new RepresentativeAnswersHelper(answers, departureId, mode)
+            val result  = helper.name.get
 
-              result.key.value mustEqual "Name"
-              result.value.value mustEqual name
-              val actions = result.actions.get.items
-              actions.size mustEqual 1
-              val action = actions.head
-              action.content.value mustEqual "Change"
-              action.href mustEqual controllers.representative.routes.NameController.onPageLoad(departureId, mode).url
-              action.visuallyHiddenText.get mustEqual "representative’s name"
-              action.id mustEqual "change-representative-name"
+            result.key.value mustEqual "Name"
+            result.value.value mustEqual name
+            val actions = result.actions.get.items
+            actions.size mustEqual 1
+            val action = actions.head
+            action.content.value mustEqual "Change"
+            action.href mustEqual controllers.representative.routes.NameController.onPageLoad(departureId, mode).url
+            action.visuallyHiddenText.get mustEqual "representative’s name"
+            action.id mustEqual "change-representative-name"
           }
-        }
       }
     }
 
     "phoneNumber" - {
       "must return None" - {
-        s"when Representative Contact is undefined in departure data IE015/013" in {
-          forAll(arbitrary[Mode]) {
-            mode =>
-              val helper = new RepresentativeAnswersHelper(emptyUserAnswers, departureId, mode)
-              val result = helper.phoneNumber
+        s"when Representative Contact is undefined in departure data IE015/013" in
+          forAll(arbitrary[Mode]) { mode =>
+            val helper = new RepresentativeAnswersHelper(emptyUserAnswers, departureId, mode)
+            val result = helper.phoneNumber
 
-              result must not be defined
+            result must not be defined
           }
-        }
       }
 
       "must return Some(Row)" - {
-        s"when Representative Contact is answered" in {
-          forAll(arbitrary[Mode], Gen.alphaNumStr) {
-            (mode, phoneNumber) =>
-              val answers = emptyUserAnswers.setValue(RepresentativePhoneNumberPage, phoneNumber)
-              val helper  = new RepresentativeAnswersHelper(answers, departureId, mode)
-              val result  = helper.phoneNumber.get
+        s"when Representative Contact is answered" in
+          forAll(arbitrary[Mode], Gen.alphaNumStr) { (mode, phoneNumber) =>
+            val answers = emptyUserAnswers.setValue(RepresentativePhoneNumberPage, phoneNumber)
+            val helper  = new RepresentativeAnswersHelper(answers, departureId, mode)
+            val result  = helper.phoneNumber.get
 
-              result.key.value mustEqual "Phone number"
-              result.value.value mustEqual phoneNumber
-              val actions = result.actions.get.items
-              actions.size mustEqual 1
-              val action = actions.head
-              action.content.value mustEqual "Change"
-              action.href mustEqual controllers.representative.routes.RepresentativePhoneNumberController.onPageLoad(departureId, mode).url
-              action.visuallyHiddenText.get mustEqual "representative’s phone number"
-              action.id mustEqual "change-representative-phone-number"
+            result.key.value mustEqual "Phone number"
+            result.value.value mustEqual phoneNumber
+            val actions = result.actions.get.items
+            actions.size mustEqual 1
+            val action = actions.head
+            action.content.value mustEqual "Change"
+            action.href mustEqual controllers.representative.routes.RepresentativePhoneNumberController
+              .onPageLoad(departureId, mode)
+              .url
+            action.visuallyHiddenText.get mustEqual "representative’s phone number"
+            action.id mustEqual "change-representative-phone-number"
           }
-        }
       }
     }
   }
+
 }

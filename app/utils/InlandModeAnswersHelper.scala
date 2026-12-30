@@ -17,16 +17,16 @@
 package utils
 
 import models.reference.TransportMode.InlandMode
-import models.{flagToBool, Mode, UserAnswers}
+import models.{Mode, UserAnswers, flagToBool}
 import pages.transport.{AddInlandModeOfTransportYesNoPage, InlandModePage}
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.Aliases.SummaryListRow
 import viewModels.Section
 
 class InlandModeAnswersHelper(
-  userAnswers: UserAnswers,
-  departureId: String,
-  mode: Mode
+    userAnswers: UserAnswers,
+    departureId: String,
+    mode: Mode
 )(implicit messages: Messages)
     extends AnswersHelper(userAnswers, departureId, mode) {
 
@@ -62,4 +62,5 @@ class InlandModeAnswersHelper(
     } else {
       None
     }
+
 }

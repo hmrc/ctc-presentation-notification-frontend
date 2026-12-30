@@ -34,14 +34,14 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class UnLocodeController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  formProvider: UnLocodeFormProvider,
-  actions: Actions,
-  val controllerComponents: MessagesControllerComponents,
-  navigator: LocationOfGoodsNavigator,
-  view: UnLocodeView,
-  service: UnLocodeService
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    formProvider: UnLocodeFormProvider,
+    actions: Actions,
+    val controllerComponents: MessagesControllerComponents,
+    navigator: LocationOfGoodsNavigator,
+    view: UnLocodeView,
+    service: UnLocodeService
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
@@ -49,18 +49,18 @@ class UnLocodeController @Inject() (
   private val prefix = "locationOfGoods.unLocode"
   private val form   = formProvider(prefix)
 
-  def onPageLoad(departureId: String, mode: Mode): Action[AnyContent] = actions.requireData(departureId).async {
-    implicit request =>
+  def onPageLoad(departureId: String, mode: Mode): Action[AnyContent] =
+    actions.requireData(departureId).async { implicit request =>
       val preparedForm = request.userAnswers
         .get(UnLocodePage) match {
         case None        => form
         case Some(value) => form.fill(value)
       }
       Future.successful(Ok(view(preparedForm, departureId, mode)))
-  }
+    }
 
-  def onSubmit(departureId: String, mode: Mode): Action[AnyContent] = actions.requireData(departureId).async {
-    implicit request =>
+  def onSubmit(departureId: String, mode: Mode): Action[AnyContent] =
+    actions.requireData(departureId).async { implicit request =>
       val boundForm = form.bindFromRequest()
       boundForm
         .fold(
@@ -74,15 +74,16 @@ class UnLocodeController @Inject() (
                 Future.successful(BadRequest(view(formWithErrors, departureId, mode)))
             }
         )
-  }
+    }
 
   private def redirect(
-    mode: Mode,
-    value: String,
-    departureId: String
+      mode: Mode,
+      value: String,
+      departureId: String
   )(implicit request: MandatoryDataRequest[?]): Future[Result] =
     for {
       updatedAnswers <- Future.fromTry(request.userAnswers.set(UnLocodePage, value))
       _              <- sessionRepository.set(updatedAnswers)
     } yield Redirect(navigator.nextPage(UnLocodePage, updatedAnswers, departureId, mode))
+
 }

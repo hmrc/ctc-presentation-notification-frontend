@@ -42,7 +42,11 @@ import services.DateTimeService
 
 import java.time.{LocalDate, LocalDateTime}
 
-class SubmissionServiceSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class SubmissionServiceSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val service = app.injector.instanceOf[SubmissionService]
 
@@ -138,65 +142,61 @@ class SubmissionServiceSpec extends SpecBase with AppWithDefaultMockFixtures wit
 
   "holderOfTransit" - {
     "must create holder of transit" - {
-      "when Address defined" in {
+      "when Address defined" in
         forAll(
           Gen.option(Gen.alphaNumStr),
           Gen.option(Gen.alphaNumStr),
           Gen.option(Gen.alphaNumStr),
           arbitrary[AddressType14]
-        ) {
-          (identificationNumber, tirHolderIdentificationNumber, name, address) =>
-            val holderOfTransit = HolderOfTheTransitProcedureType23(
-              identificationNumber = identificationNumber,
-              TIRHolderIdentificationNumber = tirHolderIdentificationNumber,
-              name = name,
-              ContactPerson = None,
-              Address = Some(address)
-            )
+        ) { (identificationNumber, tirHolderIdentificationNumber, name, address) =>
+          val holderOfTransit = HolderOfTheTransitProcedureType23(
+            identificationNumber = identificationNumber,
+            TIRHolderIdentificationNumber = tirHolderIdentificationNumber,
+            name = name,
+            ContactPerson = None,
+            Address = Some(address)
+          )
 
-            val result = service.holderOfTransit(holderOfTransit)
+          val result = service.holderOfTransit(holderOfTransit)
 
-            result mustEqual HolderOfTheTransitProcedureType13(
-              identificationNumber = identificationNumber,
-              TIRHolderIdentificationNumber = tirHolderIdentificationNumber,
-              name = name,
-              Address = Some(
-                AddressType14(
-                  streetAndNumber = address.streetAndNumber,
-                  postcode = address.postcode,
-                  city = address.city,
-                  country = address.country
-                )
+          result mustEqual HolderOfTheTransitProcedureType13(
+            identificationNumber = identificationNumber,
+            TIRHolderIdentificationNumber = tirHolderIdentificationNumber,
+            name = name,
+            Address = Some(
+              AddressType14(
+                streetAndNumber = address.streetAndNumber,
+                postcode = address.postcode,
+                city = address.city,
+                country = address.country
               )
             )
+          )
         }
-      }
 
-      "when Address undefined" in {
+      "when Address undefined" in
         forAll(
           Gen.option(Gen.alphaNumStr),
           Gen.option(Gen.alphaNumStr),
           Gen.option(Gen.alphaNumStr)
-        ) {
-          (identificationNumber, tirHolderIdentificationNumber, name) =>
-            val holderOfTransit = HolderOfTheTransitProcedureType23(
-              identificationNumber = identificationNumber,
-              TIRHolderIdentificationNumber = tirHolderIdentificationNumber,
-              name = name,
-              ContactPerson = None,
-              Address = None
-            )
+        ) { (identificationNumber, tirHolderIdentificationNumber, name) =>
+          val holderOfTransit = HolderOfTheTransitProcedureType23(
+            identificationNumber = identificationNumber,
+            TIRHolderIdentificationNumber = tirHolderIdentificationNumber,
+            name = name,
+            ContactPerson = None,
+            Address = None
+          )
 
-            val result = service.holderOfTransit(holderOfTransit)
+          val result = service.holderOfTransit(holderOfTransit)
 
-            result mustEqual HolderOfTheTransitProcedureType13(
-              identificationNumber = identificationNumber,
-              TIRHolderIdentificationNumber = tirHolderIdentificationNumber,
-              name = name,
-              Address = None
-            )
+          result mustEqual HolderOfTheTransitProcedureType13(
+            identificationNumber = identificationNumber,
+            TIRHolderIdentificationNumber = tirHolderIdentificationNumber,
+            name = name,
+            Address = None
+          )
         }
-      }
     }
   }
 
@@ -216,51 +216,47 @@ class SubmissionServiceSpec extends SpecBase with AppWithDefaultMockFixtures wit
 
     "when representative present in user answers" - {
       "must create representative" - {
-        "when contact person also present" in {
-          forAll(Gen.alphaNumStr, Gen.alphaNumStr, Gen.alphaNumStr) {
-            (eori, name, phoneNumber) =>
-              val userAnswers = emptyUserAnswers
-                .setValue(EoriPage, eori)
-                .setValue(AddRepresentativeContactDetailsYesNoPage, true)
-                .setValue(NamePage, name)
-                .setValue(RepresentativePhoneNumberPage, phoneNumber)
+        "when contact person also present" in
+          forAll(Gen.alphaNumStr, Gen.alphaNumStr, Gen.alphaNumStr) { (eori, name, phoneNumber) =>
+            val userAnswers = emptyUserAnswers
+              .setValue(EoriPage, eori)
+              .setValue(AddRepresentativeContactDetailsYesNoPage, true)
+              .setValue(NamePage, name)
+              .setValue(RepresentativePhoneNumberPage, phoneNumber)
 
-              val reads  = __.readNullableSafe[RepresentativeType06](service.representativeReads)
-              val result = userAnswers.data.as[Option[RepresentativeType06]](reads)
+            val reads  = __.readNullableSafe[RepresentativeType06](service.representativeReads)
+            val result = userAnswers.data.as[Option[RepresentativeType06]](reads)
 
-              result.value mustEqual
-                RepresentativeType06(
-                  identificationNumber = eori,
-                  status = "2",
-                  ContactPerson = Some(
-                    ContactPersonType03(
-                      name = name,
-                      phoneNumber = phoneNumber,
-                      eMailAddress = None
-                    )
+            result.value mustEqual
+              RepresentativeType06(
+                identificationNumber = eori,
+                status = "2",
+                ContactPerson = Some(
+                  ContactPersonType03(
+                    name = name,
+                    phoneNumber = phoneNumber,
+                    eMailAddress = None
                   )
                 )
+              )
           }
-        }
 
-        "when contact person not present" in {
-          forAll(Gen.alphaNumStr) {
-            eori =>
-              val userAnswers = emptyUserAnswers
-                .setValue(EoriPage, eori)
-                .setValue(AddRepresentativeContactDetailsYesNoPage, false)
+        "when contact person not present" in
+          forAll(Gen.alphaNumStr) { eori =>
+            val userAnswers = emptyUserAnswers
+              .setValue(EoriPage, eori)
+              .setValue(AddRepresentativeContactDetailsYesNoPage, false)
 
-              val reads  = __.readNullableSafe[RepresentativeType06](service.representativeReads)
-              val result = userAnswers.data.as[Option[RepresentativeType06]](reads)
+            val reads  = __.readNullableSafe[RepresentativeType06](service.representativeReads)
+            val result = userAnswers.data.as[Option[RepresentativeType06]](reads)
 
-              result.value mustEqual
-                RepresentativeType06(
-                  identificationNumber = eori,
-                  status = "2",
-                  ContactPerson = None
-                )
+            result.value mustEqual
+              RepresentativeType06(
+                identificationNumber = eori,
+                status = "2",
+                ContactPerson = None
+              )
           }
-        }
       }
     }
   }
@@ -622,7 +618,7 @@ class SubmissionServiceSpec extends SpecBase with AppWithDefaultMockFixtures wit
       import models.reference.transport.transportMeans.TransportMeansIdentification
       import pages.transport.departureTransportMeans._
 
-      "must create a departure transport means" in {
+      "must create a departure transport means" in
         forAll(arbitrary[TransportMeansIdentification], Gen.alphaNumStr, arbitrary[Nationality]) {
           (typeOfIdentification, identificationNumber, nationality) =>
             val userAnswers = emptyUserAnswers
@@ -630,8 +626,9 @@ class SubmissionServiceSpec extends SpecBase with AppWithDefaultMockFixtures wit
               .setValue(TransportMeansIdentificationNumberPage(transportIndex), identificationNumber)
               .setValue(TransportMeansNationalityPage(transportIndex), nationality)
 
-            val reads  = service.departureTransportMeansReads(transportIndex)
-            val result = userAnswers.getValue(TransportMeansSection(transportIndex)).as[DepartureTransportMeansType01](reads)
+            val reads = service.departureTransportMeansReads(transportIndex)
+            val result =
+              userAnswers.getValue(TransportMeansSection(transportIndex)).as[DepartureTransportMeansType01](reads)
 
             result mustEqual DepartureTransportMeansType01(
               sequenceNumber = 1,
@@ -640,36 +637,40 @@ class SubmissionServiceSpec extends SpecBase with AppWithDefaultMockFixtures wit
               nationality = nationality.code
             )
         }
-      }
     }
 
     "activeBorderTransportMeansReads" - {
       import models.reference.transport.border.active.Identification
       import pages.transport.border.active._
 
-      "must create an active border transport means" in {
-        forAll(arbitrary[CustomsOffice], arbitrary[Identification], Gen.alphaNumStr, arbitrary[Nationality], Gen.option(Gen.alphaNumStr)) {
-          (customsOffice, typeOfIdentification, identificationNumber, nationality, conveyanceReferenceNumber) =>
-            val userAnswers = emptyUserAnswers
-              .setValue(CustomsOfficeActiveBorderPage(activeIndex), customsOffice)
-              .setValue(IdentificationPage(activeIndex), typeOfIdentification)
-              .setValue(IdentificationNumberPage(activeIndex), identificationNumber)
-              .setValue(NationalityPage(activeIndex), nationality)
-              .setValue(ConveyanceReferenceNumberPage(activeIndex), conveyanceReferenceNumber)
+      "must create an active border transport means" in
+        forAll(
+          arbitrary[CustomsOffice],
+          arbitrary[Identification],
+          Gen.alphaNumStr,
+          arbitrary[Nationality],
+          Gen.option(Gen.alphaNumStr)
+        ) { (customsOffice, typeOfIdentification, identificationNumber, nationality, conveyanceReferenceNumber) =>
+          val userAnswers = emptyUserAnswers
+            .setValue(CustomsOfficeActiveBorderPage(activeIndex), customsOffice)
+            .setValue(IdentificationPage(activeIndex), typeOfIdentification)
+            .setValue(IdentificationNumberPage(activeIndex), identificationNumber)
+            .setValue(NationalityPage(activeIndex), nationality)
+            .setValue(ConveyanceReferenceNumberPage(activeIndex), conveyanceReferenceNumber)
 
-            val reads  = service.activeBorderTransportMeansReads(activeIndex)
-            val result = userAnswers.getValue(BorderActiveSection(activeIndex)).as[ActiveBorderTransportMeansType03](reads)
+          val reads = service.activeBorderTransportMeansReads(activeIndex)
+          val result =
+            userAnswers.getValue(BorderActiveSection(activeIndex)).as[ActiveBorderTransportMeansType03](reads)
 
-            result mustEqual ActiveBorderTransportMeansType03(
-              sequenceNumber = 1,
-              customsOfficeAtBorderReferenceNumber = customsOffice.id,
-              typeOfIdentification = typeOfIdentification.code,
-              identificationNumber = identificationNumber,
-              nationality = nationality.code,
-              conveyanceReferenceNumber = conveyanceReferenceNumber
-            )
+          result mustEqual ActiveBorderTransportMeansType03(
+            sequenceNumber = 1,
+            customsOfficeAtBorderReferenceNumber = customsOffice.id,
+            typeOfIdentification = typeOfIdentification.code,
+            identificationNumber = identificationNumber,
+            nationality = nationality.code,
+            conveyanceReferenceNumber = conveyanceReferenceNumber
+          )
         }
-      }
     }
 
     "placeOfLoadingReads" - {
@@ -711,7 +712,7 @@ class SubmissionServiceSpec extends SpecBase with AppWithDefaultMockFixtures wit
       import models.reference.transport.transportMeans.TransportMeansIdentification
       import pages.houseConsignment.index.departureTransportMeans._
 
-      "must create an active border transport means" in {
+      "must create an active border transport means" in
         forAll(
           arbitrary[TransportMeansIdentification],
           Gen.alphaNumStr,
@@ -720,7 +721,14 @@ class SubmissionServiceSpec extends SpecBase with AppWithDefaultMockFixtures wit
           Gen.alphaNumStr,
           arbitrary[Nationality]
         ) {
-          (typeOfIdentification1, identificationNumber1, nationality1, typeOfIdentification2, identificationNumber2, nationality2) =>
+          (
+              typeOfIdentification1,
+              identificationNumber1,
+              nationality1,
+              typeOfIdentification2,
+              identificationNumber2,
+              nationality2
+          ) =>
             val userAnswers = emptyUserAnswers
               .setValue(IdentificationPage(houseConsignmentIndex, Index(0)), typeOfIdentification1)
               .setValue(IdentificationNumberPage(houseConsignmentIndex, Index(0)), identificationNumber1)
@@ -729,8 +737,9 @@ class SubmissionServiceSpec extends SpecBase with AppWithDefaultMockFixtures wit
               .setValue(IdentificationNumberPage(houseConsignmentIndex, Index(1)), identificationNumber2)
               .setValue(CountryPage(houseConsignmentIndex, Index(1)), nationality2)
 
-            val reads  = service.houseConsignmentReads(houseConsignmentIndex)
-            val result = userAnswers.getValue(HouseConsignmentSection(houseConsignmentIndex)).as[HouseConsignmentType06](reads)
+            val reads = service.houseConsignmentReads(houseConsignmentIndex)
+            val result =
+              userAnswers.getValue(HouseConsignmentSection(houseConsignmentIndex)).as[HouseConsignmentType06](reads)
 
             result mustEqual HouseConsignmentType06(
               sequenceNumber = 1,
@@ -750,7 +759,7 @@ class SubmissionServiceSpec extends SpecBase with AppWithDefaultMockFixtures wit
               )
             )
         }
-      }
     }
   }
+
 }

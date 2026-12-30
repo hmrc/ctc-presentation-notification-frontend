@@ -24,18 +24,23 @@ import play.api.mvc.{ActionBuilder, AnyContent, Call}
 import javax.inject.Inject
 
 class Actions @Inject() (
-  identifierAction: IdentifierAction,
-  dataRetrievalActionProvider: DataRetrievalActionProvider,
-  dataRequiredAction: DataRequiredAction,
-  indexRequiredAction: IndexRequiredActionProvider
+    identifierAction: IdentifierAction,
+    dataRetrievalActionProvider: DataRetrievalActionProvider,
+    dataRequiredAction: DataRequiredAction,
+    indexRequiredAction: IndexRequiredActionProvider
 ) {
 
   def getData(departureId: String): ActionBuilder[OptionalDataRequest, AnyContent] =
-    identifierAction andThen dataRetrievalActionProvider(departureId)
+    identifierAction.andThen(dataRetrievalActionProvider(departureId))
 
   def requireData(departureId: String): ActionBuilder[DataRequest, AnyContent] =
-    getData(departureId) andThen dataRequiredAction
+    getData(departureId).andThen(dataRequiredAction)
 
-  def requireIndex(departureId: String, section: Section[JsObject], addAnother: => Call): ActionBuilder[DataRequest, AnyContent] =
-    requireData(departureId) andThen indexRequiredAction(section, addAnother)
+  def requireIndex(
+      departureId: String,
+      section: Section[JsObject],
+      addAnother: => Call
+  ): ActionBuilder[DataRequest, AnyContent] =
+    requireData(departureId).andThen(indexRequiredAction(section, addAnother))
+
 }

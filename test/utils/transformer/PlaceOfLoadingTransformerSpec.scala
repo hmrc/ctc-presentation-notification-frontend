@@ -31,7 +31,11 @@ import services.CountriesService
 
 import scala.concurrent.Future
 
-class PlaceOfLoadingTransformerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class PlaceOfLoadingTransformerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val transformer = app.injector.instanceOf[PlaceOfLoadingTransformer]
 
@@ -56,17 +60,16 @@ class PlaceOfLoadingTransformerSpec extends SpecBase with AppWithDefaultMockFixt
             location = Some("Paris")
           )
         )
-      ) {
-        placeOfLoading =>
-          when(mockCountryService.getCountry(any())(any()))
-            .thenReturn(Future.successful(country))
-          val result = transformer.transform(Some(placeOfLoading)).apply(emptyUserAnswers).futureValue
+      ) { placeOfLoading =>
+        when(mockCountryService.getCountry(any())(any()))
+          .thenReturn(Future.successful(country))
+        val result = transformer.transform(Some(placeOfLoading)).apply(emptyUserAnswers).futureValue
 
-          result.get(AddUnLocodeYesNoPage).value mustEqual false
-          result.get(UnLocodePage) must not be defined
-          result.get(AddExtraInformationYesNoPage) must not be defined
-          result.getValue(CountryPage) mustEqual country
-          result.get(LocationPage) mustEqual placeOfLoading.location
+        result.get(AddUnLocodeYesNoPage).value mustEqual false
+        result.get(UnLocodePage) must not be defined
+        result.get(AddExtraInformationYesNoPage) must not be defined
+        result.getValue(CountryPage) mustEqual country
+        result.get(LocationPage) mustEqual placeOfLoading.location
       }
     }
     "when UNLocode is defined but Country is undefined " in {
@@ -79,17 +82,16 @@ class PlaceOfLoadingTransformerSpec extends SpecBase with AppWithDefaultMockFixt
             location = Some("Paris")
           )
         )
-      ) {
-        placeOfLoading =>
-          when(mockCountryService.getCountry(any())(any()))
-            .thenReturn(Future.successful(country))
-          val result = transformer.transform(Some(placeOfLoading)).apply(emptyUserAnswers).futureValue
+      ) { placeOfLoading =>
+        when(mockCountryService.getCountry(any())(any()))
+          .thenReturn(Future.successful(country))
+        val result = transformer.transform(Some(placeOfLoading)).apply(emptyUserAnswers).futureValue
 
-          result.get(AddUnLocodeYesNoPage).value mustEqual true
-          result.get(UnLocodePage) mustEqual placeOfLoading.UNLocode
-          result.get(AddExtraInformationYesNoPage).value mustEqual false
-          result.get(CountryPage) must not be defined
-          result.get(LocationPage) mustEqual placeOfLoading.location
+        result.get(AddUnLocodeYesNoPage).value mustEqual true
+        result.get(UnLocodePage) mustEqual placeOfLoading.UNLocode
+        result.get(AddExtraInformationYesNoPage).value mustEqual false
+        result.get(CountryPage) must not be defined
+        result.get(LocationPage) mustEqual placeOfLoading.location
       }
     }
     "when all values are defined " in {
@@ -102,18 +104,18 @@ class PlaceOfLoadingTransformerSpec extends SpecBase with AppWithDefaultMockFixt
             location = Some("Paris")
           )
         )
-      ) {
-        placeOfLoading =>
-          when(mockCountryService.getCountry(any())(any()))
-            .thenReturn(Future.successful(country))
-          val result = transformer.transform(Some(placeOfLoading)).apply(emptyUserAnswers).futureValue
+      ) { placeOfLoading =>
+        when(mockCountryService.getCountry(any())(any()))
+          .thenReturn(Future.successful(country))
+        val result = transformer.transform(Some(placeOfLoading)).apply(emptyUserAnswers).futureValue
 
-          result.get(AddUnLocodeYesNoPage).value mustEqual true
-          result.get(UnLocodePage) mustEqual placeOfLoading.UNLocode
-          result.get(AddExtraInformationYesNoPage).value mustEqual true
-          result.getValue(CountryPage) mustEqual country
-          result.get(LocationPage) mustEqual placeOfLoading.location
+        result.get(AddUnLocodeYesNoPage).value mustEqual true
+        result.get(UnLocodePage) mustEqual placeOfLoading.UNLocode
+        result.get(AddExtraInformationYesNoPage).value mustEqual true
+        result.getValue(CountryPage) mustEqual country
+        result.get(LocationPage) mustEqual placeOfLoading.location
       }
     }
   }
+
 }

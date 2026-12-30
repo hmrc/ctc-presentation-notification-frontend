@@ -17,7 +17,11 @@
 package utils.transformer
 
 import cats.data.OptionT
-import config.Constants.QualifierOfTheIdentification.{AuthorisationNumberIdentifier, CustomsOfficeIdentifier, EoriNumberIdentifier}
+import config.Constants.QualifierOfTheIdentification.{
+  AuthorisationNumberIdentifier,
+  CustomsOfficeIdentifier,
+  EoriNumberIdentifier
+}
 import generated.LocationOfGoodsType04
 import models.{RichAddressType06, RichCC015CType, RichGNSSType, UserAnswers}
 import pages.locationOfGoods.*
@@ -29,54 +33,66 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class LocationOfGoodsTransformer @Inject() (
-  locationOfGoodsIdentificationService: LocationOfGoodsIdentificationTypeService,
-  locationTypeService: LocationTypeService,
-  customsOfficeService: CustomsOfficesService,
-  countryService: CountriesService
+    locationOfGoodsIdentificationService: LocationOfGoodsIdentificationTypeService,
+    locationTypeService: LocationTypeService,
+    customsOfficeService: CustomsOfficesService,
+    countryService: CountriesService
 )(implicit ec: ExecutionContext)
     extends PageTransformer {
 
   def transform(
-    locationOfGoods: Option[LocationOfGoodsType04]
+      locationOfGoods: Option[LocationOfGoodsType04]
   )(implicit headerCarrier: HeaderCarrier): UserAnswers => Future[UserAnswers] =
-    locationOfGoods.mapWithSets {
-      value =>
-        setLocationType(value) andThen
-          setIdentification(value) andThen
-          set(AuthorisationNumberPage, value.authorisationNumber) andThen
-          setAddIdentifierYesNoPage(value) andThen
-          set(AdditionalIdentifierPage, value.additionalIdentifier) andThen
-          set(UnLocodePage, value.UNLocode) andThen
-          set(CustomsOfficeIdentifierPage, value.CustomsOffice.map(_.referenceNumber), customsOfficeService.getCustomsOfficeById) andThen
-          set(CoordinatesPage, value.GNSS.map(_.toCoordinates)) andThen
-          set(EoriPage, value.EconomicOperator.map(_.identificationNumber)) andThen
-          set(CountryPage, value.Address.map(_.country), countryService.getCountry) andThen
-          set(AddressPage, value.Address.map(_.toDynamicAddress)) andThen
-          setAddContactYesNoPage(value) andThen
-          set(NamePage, value.ContactPerson.map(_.name)) andThen
-          set(PhoneNumberPage, value.ContactPerson.map(_.phoneNumber))
+    locationOfGoods.mapWithSets { value =>
+      setLocationType(value)
+        .andThen(setIdentification(value))
+        .andThen(set(AuthorisationNumberPage, value.authorisationNumber))
+        .andThen(setAddIdentifierYesNoPage(value))
+        .andThen(set(AdditionalIdentifierPage, value.additionalIdentifier))
+        .andThen(set(UnLocodePage, value.UNLocode))
+        .andThen(
+          set(
+            CustomsOfficeIdentifierPage,
+            value.CustomsOffice.map(_.referenceNumber),
+            customsOfficeService.getCustomsOfficeById
+          )
+        )
+        .andThen(set(CoordinatesPage, value.GNSS.map(_.toCoordinates)))
+        .andThen(set(EoriPage, value.EconomicOperator.map(_.identificationNumber)))
+        .andThen(set(CountryPage, value.Address.map(_.country), countryService.getCountry))
+        .andThen(set(AddressPage, value.Address.map(_.toDynamicAddress)))
+        .andThen(setAddContactYesNoPage(value))
+        .andThen(set(NamePage, value.ContactPerson.map(_.name)))
+        .andThen(set(PhoneNumberPage, value.ContactPerson.map(_.phoneNumber)))
     }
 
-  private def setIdentification(locationOfGoods: LocationOfGoodsType04)(implicit hc: HeaderCarrier): UserAnswers => Future[UserAnswers] =
+  private def setIdentification(
+      locationOfGoods: LocationOfGoodsType04
+  )(implicit hc: HeaderCarrier): UserAnswers => Future[UserAnswers] =
     userAnswers =>
       (for {
-        locationType        <- OptionT.fromOption[Future](getLocationType(userAnswers))
-        identificationTypes <- OptionT.liftF(locationOfGoodsIdentificationService.getLocationOfGoodsIdentificationTypes(locationType))
+        locationType <- OptionT.fromOption[Future](getLocationType(userAnswers))
+        identificationTypes <- OptionT.liftF(
+          locationOfGoodsIdentificationService.getLocationOfGoodsIdentificationTypes(locationType)
+        )
       } yield identificationTypes match {
         case head :: Nil => set(InferredIdentificationPage, head).apply(userAnswers)
-        case values      => set(IdentificationPage, values.find(_.code == locationOfGoods.qualifierOfIdentification)).apply(userAnswers)
+        case values =>
+          set(IdentificationPage, values.find(_.code == locationOfGoods.qualifierOfIdentification)).apply(userAnswers)
       }).value.flatMap(_.getOrElse(Future.successful(userAnswers)))
 
   private def getLocationType(userAnswers: UserAnswers): Option[String] =
     userAnswers.departureData.Consignment.LocationOfGoods.map(_.typeOfLocation)
 
-  private def setLocationType(locationOfGoods: LocationOfGoodsType04)(implicit hc: HeaderCarrier): UserAnswers => Future[UserAnswers] =
+  private def setLocationType(
+      locationOfGoods: LocationOfGoodsType04
+  )(implicit hc: HeaderCarrier): UserAnswers => Future[UserAnswers] =
     userAnswers =>
       (for {
         locationTypes <- OptionT.liftF(locationTypeService.getLocationTypes(userAnswers.departureData.isSimplified))
       } yield locationTypes match {
         case head :: Nil => set(InferredLocationTypePage, head).apply(userAnswers)
-        case values      => set(LocationTypePage, values.find(_.code == locationOfGoods.typeOfLocation)).apply(userAnswers)
+        case values => set(LocationTypePage, values.find(_.code == locationOfGoods.typeOfLocation)).apply(userAnswers)
       }).value.flatMap(_.getOrElse(Future.successful(userAnswers)))
 
   private def setAddContactYesNoPage(locationOfGoods: LocationOfGoodsType04): UserAnswers => Future[UserAnswers] =
@@ -89,11 +105,13 @@ class LocationOfGoodsTransformer @Inject() (
 
   private def setAddIdentifierYesNoPage(locationOfGoods: LocationOfGoodsType04): UserAnswers => Future[UserAnswers] =
     userAnswers =>
-      val identifier = (userAnswers.get(IdentificationPage) orElse userAnswers.get(InferredIdentificationPage)).map(_.code)
+      val identifier =
+        userAnswers.get(IdentificationPage).orElse(userAnswers.get(InferredIdentificationPage)).map(_.code)
       identifier match {
         case Some(EoriNumberIdentifier) | Some(AuthorisationNumberIdentifier) =>
           set(AddIdentifierYesNoPage, locationOfGoods.additionalIdentifier.isDefined).apply(userAnswers)
         case _ =>
           Future.successful(userAnswers)
       }
+
 }

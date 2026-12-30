@@ -35,58 +35,67 @@ import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton
 class IndexController @Inject() (
-  actions: Actions,
-  sessionRepository: SessionRepository,
-  val controllerComponents: MessagesControllerComponents,
-  service: DepartureMessageService,
-  departureDataTransformer: IE170Transformer,
-  dateTimeService: DateTimeService
+    actions: Actions,
+    sessionRepository: SessionRepository,
+    val controllerComponents: MessagesControllerComponents,
+    service: DepartureMessageService,
+    departureDataTransformer: IE170Transformer,
+    dateTimeService: DateTimeService
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport
     with Logging {
 
-  def redirect(departureId: String): Action[AnyContent] = actions.getData(departureId).async {
-    implicit request =>
-      logger.info(s"Entering IE170 journey for departure ID $departureId")
-      (
-        for {
-          lrn <- OptionT.liftF(service.getLRN(departureId))
-          _ = logger.info(s"LRN $lrn found for departure ID $departureId")
-          departureData <- OptionT(service.getDepartureData(departureId, lrn))
-          _                         = logger.info(s"Departure data found for departure ID $departureId")
-          additionalDeclarationType = departureData.TransitOperation.additionalDeclarationType
-          canSubmitPresentationNotification <- OptionT.liftF(service.canSubmitPresentationNotification(departureId, lrn, additionalDeclarationType))
-          if canSubmitPresentationNotification
-          _ <- OptionT.liftF(
-            request.userAnswers match {
-              case Some(userAnswers) =>
-                logger.info(s"User answers found for departure ID $departureId")
-                sessionRepository.set(userAnswers)
-              case None =>
-                logger.info(s"No user answers found for departure ID $departureId")
-                generateFromDepartureData(departureId, lrn, departureData)
-            }
-          )
-        } yield
-          if (departureData.isDataComplete) {
-            Redirect(controllers.routes.CheckInformationController.onPageLoad(departureId))
-          } else {
-            Redirect(controllers.routes.MoreInformationController.onPageLoad(departureId))
+  def redirect(departureId: String): Action[AnyContent] = actions.getData(departureId).async { implicit request =>
+    logger.info(s"Entering IE170 journey for departure ID $departureId")
+    (
+      for {
+        lrn <- OptionT.liftF(service.getLRN(departureId))
+        _ = logger.info(s"LRN $lrn found for departure ID $departureId")
+        departureData <- OptionT(service.getDepartureData(departureId, lrn))
+        _                         = logger.info(s"Departure data found for departure ID $departureId")
+        additionalDeclarationType = departureData.TransitOperation.additionalDeclarationType
+        canSubmitPresentationNotification <- OptionT.liftF(
+          service.canSubmitPresentationNotification(departureId, lrn, additionalDeclarationType)
+        )
+        if canSubmitPresentationNotification
+        _ <- OptionT.liftF(
+          request.userAnswers match {
+            case Some(userAnswers) =>
+              logger.info(s"User answers found for departure ID $departureId")
+              sessionRepository.set(userAnswers)
+            case None =>
+              logger.info(s"No user answers found for departure ID $departureId")
+              generateFromDepartureData(departureId, lrn, departureData)
           }
-      ).getOrElse(Redirect(controllers.routes.ErrorController.technicalDifficulties()))
+        )
+      } yield
+        if (departureData.isDataComplete) {
+          Redirect(controllers.routes.CheckInformationController.onPageLoad(departureId))
+        } else {
+          Redirect(controllers.routes.MoreInformationController.onPageLoad(departureId))
+        }
+    ).getOrElse(Redirect(controllers.routes.ErrorController.technicalDifficulties()))
   }
 
   private def generateFromDepartureData(
-    departureId: String,
-    lrn: LocalReferenceNumber,
-    departureData: CC015CType
+      departureId: String,
+      lrn: LocalReferenceNumber,
+      departureData: CC015CType
   )(implicit request: OptionalDataRequest[?]): Future[Boolean] = {
-    val userAnswers = UserAnswers(departureId, request.eoriNumber, lrn.value, JsObject.empty, dateTimeService.currentInstant, departureData)
+    val userAnswers = UserAnswers(
+      departureId,
+      request.eoriNumber,
+      lrn.value,
+      JsObject.empty,
+      dateTimeService.currentInstant,
+      departureData
+    )
     for {
       updatedUserAnswers <- departureDataTransformer.transform(userAnswers)
       _ = logger.info(s"Transformation complete for departure ID $departureId")
       result <- sessionRepository.set(updatedUserAnswers)
     } yield result
   }
+
 }

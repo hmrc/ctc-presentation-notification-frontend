@@ -35,11 +35,12 @@ class BorderGroupNavigator(nextIndex: Index) extends Navigator {
   }
 
   private def addAnotherBorderNavigation(ua: UserAnswers, departureId: String, mode: Mode): Option[Call] =
-    ua.get(AddAnotherBorderMeansOfTransportYesNoPage) flatMap {
+    ua.get(AddAnotherBorderMeansOfTransportYesNoPage).flatMap {
       case true                       => Some(routes.IdentificationController.onPageLoad(departureId, mode, nextIndex))
       case false if mode == CheckMode => Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
       case false                      => containerIndicatorCapturedNavigation(ua, departureId, mode)
     }
+
 }
 
 object BorderGroupNavigator {
@@ -48,4 +49,5 @@ object BorderGroupNavigator {
 
     def apply(nextIndex: Index): BorderGroupNavigator = new BorderGroupNavigator(nextIndex)
   }
+
 }

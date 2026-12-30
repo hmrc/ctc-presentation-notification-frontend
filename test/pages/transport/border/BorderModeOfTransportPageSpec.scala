@@ -34,19 +34,18 @@ class BorderModeOfTransportPageSpec extends PageBehaviours {
   }
 
   "cleanup" - {
-    "when code is changed" in {
-      forAll(arbitrary[BorderMode]) {
-        borderMode =>
-          val userAnswers = emptyUserAnswers
-            .setValue(AddBorderMeansOfTransportYesNoPage, true)
-            .setValue(BorderActiveListSection, JsArray(Seq(Json.obj("foo" -> "bar"))))
+    "when code is changed" in
+      forAll(arbitrary[BorderMode]) { borderMode =>
+        val userAnswers = emptyUserAnswers
+          .setValue(AddBorderMeansOfTransportYesNoPage, true)
+          .setValue(BorderActiveListSection, JsArray(Seq(Json.obj("foo" -> "bar"))))
 
-          val result = userAnswers.setValue(BorderModeOfTransportPage, borderMode)
+        val result = userAnswers.setValue(BorderModeOfTransportPage, borderMode)
 
-          result.get(AddBorderModeOfTransportYesNoPage).value mustEqual true
-          result.get(AddBorderMeansOfTransportYesNoPage) mustNot be(defined)
-          result.get(BorderActiveListSection) mustNot be(defined)
+        result.get(AddBorderModeOfTransportYesNoPage).value mustEqual true
+        result.get(AddBorderMeansOfTransportYesNoPage) mustNot be(defined)
+        result.get(BorderActiveListSection) mustNot be(defined)
       }
-    }
   }
+
 }

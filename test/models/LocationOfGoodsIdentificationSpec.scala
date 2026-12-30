@@ -25,49 +25,43 @@ class LocationOfGoodsIdentificationSpec extends SpecBase {
   "TypeOfLocation" - {
 
     "must deserialise" - {
-      "when reading from mongo" in {
-        forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-          (code, description) =>
-            val value = LocationOfGoodsIdentification(code, description)
-            Json
-              .parse(s"""
-                        |{
-                        |  "qualifier": "$code",
-                        |  "description": "$description"
-                        |}
-                        |""".stripMargin)
-              .as[LocationOfGoodsIdentification] mustEqual value
-        }
-      }
-
-      "when reading from reference data" in {
-        forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-          (code, description) =>
-            val value = LocationOfGoodsIdentification(code, description)
-            Json
-              .parse(s"""
-                          |{
-                          |  "key": "$code",
-                          |  "value": "$description"
-                          |}
-                          |""".stripMargin)
-              .as[LocationOfGoodsIdentification](LocationOfGoodsIdentification.reads) mustEqual value
-        }
-      }
-    }
-
-    "must serialise" in {
-
-      forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-        (code, description) =>
+      "when reading from mongo" in
+        forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, description) =>
           val value = LocationOfGoodsIdentification(code, description)
-          Json.toJson(value) mustEqual Json.parse(s"""
-                                                              |{
-                                                              |  "qualifier": "$code",
-                                                              |  "description": "$description"
-                                                              |}
-                                                              |""".stripMargin)
-      }
+          Json
+            .parse(s"""
+                      |{
+                      |  "qualifier": "$code",
+                      |  "description": "$description"
+                      |}
+                      |""".stripMargin)
+            .as[LocationOfGoodsIdentification] mustEqual value
+        }
+
+      "when reading from reference data" in
+        forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, description) =>
+          val value = LocationOfGoodsIdentification(code, description)
+          Json
+            .parse(s"""
+                      |{
+                      |  "key": "$code",
+                      |  "value": "$description"
+                      |}
+                      |""".stripMargin)
+            .as[LocationOfGoodsIdentification](LocationOfGoodsIdentification.reads) mustEqual value
+        }
     }
+
+    "must serialise" in
+      forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, description) =>
+        val value = LocationOfGoodsIdentification(code, description)
+        Json.toJson(value) mustEqual Json.parse(s"""
+                                                   |{
+                                                   |  "qualifier": "$code",
+                                                   |  "description": "$description"
+                                                   |}
+                                                   |""".stripMargin)
+      }
   }
+
 }

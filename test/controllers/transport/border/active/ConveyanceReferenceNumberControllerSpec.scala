@@ -37,7 +37,9 @@ class ConveyanceReferenceNumberControllerSpec extends SpecBase with AppWithDefau
   private val mode         = NormalMode
 
   private lazy val conveyanceReferenceNumberRoute =
-    controllers.transport.border.active.routes.ConveyanceReferenceNumberController.onPageLoad(departureId, mode, index).url
+    controllers.transport.border.active.routes.ConveyanceReferenceNumberController
+      .onPageLoad(departureId, mode, index)
+      .url
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder = super.guiceApplicationBuilder()
 
@@ -81,7 +83,7 @@ class ConveyanceReferenceNumberControllerSpec extends SpecBase with AppWithDefau
 
       setExistingUserAnswers(emptyUserAnswers)
 
-      when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+      when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
 
       val request = FakeRequest(POST, conveyanceReferenceNumberRoute)
         .withFormUrlEncodedBody(("value", "testString"))
@@ -139,4 +141,5 @@ class ConveyanceReferenceNumberControllerSpec extends SpecBase with AppWithDefau
       redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

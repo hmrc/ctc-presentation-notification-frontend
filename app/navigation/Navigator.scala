@@ -51,4 +51,5 @@ trait Navigator extends CommonNavigation with Logging {
         }
     }
   }
+
 }

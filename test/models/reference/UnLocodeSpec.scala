@@ -29,68 +29,58 @@ class UnLocodeSpec extends SpecBase with Generators {
 
   "UnLocode" - {
 
-    "must serialise" in {
-      forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-        (code, description) =>
-          val unLocode = UnLocode(code, description)
-          Json.toJson(unLocode) mustEqual Json.parse(s"""
-                                                        |{
-                                                        |  "unLocodeExtendedCode": "$code",
-                                                        |  "name": "$description"
-                                                        |}
-                                                        |""".stripMargin)
+    "must serialise" in
+      forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, description) =>
+        val unLocode = UnLocode(code, description)
+        Json.toJson(unLocode) mustEqual Json.parse(s"""
+                                                      |{
+                                                      |  "unLocodeExtendedCode": "$code",
+                                                      |  "name": "$description"
+                                                      |}
+                                                      |""".stripMargin)
       }
-    }
 
     "must deserialise" - {
-      "when reading from mongo" in {
-        forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-          (code, description) =>
-            val unLocode = UnLocode(code, description)
-            Json
-              .parse(s"""
-                        |{
-                        |  "unLocodeExtendedCode": "$code",
-                        |  "name": "$description"
-                        |}
-                        |""".stripMargin)
-              .as[UnLocode] mustEqual unLocode
+      "when reading from mongo" in
+        forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, description) =>
+          val unLocode = UnLocode(code, description)
+          Json
+            .parse(s"""
+                      |{
+                      |  "unLocodeExtendedCode": "$code",
+                      |  "name": "$description"
+                      |}
+                      |""".stripMargin)
+            .as[UnLocode] mustEqual unLocode
         }
-      }
 
-      "when reading from reference data" - {
-        forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-          (code, description) =>
-            val unLocode = UnLocode(code, description)
-            Json
-              .parse(s"""
-                          |{
-                          |  "key": "$code",
-                          |  "value": "$description"
-                          |}
-                          |""".stripMargin)
-              .as[UnLocode](UnLocode.reads) mustEqual unLocode
+      "when reading from reference data" -
+        forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, description) =>
+          val unLocode = UnLocode(code, description)
+          Json
+            .parse(s"""
+                      |{
+                      |  "key": "$code",
+                      |  "value": "$description"
+                      |}
+                      |""".stripMargin)
+            .as[UnLocode](UnLocode.reads) mustEqual unLocode
         }
-      }
     }
 
-    "must convert to select item" in {
-      forAll(arbitrary[UnLocode], arbitrary[Boolean]) {
-        (unLocode, selected) =>
-          unLocode.toSelectItem(selected) mustEqual SelectItem(
-            Some(unLocode.unLocodeExtendedCode),
-            s"${unLocode.name} (${unLocode.unLocodeExtendedCode})",
-            selected
-          )
+    "must convert to select item" in
+      forAll(arbitrary[UnLocode], arbitrary[Boolean]) { (unLocode, selected) =>
+        unLocode.toSelectItem(selected) mustEqual SelectItem(
+          Some(unLocode.unLocodeExtendedCode),
+          s"${unLocode.name} (${unLocode.unLocodeExtendedCode})",
+          selected
+        )
       }
-    }
 
-    "must format as string" in {
-      forAll(arbitrary[UnLocode]) {
-        unLocode =>
-          unLocode.toString mustEqual s"${unLocode.name} (${unLocode.unLocodeExtendedCode})"
+    "must format as string" in
+      forAll(arbitrary[UnLocode]) { unLocode =>
+        unLocode.toString mustEqual s"${unLocode.name} (${unLocode.unLocodeExtendedCode})"
       }
-    }
 
     "must order" in {
       val unLocode1 = UnLocode("FRTY4", "Thauvenay")
@@ -108,4 +98,5 @@ class UnLocodeSpec extends SpecBase with Generators {
       )
     }
   }
+
 }

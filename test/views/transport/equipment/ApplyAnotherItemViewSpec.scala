@@ -54,20 +54,20 @@ class ApplyAnotherItemViewSpec extends ListWithActionsViewBehaviours {
 
   override val prefix: String = "transport.equipment.applyAnotherItem"
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithSectionCaption("Transport equipment")
+  behave.like(pageWithSectionCaption("Transport equipment"))
 
-  behave like pageWithMoreItemsAllowed(notMaxedOutViewModel.count)(equipmentIndex.display)
+  behave.like(pageWithMoreItemsAllowed(notMaxedOutViewModel.count)(equipmentIndex.display))
 
-  behave like pageWithItemsMaxedOut(maxedOutViewModel.count, equipmentIndex.display)
+  behave.like(pageWithItemsMaxedOut(maxedOutViewModel.count, equipmentIndex.display))
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 
   "page with no more items" - {
 
     val doc = parseView(applyNoMoreItemsView)
-    behave like pageWithContent(doc, "p", "There are no items left to apply to this transport equipment.")
+    behave.like(pageWithContent(doc, "p", "There are no items left to apply to this transport equipment."))
 
   }
 

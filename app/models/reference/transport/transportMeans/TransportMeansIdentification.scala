@@ -21,9 +21,10 @@ import models.reference.RichComparison
 import models.{DynamicEnumerableType, Radioable}
 import play.api.libs.functional.syntax.*
 import org.apache.commons.text.StringEscapeUtils
-import play.api.libs.json.{__, Format, Json, Reads}
+import play.api.libs.json.{Format, Json, Reads, __}
 
-case class TransportMeansIdentification(`type`: String, description: String) extends Radioable[TransportMeansIdentification] {
+case class TransportMeansIdentification(`type`: String, description: String)
+    extends Radioable[TransportMeansIdentification] {
 
   override def toString: String = StringEscapeUtils.unescapeXml(description)
 
@@ -36,14 +37,13 @@ case class TransportMeansIdentification(`type`: String, description: String) ext
 object TransportMeansIdentification extends DynamicEnumerableType[TransportMeansIdentification] {
 
   val reads: Reads[TransportMeansIdentification] =
-    (
-      (__ \ "key").read[String] and
-        (__ \ "value").read[String]
-    )(TransportMeansIdentification.apply)
+    (__ \ "key").read[String].and((__ \ "value").read[String])(TransportMeansIdentification.apply)
 
   def queryParams(code: String): Seq[(String, String)] = Seq("keys" -> code)
 
   implicit val format: Format[TransportMeansIdentification] = Json.format[TransportMeansIdentification]
 
-  implicit val order: Order[TransportMeansIdentification] = (x: TransportMeansIdentification, y: TransportMeansIdentification) => (x, y).compareBy(_.`type`)
+  implicit val order: Order[TransportMeansIdentification] =
+    (x: TransportMeansIdentification, y: TransportMeansIdentification) => (x, y).compareBy(_.`type`)
+
 }

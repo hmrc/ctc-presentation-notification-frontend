@@ -25,27 +25,27 @@ import uk.gov.hmrc.govukfrontend.views.html.components.{Content, SummaryListRow}
 import viewModels.Link
 
 class AnswersHelper(
-  userAnswers: UserAnswers,
-  departureId: String,
-  mode: Mode
+    userAnswers: UserAnswers,
+    departureId: String,
+    mode: Mode
 )(implicit messages: Messages)
     extends SummaryListRowHelper {
 
   protected def lrn: String = userAnswers.lrn
 
-  def getAnswersAndBuildSectionRows(section: Section[JsArray])(f: Index => Option[SummaryListRow]): Seq[SummaryListRow] =
+  def getAnswersAndBuildSectionRows(
+      section: Section[JsArray]
+  )(f: Index => Option[SummaryListRow]): Seq[SummaryListRow] =
     userAnswers
       .get(section)
-      .mapWithIndex {
-        (_, index) => f(index)
-      }
+      .mapWithIndex((_, index) => f(index))
 
   protected def buildRowWithAnswer[T](
-    page: QuestionPage[T],
-    formatAnswer: T => Content,
-    prefix: String,
-    id: Option[String],
-    args: Any*
+      page: QuestionPage[T],
+      formatAnswer: T => Content,
+      prefix: String,
+      id: Option[String],
+      args: Any*
   )(implicit reads: Reads[T]): Option[SummaryListRow] =
     for {
       answer <- userAnswers.get(page)
@@ -58,7 +58,9 @@ class AnswersHelper(
       args = args*
     )
 
-  protected def buildLink[T](section: Section[JsArray], doesSectionExistInDepartureData: Boolean)(link: => Link): Option[Link] =
+  protected def buildLink[T](section: Section[JsArray], doesSectionExistInDepartureData: Boolean)(
+      link: => Link
+  ): Option[Link] =
     if (userAnswers.get(section).isDefined || doesSectionExistInDepartureData) Some(link) else None
 
 }

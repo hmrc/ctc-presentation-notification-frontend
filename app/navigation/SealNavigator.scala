@@ -27,11 +27,20 @@ class SealNavigator extends Navigator {
 
   override def normalRoutes(departureId: String, mode: Mode): PartialFunction[Page, UserAnswers => Option[Call]] = {
     case SealIdentificationNumberPage(equipmentIndex, _) =>
-      _ => Some(controllers.transport.equipment.index.routes.AddAnotherSealController.onPageLoad(departureId, mode, equipmentIndex))
+      _ =>
+        Some(
+          controllers.transport.equipment.index.routes.AddAnotherSealController
+            .onPageLoad(departureId, mode, equipmentIndex)
+        )
   }
 
   override def checkRoutes(departureId: String, mode: Mode): PartialFunction[Page, UserAnswers => Option[Call]] = {
     case SealIdentificationNumberPage(equipmentIndex, _) =>
-      _ => Some(controllers.transport.equipment.index.routes.AddAnotherSealController.onPageLoad(departureId, mode, equipmentIndex))
+      _ =>
+        Some(
+          controllers.transport.equipment.index.routes.AddAnotherSealController
+            .onPageLoad(departureId, mode, equipmentIndex)
+        )
   }
+
 }

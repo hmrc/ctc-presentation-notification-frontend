@@ -30,22 +30,29 @@ class CheckYourAnswersViewSpec extends CheckYourAnswersViewBehaviours {
 
   override val prefix: String = "checkYourAnswers"
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent(
-    "p",
-    s"The information below combines parts of your initial declaration with the answers you just provided. Check this and confirm whether the details are still correct."
+  behave.like(
+    pageWithContent(
+      "p",
+      s"The information below combines parts of your initial declaration with the answers you just provided. Check this and confirm whether the details are still correct."
+    )
   )
 
-  behave like pageWithCheckYourAnswers()
+  behave.like(pageWithCheckYourAnswers())
 
-  behave like pageWithContent("h2", "Send this information for your departure declaration")
+  behave.like(pageWithContent("h2", "Send this information for your departure declaration"))
 
-  behave like pageWithContent("p", "By sending this, you are confirming that these details are correct to the best of your knowledge.")
+  behave.like(
+    pageWithContent(
+      "p",
+      "By sending this, you are confirming that these details are correct to the best of your knowledge."
+    )
+  )
 
-  behave like pageWithSubmitButton("Confirm and send")
+  behave.like(pageWithSubmitButton("Confirm and send"))
 }

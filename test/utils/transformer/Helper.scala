@@ -28,10 +28,9 @@ object Helper {
   val userAnswers                                                  = mock[UserAnswers]
   val defaultTransformFunction: UserAnswers => Future[UserAnswers] = _ => successful(userAnswers)
 
-  def verifyTransformer(expect: UserAnswers, `return`: UserAnswers): UserAnswers => Future[UserAnswers] = {
-    input =>
-      if (input != expect) fail("This transformer must be called after transportEquipmentTransformer")
-      else successful(`return`)
+  def verifyTransformer(expect: UserAnswers, `return`: UserAnswers): UserAnswers => Future[UserAnswers] = { input =>
+    if (input != expect) fail("This transformer must be called after transportEquipmentTransformer")
+    else successful(`return`)
   }
 
 }

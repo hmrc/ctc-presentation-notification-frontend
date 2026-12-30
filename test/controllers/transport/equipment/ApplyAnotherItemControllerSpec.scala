@@ -38,7 +38,11 @@ import viewModels.transport.equipment.ApplyAnotherItemViewModel
 import viewModels.transport.equipment.ApplyAnotherItemViewModel.ApplyAnotherItemViewModelProvider
 import views.html.transport.equipment.ApplyAnotherItemView
 
-class ApplyAnotherItemControllerSpec extends SpecBase with AppWithDefaultMockFixtures with MockitoSugar with Generators {
+class ApplyAnotherItemControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with MockitoSugar
+    with Generators {
 
   private val formProvider = new AddAnotherFormProvider()
 
@@ -47,7 +51,8 @@ class ApplyAnotherItemControllerSpec extends SpecBase with AppWithDefaultMockFix
 
   private val mode = NormalMode
 
-  private lazy val applyAnotherItemRoute = equipmentRoutes.ApplyAnotherItemController.onPageLoad(departureId, mode, equipmentIndex).url
+  private lazy val applyAnotherItemRoute =
+    equipmentRoutes.ApplyAnotherItemController.onPageLoad(departureId, mode, equipmentIndex).url
 
   private lazy val mockViewModelProvider = mock[ApplyAnotherItemViewModelProvider]
 
@@ -107,7 +112,11 @@ class ApplyAnotherItemControllerSpec extends SpecBase with AppWithDefaultMockFix
         status(result) mustEqual OK
 
         contentAsString(result) mustEqual
-          view(form(notMaxedOutViewModel, equipmentIndex), notMaxedOutViewModel)(request, messages, frontendAppConfig).toString
+          view(form(notMaxedOutViewModel, equipmentIndex), notMaxedOutViewModel)(
+            request,
+            messages,
+            frontendAppConfig
+          ).toString
       }
 
       "when max limit reached" in {
@@ -125,7 +134,11 @@ class ApplyAnotherItemControllerSpec extends SpecBase with AppWithDefaultMockFix
         status(result) mustEqual OK
 
         contentAsString(result) mustEqual
-          view(form(maxedOutViewModel, equipmentIndex), maxedOutViewModel)(request, messages, frontendAppConfig).toString
+          view(form(maxedOutViewModel, equipmentIndex), maxedOutViewModel)(
+            request,
+            messages,
+            frontendAppConfig
+          ).toString
       }
     }
 
@@ -280,4 +293,5 @@ class ApplyAnotherItemControllerSpec extends SpecBase with AppWithDefaultMockFix
       redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

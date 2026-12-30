@@ -27,7 +27,11 @@ import play.api.mvc.Call
 
 trait CommonNavigation {
 
-  protected def borderModeOfTransportPageNavigation(userAnswers: UserAnswers, departureId: String, mode: Mode): Option[Call] =
+  protected def borderModeOfTransportPageNavigation(
+      userAnswers: UserAnswers,
+      departureId: String,
+      mode: Mode
+  ): Option[Call] =
     if (userAnswers.departureData.hasSecurity) {
       val numberOfActiveBorderMeans: Int = userAnswers.get(BorderActiveListSection).map(_.value.length - 1).getOrElse(0)
       transport.border.active.IdentificationPage(Index(numberOfActiveBorderMeans)).route(userAnswers, departureId, mode)
@@ -35,7 +39,11 @@ trait CommonNavigation {
       containerIndicatorCapturedNavigation(userAnswers, departureId, mode)
     }
 
-  protected def containerIndicatorCapturedNavigation(userAnswers: UserAnswers, departureId: String, mode: Mode): Option[Call] =
+  protected def containerIndicatorCapturedNavigation(
+      userAnswers: UserAnswers,
+      departureId: String,
+      mode: Mode
+  ): Option[Call] =
     if (userAnswers.departureData.Consignment.containerIndicator.isDefined) {
       Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
     } else {
@@ -80,8 +88,10 @@ trait CommonNavigation {
 
   protected def checkProcedureAuthRoute(ua: UserAnswers, departureId: String, mode: Mode, equipmentIndex: Index): Call =
     if (ua.departureData.isSimplified && ua.departureData.hasAuthC523) {
-      controllers.transport.equipment.index.seals.routes.SealIdentificationNumberController.onPageLoad(departureId, mode, equipmentIndex, Index(0))
+      controllers.transport.equipment.index.seals.routes.SealIdentificationNumberController
+        .onPageLoad(departureId, mode, equipmentIndex, Index(0))
     } else {
       controllers.transport.equipment.index.routes.AddSealYesNoController.onPageLoad(departureId, mode, equipmentIndex)
     }
+
 }

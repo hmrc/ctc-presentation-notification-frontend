@@ -35,11 +35,13 @@ import scala.concurrent.Future
 
 class RemoveTransportEquipmentControllerSpec extends SpecBase with AppWithDefaultMockFixtures {
 
-  private val insetText                          = "ContainerId"
-  private val formProvider                       = new YesNoFormProvider()
-  private val form                               = formProvider("transport.equipment.index.removeTransportEquipment", equipmentIndex.display)
-  private val mode                               = NormalMode
-  private lazy val removeTransportEquipmentRoute = equipmentRoutes.RemoveTransportEquipmentController.onPageLoad(departureId, mode, equipmentIndex).url
+  private val insetText    = "ContainerId"
+  private val formProvider = new YesNoFormProvider()
+  private val form         = formProvider("transport.equipment.index.removeTransportEquipment", equipmentIndex.display)
+  private val mode         = NormalMode
+
+  private lazy val removeTransportEquipmentRoute =
+    equipmentRoutes.RemoveTransportEquipmentController.onPageLoad(departureId, mode, equipmentIndex).url
 
   "RemoveTransportEquipment Controller" - {
 
@@ -66,7 +68,7 @@ class RemoveTransportEquipmentControllerSpec extends SpecBase with AppWithDefaul
         setExistingUserAnswers(emptyUserAnswers.setValue(EquipmentSection(equipmentIndex), Json.obj()))
 
         reset(mockSessionRepository)
-        when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+        when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
 
         val request = FakeRequest(POST, removeTransportEquipmentRoute)
           .withFormUrlEncodedBody(("value", "true"))
@@ -92,7 +94,7 @@ class RemoveTransportEquipmentControllerSpec extends SpecBase with AppWithDefaul
         )
 
         reset(mockSessionRepository)
-        when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+        when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
 
         val request = FakeRequest(POST, removeTransportEquipmentRoute)
           .withFormUrlEncodedBody(("value", "false"))
@@ -158,4 +160,5 @@ class RemoveTransportEquipmentControllerSpec extends SpecBase with AppWithDefaul
       redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

@@ -26,8 +26,12 @@ import play.api.libs.json.JsArray
 import play.api.mvc.Call
 import viewModels.{AddAnotherViewModel, ListItem, RichListItems}
 
-case class ApplyAnotherItemViewModel(listItems: Seq[ListItem], onSubmitCall: Call, equipmentIndex: Index, isNumberItemsZero: Boolean)
-    extends AddAnotherViewModel {
+case class ApplyAnotherItemViewModel(
+    listItems: Seq[ListItem],
+    onSubmitCall: Call,
+    equipmentIndex: Index,
+    isNumberItemsZero: Boolean
+) extends AddAnotherViewModel {
   override val prefix: String = "transport.equipment.applyAnotherItem"
 
   override def maxCount(implicit config: FrontendAppConfig): Int = config.maxItems
@@ -54,29 +58,31 @@ object ApplyAnotherItemViewModel {
 
   class ApplyAnotherItemViewModelProvider() {
 
-    def apply(userAnswers: UserAnswers, departureId: String, mode: Mode, equipmentIndex: Index, isNumberItemsZero: Boolean)(implicit
-      messages: Messages
-    ): ApplyAnotherItemViewModel = {
+    def apply(
+        userAnswers: UserAnswers,
+        departureId: String,
+        mode: Mode,
+        equipmentIndex: Index,
+        isNumberItemsZero: Boolean
+    )(implicit messages: Messages): ApplyAnotherItemViewModel = {
 
       val listItems = userAnswers
         .get(ItemsSection(equipmentIndex))
         .getOrElse(JsArray())
         .value
         .zipWithIndex
-        .flatMap {
-          case (_, i) =>
-            val itemIndex = Index(i)
+        .flatMap { case (_, i) =>
+          val itemIndex = Index(i)
 
-            def itemPrefix(item: String) = messages("transport.item.prefix", item)
+          def itemPrefix(item: String) = messages("transport.item.prefix", item)
 
-            userAnswers.get(ItemPage(equipmentIndex, itemIndex)).map(_.toString).map(itemPrefix).map {
-              name =>
-                ListItem(
-                  name = name,
-                  changeUrl = routes.SelectItemsController.onSubmit(departureId, mode, equipmentIndex, itemIndex).url,
-                  removeUrl = Some(routes.RemoveItemController.onPageLoad(departureId, mode, equipmentIndex, itemIndex).url)
-                )
-            }
+          userAnswers.get(ItemPage(equipmentIndex, itemIndex)).map(_.toString).map(itemPrefix).map { name =>
+            ListItem(
+              name = name,
+              changeUrl = routes.SelectItemsController.onSubmit(departureId, mode, equipmentIndex, itemIndex).url,
+              removeUrl = Some(routes.RemoveItemController.onPageLoad(departureId, mode, equipmentIndex, itemIndex).url)
+            )
+          }
         }
         .toSeq
         .checkRemoveLinks(predicate = true)
@@ -88,5 +94,7 @@ object ApplyAnotherItemViewModel {
         isNumberItemsZero
       )
     }
+
   }
+
 }

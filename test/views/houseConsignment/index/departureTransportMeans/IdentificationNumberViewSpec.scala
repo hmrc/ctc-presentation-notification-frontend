@@ -33,28 +33,34 @@ class IdentificationNumberViewSpec extends InputTextViewBehaviours[String] {
 
   private val identificationType = arbitrary[TransportMeansIdentification].sample.value
 
-  override def form: Form[String] = new DepartureTransportMeansIdentificationNumberFormProvider()(prefix, houseConsignmentIndex.display)
+  override def form: Form[String] =
+    new DepartureTransportMeansIdentificationNumberFormProvider()(prefix, houseConsignmentIndex.display)
 
   override def applyView(form: Form[String]): HtmlFormat.Appendable =
     injector
       .instanceOf[IdentificationNumberView]
-      .apply(form, departureId, NormalMode, houseConsignmentIndex, houseConsignmentDepartureTransportMeansIndex, identificationType.asString)(fakeRequest,
-                                                                                                                                              messages
-      )
+      .apply(
+        form,
+        departureId,
+        NormalMode,
+        houseConsignmentIndex,
+        houseConsignmentDepartureTransportMeansIndex,
+        identificationType.asString
+      )(fakeRequest, messages)
 
-  implicit override val arbitraryT: Arbitrary[String] = Arbitrary(Gen.alphaStr)
+  override implicit val arbitraryT: Arbitrary[String] = Arbitrary(Gen.alphaStr)
 
-  behave like pageWithTitle(houseConsignmentIndex.display)
+  behave.like(pageWithTitle(houseConsignmentIndex.display))
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading(houseConsignmentIndex.display)
+  behave.like(pageWithHeading(houseConsignmentIndex.display))
 
-  behave like pageWithSectionCaption("Departure means of transport")
+  behave.like(pageWithSectionCaption("Departure means of transport"))
 
-  behave like pageWithHint("This can be up to 35 characters long and include both letters and numbers.")
+  behave.like(pageWithHint("This can be up to 35 characters long and include both letters and numbers."))
 
-  behave like pageWithInputText(Some(InputSize.Width20))
+  behave.like(pageWithInputText(Some(InputSize.Width20)))
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

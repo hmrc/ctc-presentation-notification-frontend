@@ -83,7 +83,8 @@ class DepartureMovementConnectorSpec extends ItSpecBase with WireMockServerHandl
 
     "getMessages" - {
 
-      val responseJson: JsValue = Json.parse("""
+      val responseJson: JsValue = Json.parse(
+        """
           |{
           |  "_links": {
           |      "self": {
@@ -126,7 +127,8 @@ class DepartureMovementConnectorSpec extends ItSpecBase with WireMockServerHandl
           |    }
           |  ]
           |}
-          |""".stripMargin)
+          |""".stripMargin
+      )
 
       val expectedResult = DepartureMessages(
         List(
@@ -330,4 +332,5 @@ class DepartureMovementConnectorSpec extends ItSpecBase with WireMockServerHandl
       }
     }
   }
+
 }

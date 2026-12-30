@@ -38,7 +38,11 @@ import services.TransportModeCodesService
 
 import scala.concurrent.Future
 
-class ConsignmentTransformerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class ConsignmentTransformerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val transformer = app.injector.instanceOf[ConsignmentTransformer]
 
@@ -74,51 +78,45 @@ class ConsignmentTransformerSpec extends SpecBase with AppWithDefaultMockFixture
           containerIndicator = Some(Number1)
         )
       )
-    ) {
-      consignment =>
-        when(mockTransportEquipmentTransformer.transform(any()))
-          .thenReturn {
-            ua => Future.successful(ua.setValue(EquipmentsSection, JsArray(Seq(Json.obj("foo" -> "bar")))))
-          }
+    ) { consignment =>
+      when(mockTransportEquipmentTransformer.transform(any()))
+        .thenReturn(ua => Future.successful(ua.setValue(EquipmentsSection, JsArray(Seq(Json.obj("foo" -> "bar"))))))
 
-        when(mockDepartureTransportMeansTransformer.transform(any())(any()))
-          .thenReturn {
-            ua => Future.successful(ua.setValue(TransportMeansListSection, JsArray(Seq(Json.obj("foo" -> "bar")))))
-          }
+      when(mockDepartureTransportMeansTransformer.transform(any())(any()))
+        .thenReturn { ua =>
+          Future.successful(ua.setValue(TransportMeansListSection, JsArray(Seq(Json.obj("foo" -> "bar")))))
+        }
 
-        when(mockPlaceOfLoadingTransformer.transform(any())(any()))
-          .thenReturn {
-            ua => Future.successful(ua.setValue(LoadingSection, Json.obj("foo" -> "bar")))
-          }
+      when(mockPlaceOfLoadingTransformer.transform(any())(any()))
+        .thenReturn(ua => Future.successful(ua.setValue(LoadingSection, Json.obj("foo" -> "bar"))))
 
-        when(mockLocationOfGoodsTransformer.transform(any())(any()))
-          .thenReturn {
-            ua => Future.successful(ua.setValue(LocationOfGoodsSection, Json.obj("foo" -> "bar")))
-          }
+      when(mockLocationOfGoodsTransformer.transform(any())(any()))
+        .thenReturn(ua => Future.successful(ua.setValue(LocationOfGoodsSection, Json.obj("foo" -> "bar"))))
 
-        when(mockTransportModeCodesService.getInlandMode(any())(any()))
-          .thenReturn(Future.successful(inlandMode))
+      when(mockTransportModeCodesService.getInlandMode(any())(any()))
+        .thenReturn(Future.successful(inlandMode))
 
-        when(mockTransportModeCodesService.getBorderMode(any())(any()))
-          .thenReturn(Future.successful(borderMode))
+      when(mockTransportModeCodesService.getBorderMode(any())(any()))
+        .thenReturn(Future.successful(borderMode))
 
-        when(mockActiveBorderTransportMeansTransformer.transform(any())(any()))
-          .thenReturn {
-            ua => Future.successful(ua.setValue(BorderActiveListSection, JsArray(Seq(Json.obj("foo" -> "bar")))))
-          }
+      when(mockActiveBorderTransportMeansTransformer.transform(any())(any()))
+        .thenReturn { ua =>
+          Future.successful(ua.setValue(BorderActiveListSection, JsArray(Seq(Json.obj("foo" -> "bar")))))
+        }
 
-        val result = transformer.transform(consignment).apply(emptyUserAnswers).futureValue
+      val result = transformer.transform(consignment).apply(emptyUserAnswers).futureValue
 
-        result.getValue(EquipmentsSection) mustEqual JsArray(Seq(Json.obj("foo" -> "bar")))
-        result.getValue(LoadingSection) mustEqual Json.obj("foo" -> "bar")
-        result.getValue(TransportMeansListSection) mustEqual JsArray(Seq(Json.obj("foo" -> "bar")))
-        result.getValue(InlandModePage) mustEqual inlandMode
-        result.getValue(BorderModeOfTransportPage) mustEqual borderMode
-        result.get(AddInlandModeOfTransportYesNoPage).value mustEqual true
-        result.get(AddBorderModeOfTransportYesNoPage).value mustEqual true
-        result.get(BorderActiveListSection).value mustEqual JsArray(Seq(Json.obj("foo" -> "bar")))
-        result.get(ContainerIndicatorPage).value mustEqual true
-        result.getValue(LocationOfGoodsSection) mustEqual Json.obj("foo" -> "bar")
+      result.getValue(EquipmentsSection) mustEqual JsArray(Seq(Json.obj("foo" -> "bar")))
+      result.getValue(LoadingSection) mustEqual Json.obj("foo" -> "bar")
+      result.getValue(TransportMeansListSection) mustEqual JsArray(Seq(Json.obj("foo" -> "bar")))
+      result.getValue(InlandModePage) mustEqual inlandMode
+      result.getValue(BorderModeOfTransportPage) mustEqual borderMode
+      result.get(AddInlandModeOfTransportYesNoPage).value mustEqual true
+      result.get(AddBorderModeOfTransportYesNoPage).value mustEqual true
+      result.get(BorderActiveListSection).value mustEqual JsArray(Seq(Json.obj("foo" -> "bar")))
+      result.get(ContainerIndicatorPage).value mustEqual true
+      result.getValue(LocationOfGoodsSection) mustEqual Json.obj("foo" -> "bar")
     }
   }
+
 }

@@ -30,21 +30,20 @@ class AddInlandModeOfTransportYesNoPageSpec extends PageBehaviours {
 
     "cleanup" - {
       "when no selected" - {
-        "must remove inland mode page" in {
-          forAll(arbitraryInlandModeOfTransport.arbitrary) {
-            inlandMode =>
-              val userAnswers = emptyUserAnswers
-                .setValue(InlandModePage, inlandMode)
-                .setValue(TransportMeansListSection, JsArray(Seq(Json.obj("foo" -> "bar"))))
+        "must remove inland mode page" in
+          forAll(arbitraryInlandModeOfTransport.arbitrary) { inlandMode =>
+            val userAnswers = emptyUserAnswers
+              .setValue(InlandModePage, inlandMode)
+              .setValue(TransportMeansListSection, JsArray(Seq(Json.obj("foo" -> "bar"))))
 
-              val result = userAnswers.setValue(AddInlandModeOfTransportYesNoPage, false)
+            val result = userAnswers.setValue(AddInlandModeOfTransportYesNoPage, false)
 
-              result.get(InlandModePage) must not be defined
-              result.get(TransportMeansListSection) must not be defined
+            result.get(InlandModePage) must not be defined
+            result.get(TransportMeansListSection) must not be defined
           }
-        }
       }
     }
 
   }
+
 }

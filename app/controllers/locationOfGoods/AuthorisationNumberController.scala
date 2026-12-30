@@ -32,13 +32,13 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class AuthorisationNumberController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  formProvider: AuthorisationNumberFormProvider,
-  actions: Actions,
-  val controllerComponents: MessagesControllerComponents,
-  navigator: LocationOfGoodsNavigator,
-  view: AuthorisationNumberView
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    formProvider: AuthorisationNumberFormProvider,
+    actions: Actions,
+    val controllerComponents: MessagesControllerComponents,
+    navigator: LocationOfGoodsNavigator,
+    view: AuthorisationNumberView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
@@ -57,24 +57,24 @@ class AuthorisationNumberController @Inject() (
 
   def onSubmit(departureId: String, mode: Mode): Action[AnyContent] = actions
     .requireData(departureId)
-    .async {
-      implicit request =>
-        form
-          .bindFromRequest()
-          .fold(
-            formWithErrors => Future.successful(BadRequest(view(formWithErrors, departureId, mode))),
-            value => redirect(mode, value, departureId)
-          )
+    .async { implicit request =>
+      form
+        .bindFromRequest()
+        .fold(
+          formWithErrors => Future.successful(BadRequest(view(formWithErrors, departureId, mode))),
+          value => redirect(mode, value, departureId)
+        )
 
     }
 
   private def redirect(
-    mode: Mode,
-    value: String,
-    departureId: String
+      mode: Mode,
+      value: String,
+      departureId: String
   )(implicit request: MandatoryDataRequest[?]): Future[Result] =
     for {
       updatedAnswers <- Future.fromTry(request.userAnswers.set(AuthorisationNumberPage, value))
       _              <- sessionRepository.set(updatedAnswers)
     } yield Redirect(navigator.nextPage(AuthorisationNumberPage, updatedAnswers, departureId, mode))
+
 }

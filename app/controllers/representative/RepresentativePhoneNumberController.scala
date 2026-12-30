@@ -32,13 +32,13 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class RepresentativePhoneNumberController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  navigator: RepresentativeNavigator,
-  formProvider: TelephoneNumberFormProvider,
-  actions: Actions,
-  val controllerComponents: MessagesControllerComponents,
-  view: RepresentativePhoneNumberView
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    navigator: RepresentativeNavigator,
+    formProvider: TelephoneNumberFormProvider,
+    actions: Actions,
+    val controllerComponents: MessagesControllerComponents,
+    view: RepresentativePhoneNumberView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
@@ -46,36 +46,35 @@ class RepresentativePhoneNumberController @Inject() (
   private val form = formProvider("representative.representativeTelephoneNumber")
 
   def onPageLoad(departureId: String, mode: Mode): Action[AnyContent] = actions
-    .requireData(departureId) {
-      implicit request =>
-        val preparedForm = request.userAnswers
-          .get(RepresentativePhoneNumberPage) match {
-          case None        => form
-          case Some(value) => form.fill(value)
-        }
-        Ok(view(preparedForm, departureId, mode))
+    .requireData(departureId) { implicit request =>
+      val preparedForm = request.userAnswers
+        .get(RepresentativePhoneNumberPage) match {
+        case None        => form
+        case Some(value) => form.fill(value)
+      }
+      Ok(view(preparedForm, departureId, mode))
     }
 
   def onSubmit(departureId: String, mode: Mode): Action[AnyContent] = actions
     .requireData(departureId)
-    .async {
-      implicit request =>
-        form
-          .bindFromRequest()
-          .fold(
-            formWithErrors => Future.successful(BadRequest(view(formWithErrors, departureId, mode))),
-            value => redirect(mode, value, departureId)
-          )
+    .async { implicit request =>
+      form
+        .bindFromRequest()
+        .fold(
+          formWithErrors => Future.successful(BadRequest(view(formWithErrors, departureId, mode))),
+          value => redirect(mode, value, departureId)
+        )
 
     }
 
   private def redirect(
-    mode: Mode,
-    value: String,
-    departureId: String
+      mode: Mode,
+      value: String,
+      departureId: String
   )(implicit request: MandatoryDataRequest[?]): Future[Result] =
     for {
       updatedAnswers <- Future.fromTry(request.userAnswers.set(RepresentativePhoneNumberPage, value))
       _              <- sessionRepository.set(updatedAnswers)
     } yield Redirect(navigator.nextPage(RepresentativePhoneNumberPage, updatedAnswers, departureId, mode))
+
 }

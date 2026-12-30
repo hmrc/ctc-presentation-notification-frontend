@@ -28,4 +28,5 @@ class TransportMeansIdentificationNumberPageSpec extends PageBehaviours {
 
     beRemovable[String](TransportMeansIdentificationNumberPage(transportIndex))
   }
+
 }

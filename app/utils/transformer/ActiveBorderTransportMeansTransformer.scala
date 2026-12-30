@@ -20,30 +20,39 @@ import generated.ActiveBorderTransportMeansType03
 import models.UserAnswers
 import pages.transport.border.AddBorderMeansOfTransportYesNoPage
 import pages.transport.border.active.*
-import services.{CheckYourAnswersReferenceDataService, CustomsOfficesService, MeansOfTransportIdentificationTypesActiveService}
+import services.{
+  CheckYourAnswersReferenceDataService,
+  CustomsOfficesService,
+  MeansOfTransportIdentificationTypesActiveService
+}
 import uk.gov.hmrc.http.HeaderCarrier
 
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class ActiveBorderTransportMeansTransformer @Inject() (
-  customsReferenceDataService: CustomsOfficesService,
-  identificationService: MeansOfTransportIdentificationTypesActiveService,
-  nationalityService: CheckYourAnswersReferenceDataService
+    customsReferenceDataService: CustomsOfficesService,
+    identificationService: MeansOfTransportIdentificationTypesActiveService,
+    nationalityService: CheckYourAnswersReferenceDataService
 )(implicit ec: ExecutionContext)
     extends PageTransformer {
 
   def transform(
-    activeBorderTransportMeans: Seq[ActiveBorderTransportMeansType03]
+      activeBorderTransportMeans: Seq[ActiveBorderTransportMeansType03]
   )(implicit headerCarrier: HeaderCarrier): UserAnswers => Future[UserAnswers] =
-    set(AddBorderMeansOfTransportYesNoPage, activeBorderTransportMeans.nonEmpty) andThen
-      activeBorderTransportMeans.mapWithSets {
-        (value, index) =>
-          set(CustomsOfficeActiveBorderPage(index), value.customsOfficeAtBorderReferenceNumber, customsReferenceDataService.getCustomsOfficeById) andThen
-            set(IdentificationPage(index), value.typeOfIdentification, identificationService.getBorderMeansIdentification) andThen
-            set(IdentificationNumberPage(index), value.identificationNumber) andThen
-            set(NationalityPage(index), value.nationality, nationalityService.getNationality) andThen
-            set(AddConveyanceReferenceYesNoPage(index), value.conveyanceReferenceNumber.isDefined) andThen
-            set(ConveyanceReferenceNumberPage(index), value.conveyanceReferenceNumber)
+    set(AddBorderMeansOfTransportYesNoPage, activeBorderTransportMeans.nonEmpty).andThen(
+      activeBorderTransportMeans.mapWithSets { (value, index) =>
+        set(
+          CustomsOfficeActiveBorderPage(index),
+          value.customsOfficeAtBorderReferenceNumber,
+          customsReferenceDataService.getCustomsOfficeById
+        ).andThen(
+          set(IdentificationPage(index), value.typeOfIdentification, identificationService.getBorderMeansIdentification)
+        ).andThen(set(IdentificationNumberPage(index), value.identificationNumber))
+          .andThen(set(NationalityPage(index), value.nationality, nationalityService.getNationality))
+          .andThen(set(AddConveyanceReferenceYesNoPage(index), value.conveyanceReferenceNumber.isDefined))
+          .andThen(set(ConveyanceReferenceNumberPage(index), value.conveyanceReferenceNumber))
       }
+    )
+
 }

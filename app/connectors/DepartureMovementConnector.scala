@@ -34,8 +34,8 @@ import scala.concurrent.{ExecutionContext, Future}
 import scala.xml.{NodeSeq, XML}
 
 class DepartureMovementConnector @Inject() (
-  config: FrontendAppConfig,
-  http: HttpClientV2
+    config: FrontendAppConfig,
+    http: HttpClientV2
 )(implicit ec: ExecutionContext)
     extends HttpReadsTry
     with Logging {
@@ -72,8 +72,12 @@ class DepartureMovementConnector @Inject() (
       .execute[HttpResponse]
   }
 
-  def getMessage[T](departureId: String, messageId: String)(implicit hc: HeaderCarrier, format: XMLFormat[T]): Future[T] = {
-    val url = url"${config.commonTransitConventionTradersUrl}/movements/departures/$departureId/messages/$messageId/body"
+  def getMessage[T](
+      departureId: String,
+      messageId: String
+  )(implicit hc: HeaderCarrier, format: XMLFormat[T]): Future[T] = {
+    val url =
+      url"${config.commonTransitConventionTradersUrl}/movements/departures/$departureId/messages/$messageId/body"
     http
       .get(url)
       .setHeader(xmlHeader)
@@ -82,4 +86,5 @@ class DepartureMovementConnector @Inject() (
       .map(XML.loadString)
       .map(fromXML(_))
   }
+
 }

@@ -23,17 +23,21 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class IE170Transformer @Inject() (
-  consignmentTransformer: ConsignmentTransformer,
-  transitOperationTransformer: TransitOperationTransformer,
-  representativeTransformer: RepresentativeTransformer
+    consignmentTransformer: ConsignmentTransformer,
+    transitOperationTransformer: TransitOperationTransformer,
+    representativeTransformer: RepresentativeTransformer
 ) extends PageTransformer {
 
-  def transform(userAnswers: UserAnswers)(implicit headerCarrier: HeaderCarrier, ec: ExecutionContext): Future[UserAnswers] = {
+  def transform(
+      userAnswers: UserAnswers
+  )(implicit headerCarrier: HeaderCarrier, ec: ExecutionContext): Future[UserAnswers] = {
     val pipeline =
-      consignmentTransformer.transform(userAnswers.departureData.Consignment) andThen
-        representativeTransformer.transform(userAnswers.departureData.Representative) andThen
-        transitOperationTransformer.transform(userAnswers.departureData.TransitOperation)
+      consignmentTransformer
+        .transform(userAnswers.departureData.Consignment)
+        .andThen(representativeTransformer.transform(userAnswers.departureData.Representative))
+        .andThen(transitOperationTransformer.transform(userAnswers.departureData.TransitOperation))
 
     pipeline(userAnswers)
   }
+
 }

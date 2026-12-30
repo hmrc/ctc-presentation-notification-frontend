@@ -29,19 +29,18 @@ class AddBorderModeOfTransportYesNoPageSpec extends PageBehaviours {
 
   "cleanup" - {
     "when no selected" - {
-      "must remove borderMode page in170" in {
-        forAll(arbitraryBorderModeOfTransport.arbitrary) {
-          borderMode =>
-            val userAnswers = emptyUserAnswers
-              .setValue(AddBorderModeOfTransportYesNoPage, true)
-              .setValue(BorderModeOfTransportPage, borderMode)
+      "must remove borderMode page in170" in
+        forAll(arbitraryBorderModeOfTransport.arbitrary) { borderMode =>
+          val userAnswers = emptyUserAnswers
+            .setValue(AddBorderModeOfTransportYesNoPage, true)
+            .setValue(BorderModeOfTransportPage, borderMode)
 
-            val result = userAnswers.setValue(AddBorderModeOfTransportYesNoPage, false)
+          val result = userAnswers.setValue(AddBorderModeOfTransportYesNoPage, false)
 
-            result.get(BorderModeOfTransportPage) must not be defined
+          result.get(BorderModeOfTransportPage) must not be defined
 
         }
-      }
     }
   }
+
 }

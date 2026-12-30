@@ -26,21 +26,20 @@ import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendController
 import javax.inject.Inject
 
 class TestOnlySubmissionController @Inject() (
-  cc: MessagesControllerComponents,
-  submissionService: SubmissionService
+    cc: MessagesControllerComponents,
+    submissionService: SubmissionService
 )(implicit sensitiveFormats: SensitiveFormats)
     extends FrontendController(cc)
     with Logging {
 
-  def submit(): Action[JsValue] = Action(parse.json) {
-    request =>
-      request.body.validate[UserAnswers](UserAnswers.format) match {
-        case JsSuccess(userAnswers, _) =>
-          Ok(submissionService.buildXml(userAnswers))
-        case JsError(errors) =>
-          logger.info(s"Failed to validate request body as UserAnswers: ${errors.mkString}")
-          BadRequest
-      }
+  def submit(): Action[JsValue] = Action(parse.json) { request =>
+    request.body.validate[UserAnswers](UserAnswers.format) match {
+      case JsSuccess(userAnswers, _) =>
+        Ok(submissionService.buildXml(userAnswers))
+      case JsError(errors) =>
+        logger.info(s"Failed to validate request body as UserAnswers: ${errors.mkString}")
+        BadRequest
+    }
   }
 
 }

@@ -45,7 +45,11 @@ import services.{CountriesService, CustomsOfficesService, NationalitiesService}
 
 import scala.concurrent.Future
 
-trait AppWithDefaultMockFixtures extends BeforeAndAfterEach with GuiceOneAppPerSuite with GuiceFakeApplicationFactory with MockitoSugar {
+trait AppWithDefaultMockFixtures
+    extends BeforeAndAfterEach
+    with GuiceOneAppPerSuite
+    with GuiceFakeApplicationFactory
+    with MockitoSugar {
   self: TestSuite & SpecBase =>
 
   def injector: Injector = app.injector
@@ -69,7 +73,7 @@ trait AppWithDefaultMockFixtures extends BeforeAndAfterEach with GuiceOneAppPerS
   final val mockCustomsOfficeService: CustomsOfficesService              = mock[CustomsOfficesService]
   final val mockNationalitiesService: NationalitiesService               = mock[NationalitiesService]
 
-  final override def fakeApplication(): Application =
+  override final def fakeApplication(): Application =
     guiceApplicationBuilder()
       .build()
 
@@ -78,28 +82,44 @@ trait AppWithDefaultMockFixtures extends BeforeAndAfterEach with GuiceOneAppPerS
   protected def setNoExistingUserAnswers(): Unit = setUserAnswers(None)
 
   private def setUserAnswers(userAnswers: Option[UserAnswers]): Unit =
-    when(mockDataRetrievalActionProvider.apply(any())) `thenReturn` new FakeDataRetrievalAction(userAnswers)
+    when(mockDataRetrievalActionProvider.apply(any())).`thenReturn`(new FakeDataRetrievalAction(userAnswers))
 
   protected val onwardRoute: Call = Call("GET", "/foo")
 
-  protected val fakeNavigator: Navigator                                                       = new FakeNavigator(onwardRoute)
-  protected val fakeLoadingNavigator: LoadingNavigator                                         = new FakeLoadingNavigator(onwardRoute)
-  protected val fakeLocationOfGoodsNavigator: LocationOfGoodsNavigator                         = new FakeLocationOfGoodsNavigator(onwardRoute)
-  protected val fakeBorderGroupNavigatorProvider: BorderGroupNavigatorProvider                 = new FakeBorderGroupNavigatorProvider(onwardRoute)
-  protected val fakeBorderNavigator: BorderNavigator                                           = new FakeBorderNavigator(onwardRoute)
-  protected val fakeContainerNavigator: ContainerNavigator                                     = new FakeContainerNavigator(onwardRoute)
-  protected val fakeEquipmentGroupNavigatorProvider: EquipmentGroupNavigatorProvider           = new FakeEquipmentGroupNavigatorProvider(onwardRoute)
-  protected val fakeEquipmentNavigator: EquipmentNavigator                                     = new FakeEquipmentNavigator(onwardRoute)
-  protected val fakeSealGroupNavigatorProvider: SealGroupNavigatorProvider                     = new FakeSealGroupNavigatorProvider(onwardRoute)
-  protected val fakeSealNavigator: SealNavigator                                               = new FakeSealNavigator(onwardRoute)
-  protected val fakeGoodsReferenceGroupNavigatorProvider: GoodsReferenceGroupNavigatorProvider = new FakeGoodsReferenceGroupNavigatorProvider(onwardRoute)
-  protected val fakeGoodsReferenceNavigator: GoodsReferenceNavigator                           = new FakeGoodsReferenceNavigator(onwardRoute)
+  protected val fakeNavigator: Navigator                               = new FakeNavigator(onwardRoute)
+  protected val fakeLoadingNavigator: LoadingNavigator                 = new FakeLoadingNavigator(onwardRoute)
+  protected val fakeLocationOfGoodsNavigator: LocationOfGoodsNavigator = new FakeLocationOfGoodsNavigator(onwardRoute)
+
+  protected val fakeBorderGroupNavigatorProvider: BorderGroupNavigatorProvider = new FakeBorderGroupNavigatorProvider(
+    onwardRoute
+  )
+
+  protected val fakeBorderNavigator: BorderNavigator       = new FakeBorderNavigator(onwardRoute)
+  protected val fakeContainerNavigator: ContainerNavigator = new FakeContainerNavigator(onwardRoute)
+
+  protected val fakeEquipmentGroupNavigatorProvider: EquipmentGroupNavigatorProvider =
+    new FakeEquipmentGroupNavigatorProvider(onwardRoute)
+
+  protected val fakeEquipmentNavigator: EquipmentNavigator = new FakeEquipmentNavigator(onwardRoute)
+
+  protected val fakeSealGroupNavigatorProvider: SealGroupNavigatorProvider = new FakeSealGroupNavigatorProvider(
+    onwardRoute
+  )
+
+  protected val fakeSealNavigator: SealNavigator = new FakeSealNavigator(onwardRoute)
+
+  protected val fakeGoodsReferenceGroupNavigatorProvider: GoodsReferenceGroupNavigatorProvider =
+    new FakeGoodsReferenceGroupNavigatorProvider(onwardRoute)
+
+  protected val fakeGoodsReferenceNavigator: GoodsReferenceNavigator = new FakeGoodsReferenceNavigator(onwardRoute)
 
   protected val fakeDepartureTransportMeansGroupNavigatorProvider: DepartureTransportMeansGroupNavigatorProvider =
     new FakeDepartureTransportMeansGroupNavigatorProvider(onwardRoute)
 
-  protected val fakeDepartureTransportMeansNavigator: DepartureTransportMeansNavigator = new FakeDepartureTransportMeansNavigator(onwardRoute)
-  protected val fakeRepresentativeNavigator: RepresentativeNavigator                   = new FakeRepresentativeNavigator(onwardRoute)
+  protected val fakeDepartureTransportMeansNavigator: DepartureTransportMeansNavigator =
+    new FakeDepartureTransportMeansNavigator(onwardRoute)
+
+  protected val fakeRepresentativeNavigator: RepresentativeNavigator = new FakeRepresentativeNavigator(onwardRoute)
 
   private def defaultApplicationBuilder(): GuiceApplicationBuilder =
     new GuiceApplicationBuilder()
@@ -122,10 +142,13 @@ trait AppWithDefaultMockFixtures extends BeforeAndAfterEach with GuiceOneAppPerS
         bind[GoodsReferenceGroupNavigatorProvider].toInstance(fakeGoodsReferenceGroupNavigatorProvider),
         bind[GoodsReferenceNavigator].toInstance(fakeGoodsReferenceNavigator),
         bind[RepresentativeNavigator].toInstance(fakeRepresentativeNavigator),
-        bind[DepartureTransportMeansGroupNavigatorProvider].toInstance(fakeDepartureTransportMeansGroupNavigatorProvider),
+        bind[DepartureTransportMeansGroupNavigatorProvider].toInstance(
+          fakeDepartureTransportMeansGroupNavigatorProvider
+        ),
         bind[DepartureTransportMeansNavigator].toInstance(fakeDepartureTransportMeansNavigator)
       )
 
   protected def guiceApplicationBuilder(): GuiceApplicationBuilder =
     defaultApplicationBuilder()
+
 }

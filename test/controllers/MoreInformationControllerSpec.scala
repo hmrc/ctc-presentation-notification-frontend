@@ -24,7 +24,11 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers._
 import views.html.MoreInformationView
 
-class MoreInformationControllerSpec extends SpecBase with AppWithDefaultMockFixtures with JsonMatchers with PageBehaviours {
+class MoreInformationControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with JsonMatchers
+    with PageBehaviours {
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
     super
@@ -58,4 +62,5 @@ class MoreInformationControllerSpec extends SpecBase with AppWithDefaultMockFixt
       redirectLocation(result).value mustEqual onwardRoute.url
     }
   }
+
 }

@@ -30,14 +30,18 @@ class FakeNavigator(desiredRoute: Call) extends Navigator {
 
   override def nextPage(page: Page, userAnswers: UserAnswers, departureId: String, mode: Mode): Call = desiredRoute
 
-  override protected def normalRoutes(departureId: String, mode: Mode): PartialFunction[Page, UserAnswers => Option[Call]] = {
-    case _ =>
-      _ => Some(desiredRoute)
+  override protected def normalRoutes(
+      departureId: String,
+      mode: Mode
+  ): PartialFunction[Page, UserAnswers => Option[Call]] = { case _ =>
+    _ => Some(desiredRoute)
   }
 
-  override protected def checkRoutes(departureId: String, mode: Mode): PartialFunction[Page, UserAnswers => Option[Call]] = {
-    case _ =>
-      _ => Some(desiredRoute)
+  override protected def checkRoutes(
+      departureId: String,
+      mode: Mode
+  ): PartialFunction[Page, UserAnswers => Option[Call]] = { case _ =>
+    _ => Some(desiredRoute)
   }
 
 }
@@ -55,12 +59,17 @@ class FakeLoadingNavigator(desiredRoute: Call) extends LoadingNavigator {
   override def nextPage(page: Page, userAnswers: UserAnswers, departureId: String, mode: Mode): Call = desiredRoute
 }
 
-class FakeDepartureTransportMeansGroupNavigator(desiredRoute: Call, nextIndex: Index) extends DepartureTransportMeansGroupNavigator(nextIndex) {
+class FakeDepartureTransportMeansGroupNavigator(desiredRoute: Call, nextIndex: Index)
+    extends DepartureTransportMeansGroupNavigator(nextIndex) {
   override def nextPage(page: Page, userAnswers: UserAnswers, departureId: String, mode: Mode): Call = desiredRoute
 }
 
-class FakeDepartureTransportMeansGroupNavigatorProvider(desiredRoute: Call) extends DepartureTransportMeansGroupNavigatorProvider {
-  override def apply(nextIndex: Index): DepartureTransportMeansGroupNavigator = new FakeDepartureTransportMeansGroupNavigator(desiredRoute, nextIndex)
+class FakeDepartureTransportMeansGroupNavigatorProvider(desiredRoute: Call)
+    extends DepartureTransportMeansGroupNavigatorProvider {
+
+  override def apply(nextIndex: Index): DepartureTransportMeansGroupNavigator =
+    new FakeDepartureTransportMeansGroupNavigator(desiredRoute, nextIndex)
+
 }
 
 class FakeDepartureTransportMeansNavigator(desiredRoute: Call) extends DepartureTransportMeansNavigator {
@@ -84,7 +93,10 @@ class FakeEquipmentGroupNavigator(desiredRoute: Call, nextIndex: Index) extends 
 }
 
 class FakeEquipmentGroupNavigatorProvider(desiredRoute: Call) extends EquipmentGroupNavigatorProvider {
-  override def apply(nextIndex: Index): EquipmentGroupNavigator = new FakeEquipmentGroupNavigator(desiredRoute, nextIndex)
+
+  override def apply(nextIndex: Index): EquipmentGroupNavigator =
+    new FakeEquipmentGroupNavigator(desiredRoute, nextIndex)
+
 }
 
 class FakeEquipmentNavigator(desiredRoute: Call) extends EquipmentNavigator {
@@ -103,12 +115,16 @@ class FakeSealNavigator(desiredRoute: Call) extends SealNavigator {
   override def nextPage(page: Page, userAnswers: UserAnswers, departureId: String, mode: Mode): Call = desiredRoute
 }
 
-class FakeGoodsReferenceGroupNavigator(desiredRoute: Call, nextIndex: Index) extends GoodsReferenceGroupNavigator(nextIndex) {
+class FakeGoodsReferenceGroupNavigator(desiredRoute: Call, nextIndex: Index)
+    extends GoodsReferenceGroupNavigator(nextIndex) {
   override def nextPage(page: Page, userAnswers: UserAnswers, departureId: String, mode: Mode): Call = desiredRoute
 }
 
 class FakeGoodsReferenceGroupNavigatorProvider(desiredRoute: Call) extends GoodsReferenceGroupNavigatorProvider {
-  override def apply(nextIndex: Index): GoodsReferenceGroupNavigator = new FakeGoodsReferenceGroupNavigator(desiredRoute, nextIndex)
+
+  override def apply(nextIndex: Index): GoodsReferenceGroupNavigator =
+    new FakeGoodsReferenceGroupNavigator(desiredRoute, nextIndex)
+
 }
 
 class FakeGoodsReferenceNavigator(desiredRoute: Call) extends GoodsReferenceNavigator {

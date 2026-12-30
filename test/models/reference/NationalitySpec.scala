@@ -27,64 +27,58 @@ class NationalitySpec extends SpecBase with Generators {
 
   "Nationality" - {
 
-    "must serialise" in {
-      forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-        (code, description) =>
-          val nationality = Nationality(code, description)
-          Json.toJson(nationality) mustEqual Json.parse(s"""
-                                                           |{
-                                                           |  "code": "$code",
-                                                           |  "description": "$description"
-                                                           |}
-                                                           |""".stripMargin)
+    "must serialise" in
+      forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, description) =>
+        val nationality = Nationality(code, description)
+        Json.toJson(nationality) mustEqual Json.parse(s"""
+                                                         |{
+                                                         |  "code": "$code",
+                                                         |  "description": "$description"
+                                                         |}
+                                                         |""".stripMargin)
       }
-    }
 
     "must deserialise" - {
-      "when reading from mongo" in {
-        forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-          (code, description) =>
-            val nationality = Nationality(code, description)
-            Json
-              .parse(s"""
-                        |{
-                        |  "code": "$code",
-                        |  "description": "$description"
-                        |}
-                        |""".stripMargin)
-              .as[Nationality] mustEqual nationality
+      "when reading from mongo" in
+        forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, description) =>
+          val nationality = Nationality(code, description)
+          Json
+            .parse(s"""
+                      |{
+                      |  "code": "$code",
+                      |  "description": "$description"
+                      |}
+                      |""".stripMargin)
+            .as[Nationality] mustEqual nationality
         }
-      }
 
-      "when reading from reference data" in {
-
-        forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-          (code, description) =>
-            val nationality = Nationality(code, description)
-            Json
-              .parse(s"""
-                              |{
-                              |  "key": "$code",
-                              |  "value": "$description"
-                              |}
-                              |""".stripMargin)
-              .as[Nationality](Nationality.reads) mustEqual nationality
+      "when reading from reference data" in
+        forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, description) =>
+          val nationality = Nationality(code, description)
+          Json
+            .parse(s"""
+                      |{
+                      |  "key": "$code",
+                      |  "value": "$description"
+                      |}
+                      |""".stripMargin)
+            .as[Nationality](Nationality.reads) mustEqual nationality
         }
-      }
     }
 
-    "must convert to select item" in {
-      forAll(arbitrary[Nationality], arbitrary[Boolean]) {
-        (nationality, selected) =>
-          nationality.toSelectItem(selected) mustEqual SelectItem(Some(nationality.code), s"${nationality.description} - ${nationality.code}", selected)
+    "must convert to select item" in
+      forAll(arbitrary[Nationality], arbitrary[Boolean]) { (nationality, selected) =>
+        nationality.toSelectItem(selected) mustEqual SelectItem(
+          Some(nationality.code),
+          s"${nationality.description} - ${nationality.code}",
+          selected
+        )
       }
-    }
 
-    "must format as string" in {
-      forAll(arbitrary[Nationality]) {
-        nationality =>
-          nationality.toString mustEqual s"${nationality.description} - ${nationality.code}"
+    "must format as string" in
+      forAll(arbitrary[Nationality]) { nationality =>
+        nationality.toString mustEqual s"${nationality.description} - ${nationality.code}"
       }
-    }
   }
+
 }

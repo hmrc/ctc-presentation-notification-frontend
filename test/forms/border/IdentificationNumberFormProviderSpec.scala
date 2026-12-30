@@ -36,30 +36,39 @@ class IdentificationNumberFormProviderSpec extends StringFieldBehaviours {
 
     val fieldName = "value"
 
-    behave like fieldThatBindsValidData(
-      form,
-      fieldName,
-      stringsWithMaxLength(maxIdentificationNumberLength)
+    behave.like(
+      fieldThatBindsValidData(
+        form,
+        fieldName,
+        stringsWithMaxLength(maxIdentificationNumberLength)
+      )
     )
 
-    behave like fieldWithMaxLength(
-      form,
-      fieldName,
-      maxLength = maxIdentificationNumberLength,
-      lengthError = FormError(fieldName, lengthKey, Seq(maxIdentificationNumberLength))
+    behave.like(
+      fieldWithMaxLength(
+        form,
+        fieldName,
+        maxLength = maxIdentificationNumberLength,
+        lengthError = FormError(fieldName, lengthKey, Seq(maxIdentificationNumberLength))
+      )
     )
 
-    behave like mandatoryField(
-      form,
-      fieldName,
-      requiredError = FormError(fieldName, requiredKey)
+    behave.like(
+      mandatoryField(
+        form,
+        fieldName,
+        requiredError = FormError(fieldName, requiredKey)
+      )
     )
 
-    behave like fieldWithInvalidCharacters(
-      form = form,
-      fieldName = fieldName,
-      error = FormError(fieldName, invalidKey, Seq(alphaNumericRegex.regex)),
-      maxIdentificationNumberLength
+    behave.like(
+      fieldWithInvalidCharacters(
+        form = form,
+        fieldName = fieldName,
+        error = FormError(fieldName, invalidKey, Seq(alphaNumericRegex.regex)),
+        maxIdentificationNumberLength
+      )
     )
   }
+
 }

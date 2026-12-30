@@ -21,7 +21,10 @@ import forms.DepartureTransportMeansIdentificationNumberFormProvider
 import models.requests.MandatoryDataRequest
 import models.{Index, Mode}
 import navigation.DepartureTransportMeansNavigator
-import pages.transport.departureTransportMeans.{TransportMeansIdentificationNumberPage, TransportMeansIdentificationPage}
+import pages.transport.departureTransportMeans.{
+  TransportMeansIdentificationNumberPage,
+  TransportMeansIdentificationPage
+}
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, Result}
 import repositories.SessionRepository
@@ -32,14 +35,14 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class TransportMeansIdentificationNumberController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  formProvider: DepartureTransportMeansIdentificationNumberFormProvider,
-  actions: Actions,
-  getMandatoryPage: SpecificDataRequiredActionProvider,
-  navigator: DepartureTransportMeansNavigator,
-  val controllerComponents: MessagesControllerComponents,
-  view: TransportMeansIdentificationNumberView
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    formProvider: DepartureTransportMeansIdentificationNumberFormProvider,
+    actions: Actions,
+    getMandatoryPage: SpecificDataRequiredActionProvider,
+    navigator: DepartureTransportMeansNavigator,
+    val controllerComponents: MessagesControllerComponents,
+    view: TransportMeansIdentificationNumberView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
@@ -51,37 +54,42 @@ class TransportMeansIdentificationNumberController @Inject() (
   def onPageLoad(departureId: String, mode: Mode, transportIndex: Index): Action[AnyContent] =
     actions
       .requireData(departureId)
-      .andThen(getMandatoryPage(TransportMeansIdentificationPage(transportIndex))) {
-        implicit request =>
-          val preparedForm = request.userAnswers.get(TransportMeansIdentificationNumberPage(transportIndex)) match {
-            case None        => form
-            case Some(value) => form.fill(value)
-          }
-          Ok(view(preparedForm, departureId, mode, request.arg.asString, transportIndex))
+      .andThen(getMandatoryPage(TransportMeansIdentificationPage(transportIndex))) { implicit request =>
+        val preparedForm = request.userAnswers.get(TransportMeansIdentificationNumberPage(transportIndex)) match {
+          case None        => form
+          case Some(value) => form.fill(value)
+        }
+        Ok(view(preparedForm, departureId, mode, request.arg.asString, transportIndex))
       }
 
   def onSubmit(departureId: String, mode: Mode, transportIndex: Index): Action[AnyContent] =
     actions
       .requireData(departureId)
       .andThen(getMandatoryPage(TransportMeansIdentificationPage(transportIndex)))
-      .async {
-        implicit request =>
-          form
-            .bindFromRequest()
-            .fold(
-              formWithErrors => Future.successful(BadRequest(view(formWithErrors, departureId, mode, request.arg.asString, transportIndex))),
-              value => redirect(value, departureId, mode, transportIndex)
-            )
+      .async { implicit request =>
+        form
+          .bindFromRequest()
+          .fold(
+            formWithErrors =>
+              Future
+                .successful(BadRequest(view(formWithErrors, departureId, mode, request.arg.asString, transportIndex))),
+            value => redirect(value, departureId, mode, transportIndex)
+          )
       }
 
   private def redirect(
-    value: String,
-    departureId: String,
-    mode: Mode,
-    transportIndex: Index
+      value: String,
+      departureId: String,
+      mode: Mode,
+      transportIndex: Index
   )(implicit request: MandatoryDataRequest[?]): Future[Result] =
     for {
-      updatedAnswers <- Future.fromTry(request.userAnswers.set(TransportMeansIdentificationNumberPage(transportIndex), value))
-      _              <- sessionRepository.set(updatedAnswers)
-    } yield Redirect(navigator.nextPage(TransportMeansIdentificationNumberPage(transportIndex), updatedAnswers, departureId, mode))
+      updatedAnswers <- Future.fromTry(
+        request.userAnswers.set(TransportMeansIdentificationNumberPage(transportIndex), value)
+      )
+      _ <- sessionRepository.set(updatedAnswers)
+    } yield Redirect(
+      navigator.nextPage(TransportMeansIdentificationNumberPage(transportIndex), updatedAnswers, departureId, mode)
+    )
+
 }

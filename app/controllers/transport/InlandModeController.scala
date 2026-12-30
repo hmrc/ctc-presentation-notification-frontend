@@ -36,64 +36,64 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class InlandModeController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  actions: Actions,
-  navigator: BorderNavigator,
-  formProvider: EnumerableFormProvider,
-  val controllerComponents: MessagesControllerComponents,
-  view: InlandModeView,
-  service: TransportModeCodesService
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    actions: Actions,
+    navigator: BorderNavigator,
+    formProvider: EnumerableFormProvider,
+    val controllerComponents: MessagesControllerComponents,
+    view: InlandModeView,
+    service: TransportModeCodesService
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
 
-  private def form(inlandModeCodes: Seq[InlandMode]): Form[InlandMode] = formProvider[InlandMode]("transport.inlandModeOfTransport", inlandModeCodes)
+  private def form(inlandModeCodes: Seq[InlandMode]): Form[InlandMode] =
+    formProvider[InlandMode]("transport.inlandModeOfTransport", inlandModeCodes)
 
-  def onPageLoad(departureId: String, mode: Mode): Action[AnyContent] = actions.requireData(departureId).async {
-    implicit request =>
-      service.getInlandModes().map {
-        inlandModeCodes =>
-          val inlandMode =
-            request.userAnswers
-              .get(InlandModePage)
-              .map(_.code)
+  def onPageLoad(departureId: String, mode: Mode): Action[AnyContent] =
+    actions.requireData(departureId).async { implicit request =>
+      service.getInlandModes().map { inlandModeCodes =>
+        val inlandMode =
+          request.userAnswers
+            .get(InlandModePage)
+            .map(_.code)
 
-          val preparedForm = inlandMode match {
-            case None => form(inlandModeCodes)
-            case Some(value) =>
-              val getInlandMode = inlandModeCodes.find(_.code == value)
-              getInlandMode match {
-                case Some(inlandMode) => form(inlandModeCodes).fill(inlandMode)
-                case None             => form(inlandModeCodes)
-              }
-          }
+        val preparedForm = inlandMode match {
+          case None => form(inlandModeCodes)
+          case Some(value) =>
+            val getInlandMode = inlandModeCodes.find(_.code == value)
+            getInlandMode match {
+              case Some(inlandMode) => form(inlandModeCodes).fill(inlandMode)
+              case None             => form(inlandModeCodes)
+            }
+        }
 
-          Ok(view(preparedForm, departureId, inlandModeCodes, mode))
+        Ok(view(preparedForm, departureId, inlandModeCodes, mode))
       }
-  }
+    }
 
-  def onSubmit(departureId: String, mode: Mode): Action[AnyContent] = actions.requireData(departureId).async {
-    implicit request =>
-      service.getInlandModes().flatMap {
-        inlandModeCodes =>
-          form(inlandModeCodes)
-            .bindFromRequest()
-            .fold(
-              formWithErrors => Future.successful(BadRequest(view(formWithErrors, departureId, inlandModeCodes, mode))),
-              value => redirect(mode, InlandModePage, value, departureId)
-            )
+  def onSubmit(departureId: String, mode: Mode): Action[AnyContent] =
+    actions.requireData(departureId).async { implicit request =>
+      service.getInlandModes().flatMap { inlandModeCodes =>
+        form(inlandModeCodes)
+          .bindFromRequest()
+          .fold(
+            formWithErrors => Future.successful(BadRequest(view(formWithErrors, departureId, inlandModeCodes, mode))),
+            value => redirect(mode, InlandModePage, value, departureId)
+          )
       }
-  }
+    }
 
   private def redirect(
-    mode: Mode,
-    page: QuestionPage[InlandMode],
-    value: InlandMode,
-    departureId: String
+      mode: Mode,
+      page: QuestionPage[InlandMode],
+      value: InlandMode,
+      departureId: String
   )(implicit request: MandatoryDataRequest[?]): Future[Result] =
     for {
       updatedAnswers <- Future.fromTry(request.userAnswers.set(page, value))
       _              <- sessionRepository.set(updatedAnswers)
     } yield Redirect(navigator.nextPage(page, updatedAnswers, departureId, mode))
+
 }

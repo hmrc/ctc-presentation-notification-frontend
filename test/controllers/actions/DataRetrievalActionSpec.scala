@@ -39,10 +39,9 @@ class DataRetrievalActionSpec extends SpecBase with AppWithDefaultMockFixtures w
     actionProvider(departureId)
       .invokeBlock(
         IdentifierRequest(fakeRequest, eoriNumber),
-        {
-          (request: OptionalDataRequest[AnyContent]) =>
-            f(request)
-            Future.successful(Results.Ok)
+        { (request: OptionalDataRequest[AnyContent]) =>
+          f(request)
+          Future.successful(Results.Ok)
         }
       )
       .futureValue
@@ -54,7 +53,7 @@ class DataRetrievalActionSpec extends SpecBase with AppWithDefaultMockFixtures w
 
       "where there are no existing answers for this departureId" in {
 
-        when(mockSessionRepository.get(any())) `thenReturn` Future.successful(None)
+        when(mockSessionRepository.get(any())).`thenReturn`(Future.successful(None))
 
         harness(departureId) {
           _.userAnswers must not be defined
@@ -64,18 +63,19 @@ class DataRetrievalActionSpec extends SpecBase with AppWithDefaultMockFixtures w
 
     "must return an OptionalDataRequest with some defined UserAnswers" - {
 
-      "when there are existing answers for this departureId" in {
-        forAll(arbitrary[CC015CType]) {
-          ie015 =>
-            when(mockSessionRepository.get(any())) `thenReturn` Future.successful(
+      "when there are existing answers for this departureId" in
+        forAll(arbitrary[CC015CType]) { ie015 =>
+          when(mockSessionRepository.get(any())).`thenReturn`(
+            Future.successful(
               Some(UserAnswers(departureId, eoriNumber, lrn.value, JsObject.empty, Instant.now(), ie015))
             )
+          )
 
-            harness(departureId) {
-              _.userAnswers mustBe defined
-            }
+          harness(departureId) {
+            _.userAnswers mustBe defined
+          }
         }
-      }
     }
   }
+
 }

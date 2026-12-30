@@ -36,7 +36,11 @@ import viewModels.transport.border.active.AddAnotherBorderTransportViewModel
 import viewModels.transport.border.active.AddAnotherBorderTransportViewModel.AddAnotherBorderTransportViewModelProvider
 import views.html.transport.border.active.AddAnotherBorderTransportView
 
-class AddAnotherBorderMeansOfTransportYesNoControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class AddAnotherBorderMeansOfTransportYesNoControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val formProvider = new AddAnotherFormProvider()
 
@@ -60,8 +64,11 @@ class AddAnotherBorderMeansOfTransportYesNoControllerSpec extends SpecBase with 
     reset(mockViewModelProvider)
   }
 
-  private val listItem          = arbitrary[ListItem].sample.value
-  private val listItems         = Seq.fill(Gen.choose(1, frontendAppConfig.maxActiveBorderTransports - 1).sample.value)(listItem)
+  private val listItem = arbitrary[ListItem].sample.value
+
+  private val listItems =
+    Seq.fill(Gen.choose(1, frontendAppConfig.maxActiveBorderTransports - 1).sample.value)(listItem)
+
   private val maxedOutListItems = Seq.fill(frontendAppConfig.maxActiveBorderTransports)(listItem)
 
   private val viewModel = arbitrary[AddAnotherBorderTransportViewModel].sample.value
@@ -259,4 +266,5 @@ class AddAnotherBorderMeansOfTransportYesNoControllerSpec extends SpecBase with 
       redirectLocation(result).value mustEqual controllers.routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

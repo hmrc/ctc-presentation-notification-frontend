@@ -33,8 +33,7 @@ class CountryPageSpec extends PageBehaviours {
 
     "cleanup" - {
       "when answer changes" - {
-        "must clean up address page" in {
-
+        "must clean up address page" in
           forAll(arbitrary[Country], arbitrary[Country], arbitrary[DynamicAddress]) {
             (country1, country2, dynamicAddress) =>
               val preChange = emptyUserAnswers
@@ -46,25 +45,23 @@ class CountryPageSpec extends PageBehaviours {
               postChange.get(AddressPage) mustNot be(defined)
 
           }
-        }
       }
 
       "when answer does not change" - {
-        "must do nothing" in {
-          forAll(arbitrary[Country], arbitrary[DynamicAddress]) {
-            (country, dynamicAddress) =>
-              val preChange = emptyUserAnswers
-                .setValue(CountryPage, country)
-                .setValue(AddressPage, dynamicAddress)
+        "must do nothing" in
+          forAll(arbitrary[Country], arbitrary[DynamicAddress]) { (country, dynamicAddress) =>
+            val preChange = emptyUserAnswers
+              .setValue(CountryPage, country)
+              .setValue(AddressPage, dynamicAddress)
 
-              val postChange = preChange.setValue(CountryPage, country)
+            val postChange = preChange.setValue(CountryPage, country)
 
-              postChange.get(AddressPage) must be(defined)
+            postChange.get(AddressPage) must be(defined)
 
           }
-        }
       }
     }
 
   }
+
 }

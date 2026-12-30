@@ -34,10 +34,12 @@ import scala.concurrent.Future
 
 class AddBorderMeansOfTransportYesNoControllerSpec extends SpecBase with AppWithDefaultMockFixtures with MockitoSugar {
 
-  private val formProvider                            = new YesNoFormProvider()
-  private val form                                    = formProvider("transport.border.addBorderMeansOfTransportYesNo")
-  private val mode                                    = NormalMode
-  private lazy val addBorderModeOfTransportYesNoRoute = borderRoutes.AddBorderMeansOfTransportYesNoController.onPageLoad(departureId, mode).url
+  private val formProvider = new YesNoFormProvider()
+  private val form         = formProvider("transport.border.addBorderMeansOfTransportYesNo")
+  private val mode         = NormalMode
+
+  private lazy val addBorderModeOfTransportYesNoRoute =
+    borderRoutes.AddBorderMeansOfTransportYesNoController.onPageLoad(departureId, mode).url
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
     super
@@ -81,7 +83,7 @@ class AddBorderMeansOfTransportYesNoControllerSpec extends SpecBase with AppWith
 
     "must redirect to the next page when valid data is submitted" in {
 
-      when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+      when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
 
       setExistingUserAnswers(emptyUserAnswers)
 
@@ -139,4 +141,5 @@ class AddBorderMeansOfTransportYesNoControllerSpec extends SpecBase with AppWith
       redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

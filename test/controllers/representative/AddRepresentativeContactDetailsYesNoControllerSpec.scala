@@ -32,10 +32,12 @@ import scala.concurrent.Future
 
 class AddRepresentativeContactDetailsYesNoControllerSpec extends SpecBase with AppWithDefaultMockFixtures {
 
-  private val formProvider                = new YesNoFormProvider()
-  private val form                        = formProvider("addRepresentativeContactDetailsYesNo")
-  private val mode                        = NormalMode
-  private lazy val addRepresentativeRoute = controllers.representative.routes.AddRepresentativeContactDetailsYesNoController.onPageLoad(departureId, mode).url
+  private val formProvider = new YesNoFormProvider()
+  private val form         = formProvider("addRepresentativeContactDetailsYesNo")
+  private val mode         = NormalMode
+
+  private lazy val addRepresentativeRoute =
+    controllers.representative.routes.AddRepresentativeContactDetailsYesNoController.onPageLoad(departureId, mode).url
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
     super
@@ -84,7 +86,7 @@ class AddRepresentativeContactDetailsYesNoControllerSpec extends SpecBase with A
 
       setExistingUserAnswers(emptyUserAnswers)
 
-      when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+      when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
 
       val request = FakeRequest(POST, addRepresentativeRoute)
         .withFormUrlEncodedBody(("value", "true"))
@@ -142,4 +144,5 @@ class AddRepresentativeContactDetailsYesNoControllerSpec extends SpecBase with A
       redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

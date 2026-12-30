@@ -29,17 +29,19 @@ class AddInlandModeOfTransportYesNoViewSpec extends YesNoViewBehaviours {
 
   override val prefix: String = "transport.addInlandModeOfTransport"
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithSectionCaption("Inland mode of transport")
+  behave.like(pageWithSectionCaption("Inland mode of transport"))
 
-  behave like pageWithHeading("Do you want to add an inland mode of transport?")
+  behave.like(pageWithHeading("Do you want to add an inland mode of transport?"))
 
-  behave like pageWithContent("p", "This is the mode of transport used from the UK office of departure to a UK port or airport.")
+  behave.like(
+    pageWithContent("p", "This is the mode of transport used from the UK office of departure to a UK port or airport.")
+  )
 
-  behave like pageWithRadioItems()
+  behave.like(pageWithRadioItems())
 
-  behave like pageWithSubmitButton(messages("site.continue"))
+  behave.like(pageWithSubmitButton(messages("site.continue")))
 }

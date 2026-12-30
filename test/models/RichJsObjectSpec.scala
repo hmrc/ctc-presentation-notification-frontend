@@ -93,4 +93,5 @@ class RichJsObjectSpec extends AnyFreeSpec with Matchers {
       updatedJson shouldEqual Json.obj() // Empty object expected
     }
   }
+
 }

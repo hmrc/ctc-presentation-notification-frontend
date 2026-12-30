@@ -31,41 +31,36 @@ import javax.inject.Inject
 import scala.concurrent.ExecutionContext
 
 class CheckYourAnswersController @Inject() (
-  actions: Actions,
-  val controllerComponents: MessagesControllerComponents,
-  viewModelProvider: PresentationNotificationAnswersViewModelProvider,
-  view: CheckYourAnswersView,
-  submissionService: SubmissionService,
-  auditService: AuditService,
-  metricsService: MetricsService
+    actions: Actions,
+    val controllerComponents: MessagesControllerComponents,
+    viewModelProvider: PresentationNotificationAnswersViewModelProvider,
+    view: CheckYourAnswersView,
+    submissionService: SubmissionService,
+    auditService: AuditService,
+    metricsService: MetricsService
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport
     with Logging {
 
-  def onPageLoad(departureId: String): Action[AnyContent] = actions.requireData(departureId).async {
-    implicit request =>
-      viewModelProvider(request.userAnswers, departureId)
-        .map {
-          viewModel =>
-            Ok(view(request.userAnswers.lrn, departureId, viewModel.sections))
-        }
+  def onPageLoad(departureId: String): Action[AnyContent] = actions.requireData(departureId).async { implicit request =>
+    viewModelProvider(request.userAnswers, departureId)
+      .map(viewModel => Ok(view(request.userAnswers.lrn, departureId, viewModel.sections)))
   }
 
-  def onSubmit(departureId: String): Action[AnyContent] = actions.requireData(departureId).async {
-    implicit request =>
-      submissionService.submit(request.userAnswers, departureId).map {
-        response =>
-          val auditType = PresentationNotification
-          metricsService.increment(auditType.name, response)
-          response.status match {
-            case x if is2xx(x) =>
-              auditService.audit(auditType, request.userAnswers)
-              Redirect(routes.InformationSubmittedController.onPageLoad(departureId))
-            case x =>
-              logger.error(s"Error submitting IE170: $x")
-              Redirect(routes.ErrorController.technicalDifficulties())
-          }
+  def onSubmit(departureId: String): Action[AnyContent] = actions.requireData(departureId).async { implicit request =>
+    submissionService.submit(request.userAnswers, departureId).map { response =>
+      val auditType = PresentationNotification
+      metricsService.increment(auditType.name, response)
+      response.status match {
+        case x if is2xx(x) =>
+          auditService.audit(auditType, request.userAnswers)
+          Redirect(routes.InformationSubmittedController.onPageLoad(departureId))
+        case x =>
+          logger.error(s"Error submitting IE170: $x")
+          Redirect(routes.ErrorController.technicalDifficulties())
       }
+    }
   }
+
 }

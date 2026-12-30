@@ -101,10 +101,9 @@ trait ViewModelGenerators {
   }
 
   implicit lazy val arbitrarySections: Arbitrary[List[Section]] = Arbitrary {
-    listWithMaxLength[Section]().retryUntil {
-      sections =>
-        val sectionTitles = sections.map(_.sectionTitle)
-        sectionTitles.distinct.size == sectionTitles.size
+    listWithMaxLength[Section]().retryUntil { sections =>
+      val sectionTitles = sections.map(_.sectionTitle)
+      sectionTitles.distinct.size == sectionTitles.size
     }
   }
 
@@ -116,12 +115,13 @@ trait ViewModelGenerators {
     } yield Link(id, text, href)
   }
 
-  implicit lazy val arbitraryAddAnotherBorderTransportViewModel: Arbitrary[AddAnotherBorderTransportViewModel] = Arbitrary {
-    for {
-      listItems    <- arbitrary[Seq[ListItem]]
-      onSubmitCall <- arbitrary[Call]
-    } yield AddAnotherBorderTransportViewModel(listItems, onSubmitCall)
-  }
+  implicit lazy val arbitraryAddAnotherBorderTransportViewModel: Arbitrary[AddAnotherBorderTransportViewModel] =
+    Arbitrary {
+      for {
+        listItems    <- arbitrary[Seq[ListItem]]
+        onSubmitCall <- arbitrary[Call]
+      } yield AddAnotherBorderTransportViewModel(listItems, onSubmitCall)
+    }
 
   implicit lazy val arbitraryAddAnotherSealViewModel: Arbitrary[AddAnotherSealViewModel] = Arbitrary {
     for {
@@ -144,13 +144,14 @@ trait ViewModelGenerators {
     } yield AddAnotherEquipmentViewModel(listItems, onSubmitCall, isNumberItemsZero = false)
   }
 
-  implicit lazy val arbitraryAddAnotherTransportMeansViewModel: Arbitrary[AddAnotherTransportMeansViewModel] = Arbitrary {
-    for {
-      userAnswers  <- arbitrary[UserAnswers]
-      listItems    <- arbitrary[Seq[ListItem]]
-      onSubmitCall <- arbitrary[Call]
-    } yield AddAnotherTransportMeansViewModel(userAnswers, listItems, onSubmitCall)
-  }
+  implicit lazy val arbitraryAddAnotherTransportMeansViewModel: Arbitrary[AddAnotherTransportMeansViewModel] =
+    Arbitrary {
+      for {
+        userAnswers  <- arbitrary[UserAnswers]
+        listItems    <- arbitrary[Seq[ListItem]]
+        onSubmitCall <- arbitrary[Call]
+      } yield AddAnotherTransportMeansViewModel(userAnswers, listItems, onSubmitCall)
+    }
 
   implicit lazy val arbitraryLabel: Arbitrary[Label] = Arbitrary {
     for {
@@ -196,8 +197,7 @@ trait ViewModelGenerators {
     for {
       radioItems   <- listWithMaxLength[RadioItem]()
       checkedIndex <- Gen.choose(0, radioItems.length - 1)
-    } yield radioItems.zipWithIndex.map {
-      case (radioItem, index) => radioItem.copy(checked = index == checkedIndex)
-    }
+    } yield radioItems.zipWithIndex.map { case (radioItem, index) => radioItem.copy(checked = index == checkedIndex) }
   }
+
 }

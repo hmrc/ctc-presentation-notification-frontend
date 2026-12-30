@@ -26,9 +26,9 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class KeepAliveController @Inject() (
-  identify: IdentifierAction,
-  val controllerComponents: MessagesControllerComponents,
-  sessionRepository: SessionRepository
+    identify: IdentifierAction,
+    val controllerComponents: MessagesControllerComponents,
+    sessionRepository: SessionRepository
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
@@ -36,17 +36,16 @@ class KeepAliveController @Inject() (
   def keepAlive(departureId: Option[String]): Action[AnyContent] = identify.async {
     departureId match {
       case Some(id) =>
-        sessionRepository.get(id) flatMap {
+        sessionRepository.get(id).flatMap {
           case Some(ua) =>
             sessionRepository
               .set(ua)
-              .map(
-                _ => NoContent
-              )
+              .map(_ => NoContent)
           case _ =>
             Future.successful(NoContent)
         }
       case _ => Future.successful(NoContent)
     }
   }
+
 }

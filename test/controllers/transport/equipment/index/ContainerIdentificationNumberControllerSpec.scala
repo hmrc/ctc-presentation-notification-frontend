@@ -30,11 +30,16 @@ import scala.concurrent.Future
 
 class ContainerIdentificationNumberControllerSpec extends SpecBase with AppWithDefaultMockFixtures {
 
-  private val formProvider                            = new ContainerIdentificationNumberFormProvider()
-  private def form(otherIds: Seq[String] = Nil)       = formProvider("transport.equipment.index.containerIdentificationNumber", otherIds)
-  private val validAnswer                             = "testString"
-  private val mode                                    = NormalMode
-  private def identificationNumberRoute(index: Index) = routes.ContainerIdentificationNumberController.onPageLoad(departureId, mode, index).url
+  private val formProvider = new ContainerIdentificationNumberFormProvider()
+
+  private def form(otherIds: Seq[String] = Nil) =
+    formProvider("transport.equipment.index.containerIdentificationNumber", otherIds)
+
+  private val validAnswer = "testString"
+  private val mode        = NormalMode
+
+  private def identificationNumberRoute(index: Index) =
+    routes.ContainerIdentificationNumberController.onPageLoad(departureId, mode, index).url
 
   "IdentificationNumber Controller" - {
 
@@ -75,7 +80,7 @@ class ContainerIdentificationNumberControllerSpec extends SpecBase with AppWithD
 
     "must redirect to the next page when valid data is submitted" in {
 
-      when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+      when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
 
       setExistingUserAnswers(emptyUserAnswers)
 
@@ -124,7 +129,7 @@ class ContainerIdentificationNumberControllerSpec extends SpecBase with AppWithD
 
       val invalidAnswer = ""
 
-      val request    = FakeRequest(POST, identificationNumberRoute(equipmentIndex)).withFormUrlEncodedBody(("value", ""))
+      val request = FakeRequest(POST, identificationNumberRoute(equipmentIndex)).withFormUrlEncodedBody(("value", ""))
       val filledForm = form().bind(Map("value" -> invalidAnswer))
 
       val result = route(app, request).value
@@ -156,4 +161,5 @@ class ContainerIdentificationNumberControllerSpec extends SpecBase with AppWithD
         view(filledForm, departureId, mode, Index(1))(request, messages).toString
     }
   }
+
 }

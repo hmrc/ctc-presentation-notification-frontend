@@ -85,7 +85,7 @@ class LocationControllerSpec extends SpecBase with AppWithDefaultMockFixtures wi
       val userAnswers = emptyUserAnswers.setValue(CountryPage, country)
       setExistingUserAnswers(userAnswers)
 
-      when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+      when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
 
       val request = FakeRequest(POST, locationRoute)
         .withFormUrlEncodedBody(("value", "Test"))
@@ -143,4 +143,5 @@ class LocationControllerSpec extends SpecBase with AppWithDefaultMockFixtures wi
       redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

@@ -26,15 +26,15 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class RepresentativeTransformer @Inject() (
-  contactPersonTransformer: ContactPersonTransformer
+    contactPersonTransformer: ContactPersonTransformer
 )(implicit ec: ExecutionContext)
     extends PageTransformer {
 
-  def transform(representative: Option[RepresentativeType06])(implicit hc: HeaderCarrier): UserAnswers => Future[UserAnswers] =
-    set(ActingAsRepresentativePage, representative.isDefined) andThen
-      representative.mapWithSets {
-        value =>
-          set(EoriPage, value.identificationNumber) andThen
-            contactPersonTransformer.transform(value.ContactPerson)
-      }
+  def transform(
+      representative: Option[RepresentativeType06]
+  )(implicit hc: HeaderCarrier): UserAnswers => Future[UserAnswers] =
+    set(ActingAsRepresentativePage, representative.isDefined).andThen(representative.mapWithSets { value =>
+      set(EoriPage, value.identificationNumber).andThen(contactPersonTransformer.transform(value.ContactPerson))
+    })
+
 }

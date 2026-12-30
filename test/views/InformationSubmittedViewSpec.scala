@@ -31,29 +31,36 @@ class InformationSubmittedViewSpec extends PanelViewBehaviours with Generators {
 
   override val prefix: String = "information.sent"
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithoutBackLink()
+  behave.like(pageWithoutBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithPanel(
-    body = s"for Local Reference Number (LRN) $lrn"
+  behave.like(
+    pageWithPanel(
+      body = s"for Local Reference Number (LRN) $lrn"
+    )
   )
 
-  behave like pageWithContent("h2", "What happens next")
+  behave.like(pageWithContent("h2", "What happens next"))
 
-  behave like pageWithLink(
-    "new-departure",
-    "Make another departure declaration",
-    frontendAppConfig.manageTransitMovementsDeclareNewDeclarationUrl
+  behave.like(
+    pageWithLink(
+      "new-departure",
+      "Make another departure declaration",
+      frontendAppConfig.manageTransitMovementsDeclareNewDeclarationUrl
+    )
   )
 
-  behave like pageWithContent("h2", "Before you go")
+  behave.like(pageWithContent("h2", "Before you go"))
 
-  behave like pageWithLink(
-    "feedback",
-    "Take a short survey",
-    frontendAppConfig.feedbackUrl
+  behave.like(
+    pageWithLink(
+      "feedback",
+      "Take a short survey",
+      frontendAppConfig.feedbackUrl
+    )
   )
+
 }

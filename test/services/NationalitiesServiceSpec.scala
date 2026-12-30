@@ -52,4 +52,5 @@ class NationalitiesServiceSpec extends SpecBase {
     }
 
   }
+
 }

@@ -32,47 +32,52 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class AddContainerIdentificationNumberYesNoController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  navigator: EquipmentNavigator,
-  actions: Actions,
-  formProvider: YesNoFormProvider,
-  val controllerComponents: MessagesControllerComponents,
-  view: AddContainerIdentificationNumberYesNoView
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    navigator: EquipmentNavigator,
+    actions: Actions,
+    formProvider: YesNoFormProvider,
+    val controllerComponents: MessagesControllerComponents,
+    view: AddContainerIdentificationNumberYesNoView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
 
   private val form = formProvider("transport.equipment.index.addContainerIdentificationNumberYesNo")
 
-  def onPageLoad(departureId: String, mode: Mode, equipmentIndex: Index): Action[AnyContent] = actions.requireData(departureId) {
-    implicit request =>
+  def onPageLoad(departureId: String, mode: Mode, equipmentIndex: Index): Action[AnyContent] =
+    actions.requireData(departureId) { implicit request =>
       val preparedForm = request.userAnswers.get(AddContainerIdentificationNumberYesNoPage(equipmentIndex)) match {
         case None        => form
         case Some(value) => form.fill(value)
       }
 
       Ok(view(preparedForm, departureId, mode, equipmentIndex))
-  }
+    }
 
-  def onSubmit(departureId: String, mode: Mode, equipmentIndex: Index): Action[AnyContent] = actions.requireData(departureId).async {
-    implicit request =>
+  def onSubmit(departureId: String, mode: Mode, equipmentIndex: Index): Action[AnyContent] =
+    actions.requireData(departureId).async { implicit request =>
       form
         .bindFromRequest()
         .fold(
           formWithErrors => Future.successful(BadRequest(view(formWithErrors, departureId, mode, equipmentIndex))),
           value => redirect(mode, value, departureId, equipmentIndex)
         )
-  }
+    }
 
   private def redirect(
-    mode: Mode,
-    value: Boolean,
-    departureId: String,
-    equipmentIndex: Index
+      mode: Mode,
+      value: Boolean,
+      departureId: String,
+      equipmentIndex: Index
   )(implicit request: MandatoryDataRequest[?]): Future[Result] =
     for {
-      updatedAnswers <- Future.fromTry(request.userAnswers.set(AddContainerIdentificationNumberYesNoPage(equipmentIndex), value))
-      _              <- sessionRepository.set(updatedAnswers)
-    } yield Redirect(navigator.nextPage(AddContainerIdentificationNumberYesNoPage(equipmentIndex), updatedAnswers, departureId, mode))
+      updatedAnswers <- Future.fromTry(
+        request.userAnswers.set(AddContainerIdentificationNumberYesNoPage(equipmentIndex), value)
+      )
+      _ <- sessionRepository.set(updatedAnswers)
+    } yield Redirect(
+      navigator.nextPage(AddContainerIdentificationNumberYesNoPage(equipmentIndex), updatedAnswers, departureId, mode)
+    )
+
 }

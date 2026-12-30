@@ -32,10 +32,12 @@ import scala.concurrent.Future
 
 class AuthorisationNumberControllerSpec extends SpecBase with AppWithDefaultMockFixtures {
 
-  private lazy val authorisationNumberRoute = controllers.locationOfGoods.routes.AuthorisationNumberController.onPageLoad(departureId, mode).url
-  private val formProvider                  = new AuthorisationNumberFormProvider()
-  private val form                          = formProvider("locationOfGoods.authorisationNumber")
-  private val mode                          = NormalMode
+  private lazy val authorisationNumberRoute =
+    controllers.locationOfGoods.routes.AuthorisationNumberController.onPageLoad(departureId, mode).url
+
+  private val formProvider = new AuthorisationNumberFormProvider()
+  private val form         = formProvider("locationOfGoods.authorisationNumber")
+  private val mode         = NormalMode
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
     super
@@ -82,7 +84,7 @@ class AuthorisationNumberControllerSpec extends SpecBase with AppWithDefaultMock
 
       setExistingUserAnswers(emptyUserAnswers)
 
-      when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+      when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
 
       val request = FakeRequest(POST, authorisationNumberRoute)
         .withFormUrlEncodedBody(("value", "testString"))
@@ -141,4 +143,5 @@ class AuthorisationNumberControllerSpec extends SpecBase with AppWithDefaultMock
     }
 
   }
+
 }

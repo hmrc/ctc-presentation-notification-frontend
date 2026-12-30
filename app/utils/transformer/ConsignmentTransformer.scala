@@ -27,24 +27,27 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class ConsignmentTransformer @Inject() (
-  departureTransportMeansTransformer: DepartureTransportMeansTransformer,
-  transportEquipmentTransformer: TransportEquipmentTransformer,
-  placeOfLoadingTransformer: PlaceOfLoadingTransformer,
-  activeBorderTransportMeansTransformer: ActiveBorderTransportMeansTransformer,
-  locationOfGoodsTransformer: LocationOfGoodsTransformer,
-  transportModeCodesService: TransportModeCodesService
+    departureTransportMeansTransformer: DepartureTransportMeansTransformer,
+    transportEquipmentTransformer: TransportEquipmentTransformer,
+    placeOfLoadingTransformer: PlaceOfLoadingTransformer,
+    activeBorderTransportMeansTransformer: ActiveBorderTransportMeansTransformer,
+    locationOfGoodsTransformer: LocationOfGoodsTransformer,
+    transportModeCodesService: TransportModeCodesService
 )(implicit ec: ExecutionContext)
     extends PageTransformer {
 
   def transform(consignment: ConsignmentType23)(implicit hc: HeaderCarrier): UserAnswers => Future[UserAnswers] =
-    set(AddBorderModeOfTransportYesNoPage, consignment.modeOfTransportAtTheBorder.isDefined) andThen
-      set(AddInlandModeOfTransportYesNoPage, consignment.inlandModeOfTransport.isDefined) andThen
-      set(BorderModeOfTransportPage, consignment.modeOfTransportAtTheBorder, transportModeCodesService.getBorderMode) andThen
-      set(InlandModePage, consignment.inlandModeOfTransport, transportModeCodesService.getInlandMode) andThen
-      placeOfLoadingTransformer.transform(consignment.PlaceOfLoading) andThen
-      set(ContainerIndicatorPage, consignment.containerIndicator.map(_.toBoolean)) andThen
-      departureTransportMeansTransformer.transform(consignment.DepartureTransportMeans) andThen
-      activeBorderTransportMeansTransformer.transform(consignment.ActiveBorderTransportMeans) andThen
-      transportEquipmentTransformer.transform(consignment.TransportEquipment) andThen
-      locationOfGoodsTransformer.transform(consignment.LocationOfGoods)
+    set(AddBorderModeOfTransportYesNoPage, consignment.modeOfTransportAtTheBorder.isDefined)
+      .andThen(set(AddInlandModeOfTransportYesNoPage, consignment.inlandModeOfTransport.isDefined))
+      .andThen(
+        set(BorderModeOfTransportPage, consignment.modeOfTransportAtTheBorder, transportModeCodesService.getBorderMode)
+      )
+      .andThen(set(InlandModePage, consignment.inlandModeOfTransport, transportModeCodesService.getInlandMode))
+      .andThen(placeOfLoadingTransformer.transform(consignment.PlaceOfLoading))
+      .andThen(set(ContainerIndicatorPage, consignment.containerIndicator.map(_.toBoolean)))
+      .andThen(departureTransportMeansTransformer.transform(consignment.DepartureTransportMeans))
+      .andThen(activeBorderTransportMeansTransformer.transform(consignment.ActiveBorderTransportMeans))
+      .andThen(transportEquipmentTransformer.transform(consignment.TransportEquipment))
+      .andThen(locationOfGoodsTransformer.transform(consignment.LocationOfGoods))
+
 }

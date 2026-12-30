@@ -40,4 +40,5 @@ case object AddInlandModeOfTransportYesNoPage extends QuestionPage[Boolean] {
       case Some(false) => userAnswers.remove(InlandModePage).flatMap(_.remove(TransportMeansListSection))
       case _           => super.cleanup(value, userAnswers)
     }
+
 }

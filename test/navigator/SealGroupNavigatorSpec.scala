@@ -38,14 +38,15 @@ class SealGroupNavigatorSpec extends SpecBase with Generators {
             .setValue(AddAnotherSealPage(equipmentIndex), true)
           navigator
             .nextPage(AddAnotherSealPage(equipmentIndex), userAnswers, departureId, mode)
-            .mustEqual(SealIdentificationNumberPage(equipmentIndex, sealIndex).route(userAnswers, departureId, mode).value)
+            .mustEqual(
+              SealIdentificationNumberPage(equipmentIndex, sealIndex).route(userAnswers, departureId, mode).value
+            )
         }
 
-        "to tech difficulties when AddAnotherSealPage does not exist" in {
+        "to tech difficulties when AddAnotherSealPage does not exist" in
           navigator
             .nextPage(AddAnotherSealPage(equipmentIndex), emptyUserAnswers, departureId, mode)
             .mustEqual(controllers.routes.ErrorController.technicalDifficulties())
-        }
 
         "to to goods reference item page when user answers no" in {
           val userAnswers = emptyUserAnswers
@@ -66,7 +67,9 @@ class SealGroupNavigatorSpec extends SpecBase with Generators {
             .setValue(AddAnotherSealPage(equipmentIndex), true)
           navigator
             .nextPage(AddAnotherSealPage(equipmentIndex), userAnswers, departureId, mode)
-            .mustEqual(SealIdentificationNumberPage(equipmentIndex, sealIndex).route(userAnswers, departureId, mode).value)
+            .mustEqual(
+              SealIdentificationNumberPage(equipmentIndex, sealIndex).route(userAnswers, departureId, mode).value
+            )
         }
 
         "to to the cya page when user answers no and the items have been answered" in {
@@ -88,4 +91,5 @@ class SealGroupNavigatorSpec extends SpecBase with Generators {
       }
     }
   }
+
 }

@@ -75,7 +75,10 @@ class CustomsOfficesServiceSpec extends SpecBase {
         when(mockRefDataConnector.getCustomsOfficesForIds(eqTo(Seq("GB1", "GB2")))(any(), any()))
           .thenReturn(Future.successful(Right(NonEmptySet.of(gbCustomsOffice1, gbCustomsOffice2))))
 
-        service.getCustomsOfficesByMultipleIds(Seq("GB1", "GB2")).futureValue mustEqual Seq(gbCustomsOffice2, gbCustomsOffice1)
+        service.getCustomsOfficesByMultipleIds(Seq("GB1", "GB2")).futureValue mustEqual Seq(
+          gbCustomsOffice2,
+          gbCustomsOffice1
+        )
 
         verify(mockRefDataConnector).getCustomsOfficesForIds(any())(any(), any())
       }
@@ -87,11 +90,10 @@ class CustomsOfficesServiceSpec extends SpecBase {
 
         val result = service.getCustomsOfficesByMultipleIds(Seq("GB1", "GB2"))
 
-        whenReady[Throwable, Assertion](result.failed) {
-          x =>
-            verify(mockRefDataConnector).getCustomsOfficesForIds(any())(any(), any())
+        whenReady[Throwable, Assertion](result.failed) { x =>
+          verify(mockRefDataConnector).getCustomsOfficesForIds(any())(any(), any())
 
-            x mustBe a[NoReferenceDataFoundException]
+          x mustBe a[NoReferenceDataFoundException]
         }
       }
     }
@@ -109,4 +111,5 @@ class CustomsOfficesServiceSpec extends SpecBase {
       }
     }
   }
+
 }

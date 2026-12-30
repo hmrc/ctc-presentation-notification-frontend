@@ -32,13 +32,13 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class AdditionalIdentifierController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  navigator: LocationOfGoodsNavigator,
-  actions: Actions,
-  formProvider: AdditionalIdentifierFormProvider,
-  val controllerComponents: MessagesControllerComponents,
-  view: AdditionalIdentifierView
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    navigator: LocationOfGoodsNavigator,
+    actions: Actions,
+    formProvider: AdditionalIdentifierFormProvider,
+    val controllerComponents: MessagesControllerComponents,
+    view: AdditionalIdentifierView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
@@ -57,23 +57,24 @@ class AdditionalIdentifierController @Inject() (
       Ok(view(preparedForm, departureId, mode))
   }
 
-  def onSubmit(departureId: String, mode: Mode): Action[AnyContent] = actions.requireData(departureId).async {
-    implicit request =>
+  def onSubmit(departureId: String, mode: Mode): Action[AnyContent] =
+    actions.requireData(departureId).async { implicit request =>
       form
         .bindFromRequest()
         .fold(
           formWithErrors => Future.successful(BadRequest(view(formWithErrors, departureId, mode))),
           value => redirect(mode, value, departureId)
         )
-  }
+    }
 
   private def redirect(
-    mode: Mode,
-    value: String,
-    departureId: String
+      mode: Mode,
+      value: String,
+      departureId: String
   )(implicit request: MandatoryDataRequest[?]): Future[Result] =
     for {
       updatedAnswers <- Future.fromTry(request.userAnswers.set(AdditionalIdentifierPage, value))
       _              <- sessionRepository.set(updatedAnswers)
     } yield Redirect(navigator.nextPage(AdditionalIdentifierPage, updatedAnswers, departureId, mode))
+
 }

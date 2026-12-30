@@ -62,13 +62,11 @@ class MessageTypeSpec extends SpecBase with ScalaCheckPropertyChecks with Genera
           result mustEqual RejectionFromOfficeOfDeparture
         }
 
-        "when something else" in {
-          forAll(nonEmptyString) {
-            value =>
-              val result = JsString(value).as[MessageType]
-              result mustEqual Other(value)
+        "when something else" in
+          forAll(nonEmptyString) { value =>
+            val result = JsString(value).as[MessageType]
+            result mustEqual Other(value)
           }
-        }
       }
     }
 
@@ -79,4 +77,5 @@ class MessageTypeSpec extends SpecBase with ScalaCheckPropertyChecks with Genera
       }
     }
   }
+
 }

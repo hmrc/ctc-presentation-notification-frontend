@@ -32,35 +32,31 @@ class AddContactYesNoPageSpec extends PageBehaviours {
 
     "cleanup" - {
       "when NO selected" - {
-        "must clean up LocationOfGoodsContactSection" in {
-          forAll(Arbitrary.arbitrary[String]) {
-            str =>
-              val preChange = emptyUserAnswers
-                .setValue(NamePage, str)
-                .setValue(PhoneNumberPage, str)
+        "must clean up LocationOfGoodsContactSection" in
+          forAll(Arbitrary.arbitrary[String]) { str =>
+            val preChange = emptyUserAnswers
+              .setValue(NamePage, str)
+              .setValue(PhoneNumberPage, str)
 
-              val postChange = preChange.setValue(AddContactYesNoPage, false)
+            val postChange = preChange.setValue(AddContactYesNoPage, false)
 
-              postChange.get(NamePage) mustNot be(defined)
-              postChange.get(PhoneNumberPage) mustNot be(defined)
+            postChange.get(NamePage) mustNot be(defined)
+            postChange.get(PhoneNumberPage) mustNot be(defined)
           }
-        }
       }
 
       "when YES selected" - {
-        "must do nothing" in {
-          forAll(Arbitrary.arbitrary[String]) {
-            str =>
-              val preChange = emptyUserAnswers
-                .setValue(NamePage, str)
-                .setValue(PhoneNumberPage, str)
+        "must do nothing" in
+          forAll(Arbitrary.arbitrary[String]) { str =>
+            val preChange = emptyUserAnswers
+              .setValue(NamePage, str)
+              .setValue(PhoneNumberPage, str)
 
-              val postChange = preChange.setValue(AddContactYesNoPage, true)
+            val postChange = preChange.setValue(AddContactYesNoPage, true)
 
-              postChange.get(NamePage) must be(defined)
-              postChange.get(PhoneNumberPage) must be(defined)
+            postChange.get(NamePage) must be(defined)
+            postChange.get(PhoneNumberPage) must be(defined)
           }
-        }
       }
     }
 

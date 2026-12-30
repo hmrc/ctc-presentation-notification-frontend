@@ -30,5 +30,9 @@ case class TransportMeansNationalityPage(transportIndex: Index) extends Question
   override def toString: String = "nationality"
 
   override def route(userAnswers: UserAnswers, departureId: String, mode: Mode): Option[Call] =
-    Some(controllers.transport.departureTransportMeans.routes.TransportMeansNationalityController.onPageLoad(departureId, mode, transportIndex))
+    Some(
+      controllers.transport.departureTransportMeans.routes.TransportMeansNationalityController
+        .onPageLoad(departureId, mode, transportIndex)
+    )
+
 }

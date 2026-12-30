@@ -54,5 +54,7 @@ package object utils {
       case Some(value) => value.map(Some(_))
       case None        => Future.successful(None)
     }
+
   }
+
 }

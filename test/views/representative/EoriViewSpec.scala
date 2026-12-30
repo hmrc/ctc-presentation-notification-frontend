@@ -34,21 +34,23 @@ class EoriViewSpec extends InputTextViewBehaviours[String] {
 
   override val prefix: String = "representative.eori"
 
-  implicit override val arbitraryT: Arbitrary[String] = Arbitrary(Gen.alphaNumStr)
+  override implicit val arbitraryT: Arbitrary[String] = Arbitrary(Gen.alphaNumStr)
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithSectionCaption("Representative")
+  behave.like(pageWithSectionCaption("Representative"))
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithHint(
-    "This can be up to 17 characters long and include both letters and numbers. For example, GB123456789000."
+  behave.like(
+    pageWithHint(
+      "This can be up to 17 characters long and include both letters and numbers. For example, GB123456789000."
+    )
   )
 
-  behave like pageWithInputText(Some(InputSize.Width20))
+  behave.like(pageWithInputText(Some(InputSize.Width20)))
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

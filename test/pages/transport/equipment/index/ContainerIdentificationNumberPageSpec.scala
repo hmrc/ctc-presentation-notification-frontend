@@ -28,4 +28,5 @@ class ContainerIdentificationNumberPageSpec extends PageBehaviours {
 
     beRemovable[String](ContainerIdentificationNumberPage(equipmentIndex))
   }
+
 }

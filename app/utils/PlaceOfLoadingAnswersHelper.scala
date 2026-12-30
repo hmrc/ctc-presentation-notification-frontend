@@ -26,9 +26,9 @@ import viewModels.Section
 import scala.concurrent.Future
 
 class PlaceOfLoadingAnswersHelper(
-  userAnswers: UserAnswers,
-  departureId: String,
-  mode: Mode
+    userAnswers: UserAnswers,
+    departureId: String,
+    mode: Mode
 )(implicit messages: Messages)
     extends AnswersHelper(userAnswers, departureId, mode) {
 

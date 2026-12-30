@@ -28,4 +28,5 @@ class PhoneNumberPageSpec extends PageBehaviours {
 
     beRemovable[String](PhoneNumberPage)
   }
+
 }

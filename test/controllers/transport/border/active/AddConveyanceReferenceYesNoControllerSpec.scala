@@ -37,7 +37,9 @@ class AddConveyanceReferenceYesNoControllerSpec extends SpecBase with AppWithDef
   private val mode         = NormalMode
 
   private lazy val conveyanceReferenceRoute =
-    controllers.transport.border.active.routes.AddConveyanceReferenceYesNoController.onPageLoad(departureId, mode, index).url
+    controllers.transport.border.active.routes.AddConveyanceReferenceYesNoController
+      .onPageLoad(departureId, mode, index)
+      .url
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
     super
@@ -86,7 +88,7 @@ class AddConveyanceReferenceYesNoControllerSpec extends SpecBase with AppWithDef
 
       setExistingUserAnswers(emptyUserAnswers)
 
-      when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+      when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
 
       val request = FakeRequest(POST, conveyanceReferenceRoute)
         .withFormUrlEncodedBody(("value", "true"))
@@ -144,4 +146,5 @@ class AddConveyanceReferenceYesNoControllerSpec extends SpecBase with AppWithDef
       redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

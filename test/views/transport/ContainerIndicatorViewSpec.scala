@@ -29,15 +29,15 @@ class ContainerIndicatorViewSpec extends YesNoViewBehaviours {
 
   override val prefix: String = "transport.containers.containerIndicator"
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithSectionCaption("Shipping containers")
+  behave.like(pageWithSectionCaption("Shipping containers"))
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithRadioItems()
+  behave.like(pageWithRadioItems())
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

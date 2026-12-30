@@ -49,6 +49,7 @@ trait BaseIdentificationPage extends QuestionPage[LocationOfGoodsIdentification]
 
       case None => super.cleanup(value, userAnswers)
     }
+
 }
 
 case object IdentificationPage extends BaseIdentificationPage {
@@ -56,6 +57,7 @@ case object IdentificationPage extends BaseIdentificationPage {
 
   override def cleanup(userAnswers: UserAnswers): Try[UserAnswers] =
     userAnswers.remove(InferredIdentificationPage)
+
 }
 
 case object InferredIdentificationPage extends BaseIdentificationPage {
@@ -63,4 +65,5 @@ case object InferredIdentificationPage extends BaseIdentificationPage {
 
   override def cleanup(userAnswers: UserAnswers): Try[UserAnswers] =
     userAnswers.remove(IdentificationPage)
+
 }

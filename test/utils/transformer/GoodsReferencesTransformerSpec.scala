@@ -25,44 +25,47 @@ import org.scalacheck.Arbitrary.arbitrary
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 import pages.transport.equipment.ItemPage
 
-class GoodsReferencesTransformerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class GoodsReferencesTransformerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val transformer = app.injector.instanceOf[GoodsReferencesTransformer]
 
-  "must transform data" in {
+  "must transform data" in
     forAll(
       arbitrary[TransportEquipmentType03],
       arbitrary[GoodsReferenceType01],
       arbitrary[HouseConsignmentType13],
       arbitrary[ConsignmentItemType10],
       arbitrary[CommodityType10]
-    ) {
-      (transportEquipment, goodsReference, houseConsignment, consignmentItem, commodity) =>
-        val ie015 = basicIe015.copy(
-          Consignment = basicIe015.Consignment.copy(
-            HouseConsignment = Seq(
-              houseConsignment.copy(
-                ConsignmentItem = Seq(
-                  consignmentItem.copy(
-                    declarationGoodsItemNumber = 1,
-                    Commodity = commodity.copy(
-                      descriptionOfGoods = "Description"
-                    )
+    ) { (transportEquipment, goodsReference, houseConsignment, consignmentItem, commodity) =>
+      val ie015 = basicIe015.copy(
+        Consignment = basicIe015.Consignment.copy(
+          HouseConsignment = Seq(
+            houseConsignment.copy(
+              ConsignmentItem = Seq(
+                consignmentItem.copy(
+                  declarationGoodsItemNumber = 1,
+                  Commodity = commodity.copy(
+                    descriptionOfGoods = "Description"
                   )
                 )
               )
             )
           )
         )
+      )
 
-        val goodsReferences = Seq(goodsReference.copy(declarationGoodsItemNumber = 1))
+      val goodsReferences = Seq(goodsReference.copy(declarationGoodsItemNumber = 1))
 
-        val userAnswers = setTransportEquipmentLens.replace(
-          Seq(transportEquipment.copy(GoodsReference = goodsReferences))
-        )(emptyUserAnswers.copy(departureData = ie015))
+      val userAnswers = setTransportEquipmentLens.replace(
+        Seq(transportEquipment.copy(GoodsReference = goodsReferences))
+      )(emptyUserAnswers.copy(departureData = ie015))
 
-        val result = transformer.transform(goodsReferences, Index(0)).apply(userAnswers).futureValue
-        result.get(ItemPage(Index(0), Index(0))).value mustEqual Item(1, "Description")
+      val result = transformer.transform(goodsReferences, Index(0)).apply(userAnswers).futureValue
+      result.get(ItemPage(Index(0), Index(0))).value mustEqual Item(1, "Description")
     }
-  }
+
 }

@@ -23,11 +23,18 @@ class IdentificationPageSpec extends PageBehaviours {
 
   "IdentificationPage" - {
 
-    beRetrievable[TransportMeansIdentification](IdentificationPage(houseConsignmentIndex, houseConsignmentDepartureTransportMeansIndex))
+    beRetrievable[TransportMeansIdentification](
+      IdentificationPage(houseConsignmentIndex, houseConsignmentDepartureTransportMeansIndex)
+    )
 
-    beSettable[TransportMeansIdentification](IdentificationPage(houseConsignmentIndex, houseConsignmentDepartureTransportMeansIndex))
+    beSettable[TransportMeansIdentification](
+      IdentificationPage(houseConsignmentIndex, houseConsignmentDepartureTransportMeansIndex)
+    )
 
-    beRemovable[TransportMeansIdentification](IdentificationPage(houseConsignmentIndex, houseConsignmentDepartureTransportMeansIndex))
+    beRemovable[TransportMeansIdentification](
+      IdentificationPage(houseConsignmentIndex, houseConsignmentDepartureTransportMeansIndex)
+    )
 
   }
+
 }

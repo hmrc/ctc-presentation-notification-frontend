@@ -26,7 +26,8 @@ class FrontendAppConfig @Inject() (config: Configuration, servicesConfig: MyServ
   val loginUrl: String         = config.get[String]("urls.login")
   val loginContinueUrl: String = config.get[String]("urls.loginContinue")
 
-  lazy val disableUnLocodeExtendedLookup: Boolean = config.get[Boolean]("feature-flags.disable-un-locode-extended-lookup")
+  lazy val disableUnLocodeExtendedLookup: Boolean =
+    config.get[Boolean]("feature-flags.disable-un-locode-extended-lookup")
 
   lazy val limitDateDaysBefore: Int = config.get[Int]("dates.limitDate.daysBefore")
   lazy val limitDateDaysAfter: Int  = config.get[Int]("dates.limitDate.daysAfter")
@@ -39,7 +40,8 @@ class FrontendAppConfig @Inject() (config: Configuration, servicesConfig: MyServ
 
   lazy val contactHost: String = config.get[String]("contact-frontend.host")
 
-  lazy val commonTransitConventionTradersUrl: String = config.get[Service]("microservice.services.common-transit-convention-traders").fullServiceUrl
+  lazy val commonTransitConventionTradersUrl: String =
+    config.get[Service]("microservice.services.common-transit-convention-traders").fullServiceUrl
 
   val eccEnrolmentSplashPage: String = config.get[String]("urls.eccEnrolmentSplashPage")
   lazy val nctsHelpdeskUrl: String   = config.get[String]("urls.nctsHelpdesk")
@@ -61,10 +63,13 @@ class FrontendAppConfig @Inject() (config: Configuration, servicesConfig: MyServ
 
   val signOutUrl: String = config.get[String]("urls.logoutContinue") + config.get[String]("urls.feedback")
 
-  val encryptionKey: String                                       = config.get[String]("encryption.key")
-  val encryptionEnabled: Boolean                                  = config.get[Boolean]("encryption.enabled")
-  lazy val manageTransitMovementsDeclareNewDeclarationUrl: String = config.get[String]("urls.manageTransitMovementsDepartureDeclaration")
-  lazy val feedbackUrl: String                                    = config.get[String]("urls.feedback")
-  private lazy val manageTransitMovementsUrl: String              = config.get[String]("urls.manageTransitMovementsFrontend")
-  lazy val manageTransitMovementsViewDeparturesUrl: String        = s"$manageTransitMovementsUrl/view-departure-declarations"
+  val encryptionKey: String      = config.get[String]("encryption.key")
+  val encryptionEnabled: Boolean = config.get[Boolean]("encryption.enabled")
+
+  lazy val manageTransitMovementsDeclareNewDeclarationUrl: String =
+    config.get[String]("urls.manageTransitMovementsDepartureDeclaration")
+
+  lazy val feedbackUrl: String                             = config.get[String]("urls.feedback")
+  private lazy val manageTransitMovementsUrl: String       = config.get[String]("urls.manageTransitMovementsFrontend")
+  lazy val manageTransitMovementsViewDeparturesUrl: String = s"$manageTransitMovementsUrl/view-departure-declarations"
 }

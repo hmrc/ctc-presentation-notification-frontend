@@ -30,7 +30,7 @@ class AddUnLocodeYesNoPageSpec extends PageBehaviours {
 
     "cleanup" - {
       "when no selected" - {
-        "must remove unlocode, addExtraInformation, country and location pages in 15/13/170" in {
+        "must remove unlocode, addExtraInformation, country and location pages in 15/13/170" in
           forAll(arbitraryUnLocode.arbitrary, arbitraryCountry.arbitrary, nonEmptyString.sample.value) {
             (unlocode, country, location) =>
               val userAnswers = emptyUserAnswers
@@ -47,10 +47,9 @@ class AddUnLocodeYesNoPageSpec extends PageBehaviours {
               result.get(CountryPage) must not be defined
               result.get(LocationPage) must not be defined
           }
-        }
       }
       "when yes selected" - {
-        "must remove unlocode, addExtraInformation, country and location pages in 15/13/170" in {
+        "must remove unlocode, addExtraInformation, country and location pages in 15/13/170" in
           forAll(arbitraryUnLocode.arbitrary, arbitraryCountry.arbitrary, nonEmptyString.sample.value) {
             (unlocode, country, location) =>
               val userAnswers = emptyUserAnswers
@@ -66,8 +65,8 @@ class AddUnLocodeYesNoPageSpec extends PageBehaviours {
               result.get(CountryPage) must not be defined
               result.get(LocationPage) must not be defined
           }
-        }
       }
     }
   }
+
 }

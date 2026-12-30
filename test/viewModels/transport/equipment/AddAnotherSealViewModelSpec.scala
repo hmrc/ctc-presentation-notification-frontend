@@ -31,31 +31,28 @@ class AddAnotherSealViewModelSpec extends SpecBase with AppWithDefaultMockFixtur
 
   "must get list items" - {
 
-    "when there is one seal" in {
-      forAll(arbitrary[Mode], nonEmptyString) {
-        (mode, identificationNumber) =>
-          val userAnswers = emptyUserAnswers
-            .setValue(SealIdentificationNumberPage(Index(0), Index(0)), identificationNumber)
+    "when there is one seal" in
+      forAll(arbitrary[Mode], nonEmptyString) { (mode, identificationNumber) =>
+        val userAnswers = emptyUserAnswers
+          .setValue(SealIdentificationNumberPage(Index(0), Index(0)), identificationNumber)
 
-          val result = new AddAnotherSealViewModelProvider().apply(userAnswers, departureId, mode, equipmentIndex)
+        val result = new AddAnotherSealViewModelProvider().apply(userAnswers, departureId, mode, equipmentIndex)
 
-          result.listItems.length mustEqual 1
-          result.title mustEqual "You have added 1 seal"
-          result.heading mustEqual "You have added 1 seal"
-          result.legend mustEqual "Do you want to add another seal?"
-          result.maxLimitLabel mustEqual "You cannot add any more seals. To add another, you need to remove one first."
+        result.listItems.length mustEqual 1
+        result.title mustEqual "You have added 1 seal"
+        result.heading mustEqual "You have added 1 seal"
+        result.legend mustEqual "Do you want to add another seal?"
+        result.maxLimitLabel mustEqual "You cannot add any more seals. To add another, you need to remove one first."
       }
-    }
 
     "when there are multiple seals" in {
       val formatter = java.text.NumberFormat.getIntegerInstance
 
       forAll(arbitrary[Mode], nonEmptyString, Gen.choose(2, frontendAppConfig.maxSeals)) {
         (mode, identificationNumber, seals) =>
-          val userAnswers = (0 until seals).foldLeft(emptyUserAnswers) {
-            (acc, i) =>
-              acc
-                .setValue(SealIdentificationNumberPage(equipmentIndex, Index(i)), s"$identificationNumber$i")
+          val userAnswers = (0 until seals).foldLeft(emptyUserAnswers) { (acc, i) =>
+            acc
+              .setValue(SealIdentificationNumberPage(equipmentIndex, Index(i)), s"$identificationNumber$i")
           }
 
           val result = new AddAnotherSealViewModelProvider().apply(userAnswers, departureId, mode, equipmentIndex)
@@ -68,25 +65,24 @@ class AddAnotherSealViewModelSpec extends SpecBase with AppWithDefaultMockFixtur
     }
 
     "when section is mandatory" - {
-      "and one seal" in {
-        forAll(arbitrary[Mode], nonEmptyString) {
-          (mode, identificationNumber) =>
-            val userAnswers = emptyUserAnswers
-              .setValue(SealIdentificationNumberPage(equipmentIndex, Index(0)), identificationNumber)
+      "and one seal" in
+        forAll(arbitrary[Mode], nonEmptyString) { (mode, identificationNumber) =>
+          val userAnswers = emptyUserAnswers
+            .setValue(SealIdentificationNumberPage(equipmentIndex, Index(0)), identificationNumber)
 
-            val result = new AddAnotherSealViewModelProvider().apply(userAnswers, departureId, mode, equipmentIndex)
+          val result = new AddAnotherSealViewModelProvider().apply(userAnswers, departureId, mode, equipmentIndex)
 
-            result.listItems mustEqual Seq(
-              ListItem(
-                name = identificationNumber,
-                changeUrl = routes.SealIdentificationNumberController.onPageLoad(departureId, mode, equipmentIndex, Index(0)).url,
-                removeUrl = None
-              )
+          result.listItems mustEqual Seq(
+            ListItem(
+              name = identificationNumber,
+              changeUrl =
+                routes.SealIdentificationNumberController.onPageLoad(departureId, mode, equipmentIndex, Index(0)).url,
+              removeUrl = None
             )
+          )
         }
-      }
 
-      "and multiple seals" in {
+      "and multiple seals" in
         forAll(arbitrary[Mode], nonEmptyString, nonEmptyString) {
           (mode, identificationNumber1, identificationNumber2) =>
             val userAnswers = emptyUserAnswers
@@ -98,40 +94,43 @@ class AddAnotherSealViewModelSpec extends SpecBase with AppWithDefaultMockFixtur
             result.listItems mustEqual Seq(
               ListItem(
                 name = identificationNumber1,
-                changeUrl = routes.SealIdentificationNumberController.onPageLoad(departureId, mode, equipmentIndex, Index(0)).url,
-                removeUrl = Some(routes.RemoveSealYesNoController.onPageLoad(departureId, mode, equipmentIndex, Index(0)).url)
+                changeUrl =
+                  routes.SealIdentificationNumberController.onPageLoad(departureId, mode, equipmentIndex, Index(0)).url,
+                removeUrl =
+                  Some(routes.RemoveSealYesNoController.onPageLoad(departureId, mode, equipmentIndex, Index(0)).url)
               ),
               ListItem(
                 name = identificationNumber2,
-                changeUrl = routes.SealIdentificationNumberController.onPageLoad(departureId, mode, equipmentIndex, Index(1)).url,
-                removeUrl = Some(routes.RemoveSealYesNoController.onPageLoad(departureId, mode, equipmentIndex, Index(1)).url)
+                changeUrl =
+                  routes.SealIdentificationNumberController.onPageLoad(departureId, mode, equipmentIndex, Index(1)).url,
+                removeUrl =
+                  Some(routes.RemoveSealYesNoController.onPageLoad(departureId, mode, equipmentIndex, Index(1)).url)
               )
             )
         }
-      }
     }
 
     "when section is optional" - {
-      "and one seal" in {
-        forAll(arbitrary[Mode], nonEmptyString) {
-          (mode, identificationNumber) =>
-            val userAnswers = emptyUserAnswers
-              .setValue(AddSealYesNoPage(equipmentIndex), true)
-              .setValue(SealIdentificationNumberPage(equipmentIndex, Index(0)), identificationNumber)
+      "and one seal" in
+        forAll(arbitrary[Mode], nonEmptyString) { (mode, identificationNumber) =>
+          val userAnswers = emptyUserAnswers
+            .setValue(AddSealYesNoPage(equipmentIndex), true)
+            .setValue(SealIdentificationNumberPage(equipmentIndex, Index(0)), identificationNumber)
 
-            val result = new AddAnotherSealViewModelProvider().apply(userAnswers, departureId, mode, equipmentIndex)
+          val result = new AddAnotherSealViewModelProvider().apply(userAnswers, departureId, mode, equipmentIndex)
 
-            result.listItems mustEqual Seq(
-              ListItem(
-                name = identificationNumber,
-                changeUrl = routes.SealIdentificationNumberController.onPageLoad(departureId, mode, equipmentIndex, Index(0)).url,
-                removeUrl = Some(routes.RemoveSealYesNoController.onPageLoad(departureId, mode, equipmentIndex, Index(0)).url)
-              )
+          result.listItems mustEqual Seq(
+            ListItem(
+              name = identificationNumber,
+              changeUrl =
+                routes.SealIdentificationNumberController.onPageLoad(departureId, mode, equipmentIndex, Index(0)).url,
+              removeUrl =
+                Some(routes.RemoveSealYesNoController.onPageLoad(departureId, mode, equipmentIndex, Index(0)).url)
             )
+          )
         }
-      }
 
-      "and multiple seals" in {
+      "and multiple seals" in
         forAll(arbitrary[Mode], nonEmptyString, nonEmptyString) {
           (mode, identificationNumber1, identificationNumber2) =>
             val userAnswers = emptyUserAnswers
@@ -144,17 +143,21 @@ class AddAnotherSealViewModelSpec extends SpecBase with AppWithDefaultMockFixtur
             result.listItems mustEqual Seq(
               ListItem(
                 name = identificationNumber1,
-                changeUrl = routes.SealIdentificationNumberController.onPageLoad(departureId, mode, equipmentIndex, Index(0)).url,
-                removeUrl = Some(routes.RemoveSealYesNoController.onPageLoad(departureId, mode, equipmentIndex, Index(0)).url)
+                changeUrl =
+                  routes.SealIdentificationNumberController.onPageLoad(departureId, mode, equipmentIndex, Index(0)).url,
+                removeUrl =
+                  Some(routes.RemoveSealYesNoController.onPageLoad(departureId, mode, equipmentIndex, Index(0)).url)
               ),
               ListItem(
                 name = identificationNumber2,
-                changeUrl = routes.SealIdentificationNumberController.onPageLoad(departureId, mode, equipmentIndex, Index(1)).url,
-                removeUrl = Some(routes.RemoveSealYesNoController.onPageLoad(departureId, mode, equipmentIndex, Index(1)).url)
+                changeUrl =
+                  routes.SealIdentificationNumberController.onPageLoad(departureId, mode, equipmentIndex, Index(1)).url,
+                removeUrl =
+                  Some(routes.RemoveSealYesNoController.onPageLoad(departureId, mode, equipmentIndex, Index(1)).url)
               )
             )
         }
-      }
     }
   }
+
 }

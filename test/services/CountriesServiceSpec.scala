@@ -62,32 +62,29 @@ class CountriesServiceSpec extends SpecBase with Generators {
 
     "doesCountryRequireZip" - {
       "must return true" - {
-        "when countries without zip doesn't contain this country" in {
-          forAll(arbitrary[Country]) {
-            country =>
-              when(mockRefDataConnector.getCountriesWithoutZipCountry(any())(any(), any()))
-                .thenReturn(Future.successful(Right(country.code)))
+        "when countries without zip doesn't contain this country" in
+          forAll(arbitrary[Country]) { country =>
+            when(mockRefDataConnector.getCountriesWithoutZipCountry(any())(any(), any()))
+              .thenReturn(Future.successful(Right(country.code)))
 
-              val result = service.doesCountryRequireZip(country).futureValue
+            val result = service.doesCountryRequireZip(country).futureValue
 
-              result mustEqual true
+            result mustEqual true
           }
-        }
       }
 
       "must return false" - {
-        "when countries without zip does contain this country" in {
-          forAll(arbitrary[Country]) {
-            country =>
-              when(mockRefDataConnector.getCountriesWithoutZipCountry(any())(any(), any()))
-                .thenReturn(Future.successful(Left(new NoReferenceDataFoundException(""))))
+        "when countries without zip does contain this country" in
+          forAll(arbitrary[Country]) { country =>
+            when(mockRefDataConnector.getCountriesWithoutZipCountry(any())(any(), any()))
+              .thenReturn(Future.successful(Left(new NoReferenceDataFoundException(""))))
 
-              val result = service.doesCountryRequireZip(country).futureValue
+            val result = service.doesCountryRequireZip(country).futureValue
 
-              result mustEqual false
+            result mustEqual false
           }
-        }
       }
     }
   }
+
 }

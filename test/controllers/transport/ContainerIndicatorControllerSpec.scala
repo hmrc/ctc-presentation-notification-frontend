@@ -32,10 +32,12 @@ import scala.concurrent.Future
 
 class ContainerIndicatorControllerSpec extends SpecBase with AppWithDefaultMockFixtures {
 
-  private val formProvider                 = new YesNoFormProvider()
-  private val form                         = formProvider("transport.containers.containerIndicator")
-  private val mode                         = NormalMode
-  private lazy val containerIndicatorRoute = controllers.transport.routes.ContainerIndicatorController.onPageLoad(departureId, mode).url
+  private val formProvider = new YesNoFormProvider()
+  private val form         = formProvider("transport.containers.containerIndicator")
+  private val mode         = NormalMode
+
+  private lazy val containerIndicatorRoute =
+    controllers.transport.routes.ContainerIndicatorController.onPageLoad(departureId, mode).url
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
     super
@@ -82,7 +84,7 @@ class ContainerIndicatorControllerSpec extends SpecBase with AppWithDefaultMockF
 
       setExistingUserAnswers(emptyUserAnswers)
 
-      when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+      when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
 
       val request = FakeRequest(POST, containerIndicatorRoute)
         .withFormUrlEncodedBody(("value", "true"))
@@ -140,4 +142,5 @@ class ContainerIndicatorControllerSpec extends SpecBase with AppWithDefaultMockF
       redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

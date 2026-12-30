@@ -30,28 +30,30 @@ import javax.inject.Inject
 import scala.concurrent.ExecutionContext
 
 class InformationSubmittedController @Inject() (
-  cc: MessagesControllerComponents,
-  identify: IdentifierAction,
-  view: InformationSubmittedView,
-  sessionRepository: SessionRepository,
-  messageService: DepartureMessageService,
-  customsOfficesService: CustomsOfficesService
+    cc: MessagesControllerComponents,
+    identify: IdentifierAction,
+    view: InformationSubmittedView,
+    sessionRepository: SessionRepository,
+    messageService: DepartureMessageService,
+    customsOfficesService: CustomsOfficesService
 )(implicit ec: ExecutionContext)
     extends FrontendController(cc)
     with I18nSupport
     with Logging {
 
-  def onPageLoad(departureId: String): Action[AnyContent] = identify.async {
-    implicit request =>
-      (
-        for {
-          ie170         <- OptionT(messageService.getIE170(departureId))
-          customsOffice <- OptionT.liftF(customsOfficesService.getCustomsOfficeById(ie170.CustomsOfficeOfDeparture.referenceNumber))
-          _             <- OptionT.liftF(sessionRepository.remove(departureId))
-        } yield Ok(view(ie170.TransitOperation.LRN, customsOffice))
-      ).getOrElse {
-        logger.warn(s"No IE170 message found for departure ID $departureId")
-        Redirect(controllers.routes.ErrorController.technicalDifficulties())
-      }
+  def onPageLoad(departureId: String): Action[AnyContent] = identify.async { implicit request =>
+    (
+      for {
+        ie170 <- OptionT(messageService.getIE170(departureId))
+        customsOffice <- OptionT.liftF(
+          customsOfficesService.getCustomsOfficeById(ie170.CustomsOfficeOfDeparture.referenceNumber)
+        )
+        _ <- OptionT.liftF(sessionRepository.remove(departureId))
+      } yield Ok(view(ie170.TransitOperation.LRN, customsOffice))
+    ).getOrElse {
+      logger.warn(s"No IE170 message found for departure ID $departureId")
+      Redirect(controllers.routes.ErrorController.technicalDifficulties())
+    }
   }
+
 }

@@ -31,4 +31,5 @@ case class ConveyanceReferenceNumberPage(activeIndex: Index) extends QuestionPag
 
   override def route(userAnswers: UserAnswers, departureId: String, mode: Mode): Option[Call] =
     Some(routes.ConveyanceReferenceNumberController.onPageLoad(departureId, mode, activeIndex))
+
 }

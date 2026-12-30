@@ -34,12 +34,19 @@ class GoodsReferenceGroupNavigator(nextGoodsReferenceIndex: Index) extends Navig
     case ApplyAnotherItemPage(equipmentIndex) => ua => applyAnotherItemRoute(ua, departureId, mode, equipmentIndex)
   }
 
-  private def applyAnotherItemRoute(ua: UserAnswers, departureId: String, mode: Mode, equipmentIndex: Index): Option[Call] =
-    ua.get(ApplyAnotherItemPage(equipmentIndex)) flatMap {
+  private def applyAnotherItemRoute(
+      ua: UserAnswers,
+      departureId: String,
+      mode: Mode,
+      equipmentIndex: Index
+  ): Option[Call] =
+    ua.get(ApplyAnotherItemPage(equipmentIndex)).flatMap {
       case true                  => ItemPage(equipmentIndex, nextGoodsReferenceIndex).route(ua, departureId, mode)
       case false if mode.isCheck => Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
-      case false                 => Some(controllers.transport.equipment.routes.AddAnotherEquipmentController.onPageLoad(departureId, mode))
+      case false =>
+        Some(controllers.transport.equipment.routes.AddAnotherEquipmentController.onPageLoad(departureId, mode))
     }
+
 }
 
 object GoodsReferenceGroupNavigator {
@@ -48,4 +55,5 @@ object GoodsReferenceGroupNavigator {
 
     def apply(nextIndex: Index): GoodsReferenceGroupNavigator = new GoodsReferenceGroupNavigator(nextIndex)
   }
+
 }

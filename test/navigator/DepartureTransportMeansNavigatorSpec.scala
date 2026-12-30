@@ -36,51 +36,49 @@ class DepartureTransportMeansNavigatorSpec extends SpecBase with Generators {
 
       "TransportMeansIdentificationPage" - {
 
-        "must go to TransportMeansIdentificationNumberPage" in {
-          forAll(arbitrary[UserAnswers]) {
-            answers =>
-              val updatedAnswers = answers
-                .setValue(TransportMeansIdentificationPage(transportIndex), TransportMeansIdentification("10", "test"))
-                .removeValue(TransportMeansIdentificationNumberPage(transportIndex))
+        "must go to TransportMeansIdentificationNumberPage" in
+          forAll(arbitrary[UserAnswers]) { answers =>
+            val updatedAnswers = answers
+              .setValue(TransportMeansIdentificationPage(transportIndex), TransportMeansIdentification("10", "test"))
+              .removeValue(TransportMeansIdentificationNumberPage(transportIndex))
 
-              navigator
-                .nextPage(TransportMeansIdentificationPage(transportIndex), updatedAnswers, departureId, mode)
-                .mustEqual(
-                  controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationNumberController
-                    .onPageLoad(departureId, mode, transportIndex)
-                )
+            navigator
+              .nextPage(TransportMeansIdentificationPage(transportIndex), updatedAnswers, departureId, mode)
+              .mustEqual(
+                controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationNumberController
+                  .onPageLoad(departureId, mode, transportIndex)
+              )
           }
-        }
       }
 
       "TransportMeansIdentificationNumberPage" - {
 
-        "must go to TransportMeansNationalityPage" in {
-          forAll(arbitrary[UserAnswers]) {
-            answers =>
-              val updatedAnswers = answers
-                .setValue(TransportMeansIdentificationNumberPage(transportIndex), "test")
-                .removeValue(TransportMeansNationalityPage(transportIndex))
-
-              navigator
-                .nextPage(TransportMeansIdentificationNumberPage(transportIndex), updatedAnswers, departureId, mode)
-                .mustEqual(
-                  controllers.transport.departureTransportMeans.routes.TransportMeansNationalityController.onPageLoad(departureId, mode, transportIndex)
-                )
-          }
-        }
-      }
-
-      "Must go from TransportMeansNationalityPage to add another page" in {
-        forAll(arbitrary[UserAnswers]) {
-          answers =>
+        "must go to TransportMeansNationalityPage" in
+          forAll(arbitrary[UserAnswers]) { answers =>
             val updatedAnswers = answers
-              .setValue(TransportMeansNationalityPage(transportIndex), Nationality("UK", "test"))
+              .setValue(TransportMeansIdentificationNumberPage(transportIndex), "test")
+              .removeValue(TransportMeansNationalityPage(transportIndex))
+
             navigator
-              .nextPage(TransportMeansNationalityPage(transportIndex), updatedAnswers, departureId, mode)
-              .mustEqual(controllers.transport.departureTransportMeans.routes.AddAnotherTransportMeansController.onPageLoad(departureId, mode))
-        }
+              .nextPage(TransportMeansIdentificationNumberPage(transportIndex), updatedAnswers, departureId, mode)
+              .mustEqual(
+                controllers.transport.departureTransportMeans.routes.TransportMeansNationalityController
+                  .onPageLoad(departureId, mode, transportIndex)
+              )
+          }
       }
+
+      "Must go from TransportMeansNationalityPage to add another page" in
+        forAll(arbitrary[UserAnswers]) { answers =>
+          val updatedAnswers = answers
+            .setValue(TransportMeansNationalityPage(transportIndex), Nationality("UK", "test"))
+          navigator
+            .nextPage(TransportMeansNationalityPage(transportIndex), updatedAnswers, departureId, mode)
+            .mustEqual(
+              controllers.transport.departureTransportMeans.routes.AddAnotherTransportMeansController
+                .onPageLoad(departureId, mode)
+            )
+        }
     }
 
     "in CheckMode" - {
@@ -88,75 +86,67 @@ class DepartureTransportMeansNavigatorSpec extends SpecBase with Generators {
 
       "TransportMeansIdentificationPage" - {
 
-        "must go to TransportMeansIdentificationNumberPage when TransportMeansIdentificationNumberPage is empty" in {
-          forAll(arbitrary[UserAnswers]) {
-            answers =>
-              val updatedAnswers = answers
-                .setValue(TransportMeansIdentificationPage(transportIndex), TransportMeansIdentification("10", "test"))
-                .removeValue(TransportMeansIdentificationNumberPage(transportIndex))
+        "must go to TransportMeansIdentificationNumberPage when TransportMeansIdentificationNumberPage is empty" in
+          forAll(arbitrary[UserAnswers]) { answers =>
+            val updatedAnswers = answers
+              .setValue(TransportMeansIdentificationPage(transportIndex), TransportMeansIdentification("10", "test"))
+              .removeValue(TransportMeansIdentificationNumberPage(transportIndex))
 
-              navigator
-                .nextPage(TransportMeansIdentificationPage(transportIndex), updatedAnswers, departureId, mode)
-                .mustEqual(
-                  controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationNumberController
-                    .onPageLoad(departureId, mode, transportIndex)
-                )
+            navigator
+              .nextPage(TransportMeansIdentificationPage(transportIndex), updatedAnswers, departureId, mode)
+              .mustEqual(
+                controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationNumberController
+                  .onPageLoad(departureId, mode, transportIndex)
+              )
           }
-        }
 
-        "must go to CheckYourAnswers when TransportMeansIdentificationNumberPage is not empty" in {
-          forAll(arbitrary[UserAnswers]) {
-            answers =>
-              val updatedAnswers = answers
-                .setValue(TransportMeansIdentificationPage(transportIndex), TransportMeansIdentification("10", "test"))
-                .setValue(TransportMeansIdentificationNumberPage(transportIndex), "test")
-              navigator
-                .nextPage(TransportMeansIdentificationPage(transportIndex), updatedAnswers, departureId, mode)
-                .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
+        "must go to CheckYourAnswers when TransportMeansIdentificationNumberPage is not empty" in
+          forAll(arbitrary[UserAnswers]) { answers =>
+            val updatedAnswers = answers
+              .setValue(TransportMeansIdentificationPage(transportIndex), TransportMeansIdentification("10", "test"))
+              .setValue(TransportMeansIdentificationNumberPage(transportIndex), "test")
+            navigator
+              .nextPage(TransportMeansIdentificationPage(transportIndex), updatedAnswers, departureId, mode)
+              .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
           }
-        }
       }
 
       "TransportMeansIdentificationNumberPage" - {
 
-        "must go to TransportMeansNationalityPage when TransportMeansNationalityPage is empty" in {
-          forAll(arbitrary[UserAnswers]) {
-            answers =>
-              val updatedAnswers = answers
-                .setValue(TransportMeansIdentificationNumberPage(transportIndex), "test")
-                .removeValue(TransportMeansNationalityPage(transportIndex))
-
-              navigator
-                .nextPage(TransportMeansIdentificationNumberPage(transportIndex), updatedAnswers, departureId, mode)
-                .mustEqual(
-                  controllers.transport.departureTransportMeans.routes.TransportMeansNationalityController.onPageLoad(departureId, mode, transportIndex)
-                )
-          }
-        }
-
-        "must go to CheckYourAnswers when TransportMeansNationalityPage is not empty" in {
-          forAll(arbitrary[UserAnswers]) {
-            answers =>
-              val updatedAnswers = answers
-                .setValue(TransportMeansIdentificationNumberPage(transportIndex), "test")
-                .setValue(TransportMeansNationalityPage(transportIndex), Nationality("GB", "test"))
-              navigator
-                .nextPage(TransportMeansIdentificationNumberPage(transportIndex), updatedAnswers, departureId, mode)
-                .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
-          }
-        }
-      }
-
-      "Must go from TransportMeansNationalityPage to check answers page" in {
-        forAll(arbitrary[UserAnswers]) {
-          answers =>
+        "must go to TransportMeansNationalityPage when TransportMeansNationalityPage is empty" in
+          forAll(arbitrary[UserAnswers]) { answers =>
             val updatedAnswers = answers
-              .setValue(TransportMeansNationalityPage(transportIndex), Nationality("UK", "test"))
+              .setValue(TransportMeansIdentificationNumberPage(transportIndex), "test")
+              .removeValue(TransportMeansNationalityPage(transportIndex))
+
             navigator
-              .nextPage(TransportMeansNationalityPage(transportIndex), updatedAnswers, departureId, mode)
+              .nextPage(TransportMeansIdentificationNumberPage(transportIndex), updatedAnswers, departureId, mode)
+              .mustEqual(
+                controllers.transport.departureTransportMeans.routes.TransportMeansNationalityController
+                  .onPageLoad(departureId, mode, transportIndex)
+              )
+          }
+
+        "must go to CheckYourAnswers when TransportMeansNationalityPage is not empty" in
+          forAll(arbitrary[UserAnswers]) { answers =>
+            val updatedAnswers = answers
+              .setValue(TransportMeansIdentificationNumberPage(transportIndex), "test")
+              .setValue(TransportMeansNationalityPage(transportIndex), Nationality("GB", "test"))
+            navigator
+              .nextPage(TransportMeansIdentificationNumberPage(transportIndex), updatedAnswers, departureId, mode)
               .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
-        }
+          }
       }
+
+      "Must go from TransportMeansNationalityPage to check answers page" in
+        forAll(arbitrary[UserAnswers]) { answers =>
+          val updatedAnswers = answers
+            .setValue(TransportMeansNationalityPage(transportIndex), Nationality("UK", "test"))
+          navigator
+            .nextPage(TransportMeansNationalityPage(transportIndex), updatedAnswers, departureId, mode)
+            .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
+        }
     }
   }
+
 }

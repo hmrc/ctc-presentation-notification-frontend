@@ -33,61 +33,69 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class SealIdentificationNumberController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  formProvider: SealIdentificationNumberFormProvider,
-  actions: Actions,
-  val controllerComponents: MessagesControllerComponents,
-  navigator: SealNavigator,
-  view: SealIdentificationNumberView
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    formProvider: SealIdentificationNumberFormProvider,
+    actions: Actions,
+    val controllerComponents: MessagesControllerComponents,
+    navigator: SealNavigator,
+    view: SealIdentificationNumberView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
 
-  def onPageLoad(departureId: String, mode: Mode, equipmentIndex: Index, sealIndex: Index): Action[AnyContent] = actions.requireData(departureId) {
-    implicit request =>
+  def onPageLoad(departureId: String, mode: Mode, equipmentIndex: Index, sealIndex: Index): Action[AnyContent] =
+    actions.requireData(departureId) { implicit request =>
       val preparedForm = request.userAnswers.get(SealIdentificationNumberPage(equipmentIndex, sealIndex)) match {
         case None        => form(equipmentIndex, sealIndex)
         case Some(value) => form(equipmentIndex, sealIndex).fill(value)
       }
       Ok(view(preparedForm, departureId, mode, equipmentIndex, sealIndex))
-  }
+    }
 
   def onSubmit(departureId: String, mode: Mode, equipmentIndex: Index, sealIndex: Index): Action[AnyContent] = actions
     .requireData(departureId)
-    .async {
-      implicit request =>
-        form(equipmentIndex, sealIndex)
-          .bindFromRequest()
-          .fold(
-            formWithErrors => Future.successful(BadRequest(view(formWithErrors, departureId, mode, equipmentIndex, sealIndex))),
-            value => redirect(mode, value, departureId, equipmentIndex, sealIndex)
-          )
+    .async { implicit request =>
+      form(equipmentIndex, sealIndex)
+        .bindFromRequest()
+        .fold(
+          formWithErrors =>
+            Future.successful(BadRequest(view(formWithErrors, departureId, mode, equipmentIndex, sealIndex))),
+          value => redirect(mode, value, departureId, equipmentIndex, sealIndex)
+        )
 
     }
 
   private def form(equipmentIndex: Index, sealIndex: Index)(implicit request: DataRequest[?]) =
-    formProvider("transport.equipment.index.seals.sealIdentificationNumber", otherSealIdentificationNumbers(equipmentIndex, sealIndex))
+    formProvider(
+      "transport.equipment.index.seals.sealIdentificationNumber",
+      otherSealIdentificationNumbers(equipmentIndex, sealIndex)
+    )
 
-  private def otherSealIdentificationNumbers(equipmentIndex: Index, sealIndex: Index)(implicit request: DataRequest[?]): Seq[String] = {
+  private def otherSealIdentificationNumbers(equipmentIndex: Index, sealIndex: Index)(
+      implicit request: DataRequest[?]
+  ): Seq[String] = {
     val numberOfSeals = request.userAnswers.get(SealsSection(equipmentIndex)).length
     (0 until numberOfSeals)
       .filterNot(_ == sealIndex.position)
-      .map(
-        sealInd => SealIdentificationNumberPage(equipmentIndex, Index(sealInd))
-      )
+      .map(sealInd => SealIdentificationNumberPage(equipmentIndex, Index(sealInd)))
       .flatMap(request.userAnswers.get(_))
   }
 
   private def redirect(
-    mode: Mode,
-    value: String,
-    departureId: String,
-    equipmentIndex: Index,
-    sealIndex: Index
+      mode: Mode,
+      value: String,
+      departureId: String,
+      equipmentIndex: Index,
+      sealIndex: Index
   )(implicit request: MandatoryDataRequest[?]): Future[Result] =
     for {
-      updatedAnswers <- Future.fromTry(request.userAnswers.set(SealIdentificationNumberPage(equipmentIndex, sealIndex), value))
-      _              <- sessionRepository.set(updatedAnswers)
-    } yield Redirect(navigator.nextPage(SealIdentificationNumberPage(equipmentIndex, sealIndex), updatedAnswers, departureId, mode))
+      updatedAnswers <- Future.fromTry(
+        request.userAnswers.set(SealIdentificationNumberPage(equipmentIndex, sealIndex), value)
+      )
+      _ <- sessionRepository.set(updatedAnswers)
+    } yield Redirect(
+      navigator.nextPage(SealIdentificationNumberPage(equipmentIndex, sealIndex), updatedAnswers, departureId, mode)
+    )
+
 }

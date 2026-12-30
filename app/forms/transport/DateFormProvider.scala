@@ -34,4 +34,5 @@ class DateFormProvider @Inject() extends Mappings {
         maxDate(maximumDate, s"$prefix.error.max.date", maximumDate.plusDays(1).formatAsString)
       )
     )
+
 }

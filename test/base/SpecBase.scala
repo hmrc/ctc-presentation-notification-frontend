@@ -48,7 +48,8 @@ trait SpecBase
   implicit val hc: HeaderCarrier = HeaderCarrier()
   val eoriNumber: EoriNumber     = EoriNumber("eoriNumber")
 
-  def emptyUserAnswers: UserAnswers = UserAnswers(departureId, eoriNumber, lrn.value, Json.obj(), Instant.now(), basicIe015)
+  def emptyUserAnswers: UserAnswers =
+    UserAnswers(departureId, eoriNumber, lrn.value, Json.obj(), Instant.now(), basicIe015)
 
   val departureId: String = "651431d7e3b05b21"
 

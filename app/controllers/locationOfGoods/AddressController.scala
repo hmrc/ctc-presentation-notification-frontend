@@ -36,15 +36,15 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class AddressController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  navigator: LocationOfGoodsNavigator,
-  actions: Actions,
-  getMandatoryPage: SpecificDataRequiredActionProvider,
-  formProvider: DynamicAddressFormProvider,
-  countriesService: CountriesService,
-  val controllerComponents: MessagesControllerComponents,
-  view: AddressView
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    navigator: LocationOfGoodsNavigator,
+    actions: Actions,
+    getMandatoryPage: SpecificDataRequiredActionProvider,
+    formProvider: DynamicAddressFormProvider,
+    countriesService: CountriesService,
+    val controllerComponents: MessagesControllerComponents,
+    view: AddressView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport
@@ -53,17 +53,15 @@ class AddressController @Inject() (
   def onPageLoad(departureId: String, mode: Mode): Action[AnyContent] = actions
     .requireData(departureId)
     .andThen(getMandatoryPage(CountryPage))
-    .async {
-      implicit request =>
-        countriesService.doesCountryRequireZip(request.arg).map {
-          isPostalCodeRequired =>
-            val preparedForm = request.userAnswers.get(AddressPage) match {
-              case None        => form(isPostalCodeRequired)
-              case Some(value) => form(isPostalCodeRequired).fill(value)
-            }
-
-            Ok(view(preparedForm, departureId, mode, isPostalCodeRequired))
+    .async { implicit request =>
+      countriesService.doesCountryRequireZip(request.arg).map { isPostalCodeRequired =>
+        val preparedForm = request.userAnswers.get(AddressPage) match {
+          case None        => form(isPostalCodeRequired)
+          case Some(value) => form(isPostalCodeRequired).fill(value)
         }
+
+        Ok(view(preparedForm, departureId, mode, isPostalCodeRequired))
+      }
     }
 
   private def form(isPostalCodeRequired: Boolean)(implicit request: MandatoryDataRequest[?]): Form[DynamicAddress] =
@@ -72,27 +70,27 @@ class AddressController @Inject() (
   def onSubmit(departureId: String, mode: Mode): Action[AnyContent] = actions
     .requireData(departureId)
     .andThen(getMandatoryPage(CountryPage))
-    .async {
-      implicit request =>
-        countriesService.doesCountryRequireZip(request.arg).flatMap {
-          isPostalCodeRequired =>
-            form(isPostalCodeRequired)
-              .bindFromRequest()
-              .fold(
-                formWithErrors => Future.successful(BadRequest(view(formWithErrors, departureId, mode, isPostalCodeRequired))),
-                value => redirect(mode, AddressPage, value, departureId)
-              )
-        }
+    .async { implicit request =>
+      countriesService.doesCountryRequireZip(request.arg).flatMap { isPostalCodeRequired =>
+        form(isPostalCodeRequired)
+          .bindFromRequest()
+          .fold(
+            formWithErrors =>
+              Future.successful(BadRequest(view(formWithErrors, departureId, mode, isPostalCodeRequired))),
+            value => redirect(mode, AddressPage, value, departureId)
+          )
+      }
     }
 
   private def redirect(
-    mode: Mode,
-    page: QuestionPage[DynamicAddress],
-    value: DynamicAddress,
-    departureId: String
+      mode: Mode,
+      page: QuestionPage[DynamicAddress],
+      value: DynamicAddress,
+      departureId: String
   )(implicit request: MandatoryDataRequest[?]): Future[Result] =
     for {
       updatedAnswers <- Future.fromTry(request.userAnswers.set(page, value))
       _              <- sessionRepository.set(updatedAnswers)
     } yield Redirect(navigator.nextPage(page, updatedAnswers, departureId, mode))
+
 }

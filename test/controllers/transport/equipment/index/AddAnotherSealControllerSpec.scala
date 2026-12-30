@@ -47,7 +47,8 @@ class AddAnotherSealControllerSpec extends SpecBase with AppWithDefaultMockFixtu
 
   private val mode = NormalMode
 
-  private lazy val addAnotherSealRoute = equipmentRoutes.AddAnotherSealController.onPageLoad(departureId, mode, equipmentIndex).url
+  private lazy val addAnotherSealRoute =
+    equipmentRoutes.AddAnotherSealController.onPageLoad(departureId, mode, equipmentIndex).url
 
   private val mockViewModelProvider = mock[AddAnotherSealViewModelProvider]
 
@@ -284,4 +285,5 @@ class AddAnotherSealControllerSpec extends SpecBase with AppWithDefaultMockFixtu
       redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

@@ -37,19 +37,29 @@ import views.html.houseConsignment.index.departureTransportMeans.IdentificationV
 
 import scala.concurrent.Future
 
-class IdentificationControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class IdentificationControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val identificationType1 = TransportMeansIdentification("40", "IATA flight number")
   private val identificationType2 = TransportMeansIdentification("41", "Registration number of an aircraft")
   private val identificationTypes = Seq(identificationType1, identificationType2)
 
   private val formProvider = new EnumerableFormProvider()
-  private val form         = formProvider[TransportMeansIdentification]("houseConsignment.index.departureTransportMeans.identification", identificationTypes)
-  private val mode         = NormalMode
 
-  private lazy val identificationRoute = controllers.houseConsignment.index.departureTransportMeans.routes.IdentificationController
-    .onPageLoad(departureId, mode, houseConsignmentIndex, houseConsignmentDepartureTransportMeansIndex)
-    .url
+  private val form = formProvider[TransportMeansIdentification](
+    "houseConsignment.index.departureTransportMeans.identification",
+    identificationTypes
+  )
+
+  private val mode = NormalMode
+
+  private lazy val identificationRoute =
+    controllers.houseConsignment.index.departureTransportMeans.routes.IdentificationController
+      .onPageLoad(departureId, mode, houseConsignmentIndex, houseConsignmentDepartureTransportMeansIndex)
+      .url
 
   private val mockTransportMeansIdentificationTypesService: TransportMeansIdentificationTypesService =
     mock[TransportMeansIdentificationTypesService]
@@ -62,12 +72,16 @@ class IdentificationControllerSpec extends SpecBase with AppWithDefaultMockFixtu
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
     super
       .guiceApplicationBuilder()
-      .overrides(bind(classOf[TransportMeansIdentificationTypesService]).toInstance(mockTransportMeansIdentificationTypesService))
+      .overrides(
+        bind(classOf[TransportMeansIdentificationTypesService]).toInstance(mockTransportMeansIdentificationTypesService)
+      )
 
   "Identification Controller" - {
 
     "must return OK and the correct view for a GET" in {
-      when(mockTransportMeansIdentificationTypesService.getMeansOfTransportIdentificationTypes(any(), any())(any(), any()))
+      when(
+        mockTransportMeansIdentificationTypesService.getMeansOfTransportIdentificationTypes(any(), any())(any(), any())
+      )
         .thenReturn(Future.successful(identificationTypes))
 
       val userAnswers = emptyUserAnswers.setValue(BorderModeOfTransportPage, BorderMode("1", "Maritime"))
@@ -83,16 +97,28 @@ class IdentificationControllerSpec extends SpecBase with AppWithDefaultMockFixtu
       status(result) mustEqual OK
 
       contentAsString(result) mustEqual
-        view(form, departureId, identificationTypes, mode, houseConsignmentIndex, houseConsignmentDepartureTransportMeansIndex)(request, messages).toString
+        view(
+          form,
+          departureId,
+          identificationTypes,
+          mode,
+          houseConsignmentIndex,
+          houseConsignmentDepartureTransportMeansIndex
+        )(request, messages).toString
     }
 
     "must populate the view correctly on a GET when the question has previously been answered" in {
-      when(mockTransportMeansIdentificationTypesService.getMeansOfTransportIdentificationTypes(any(), any())(any(), any()))
+      when(
+        mockTransportMeansIdentificationTypesService.getMeansOfTransportIdentificationTypes(any(), any())(any(), any())
+      )
         .thenReturn(Future.successful(identificationTypes))
 
       val userAnswers = emptyUserAnswers
         .setValue(BorderModeOfTransportPage, BorderMode("4", "Air"))
-        .setValue(IdentificationPage(houseConsignmentIndex, houseConsignmentDepartureTransportMeansIndex), identificationType1)
+        .setValue(
+          IdentificationPage(houseConsignmentIndex, houseConsignmentDepartureTransportMeansIndex),
+          identificationType1
+        )
       setExistingUserAnswers(userAnswers)
 
       val request = FakeRequest(GET, identificationRoute)
@@ -106,14 +132,21 @@ class IdentificationControllerSpec extends SpecBase with AppWithDefaultMockFixtu
       status(result) mustEqual OK
 
       contentAsString(result) mustEqual
-        view(filledForm, departureId, identificationTypes, mode, houseConsignmentIndex, houseConsignmentDepartureTransportMeansIndex)(request,
-                                                                                                                                      messages
-        ).toString
+        view(
+          filledForm,
+          departureId,
+          identificationTypes,
+          mode,
+          houseConsignmentIndex,
+          houseConsignmentDepartureTransportMeansIndex
+        )(request, messages).toString
     }
 
     "must redirect to the next page when valid data is submitted" in {
-      when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
-      when(mockTransportMeansIdentificationTypesService.getMeansOfTransportIdentificationTypes(any(), any())(any(), any()))
+      when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
+      when(
+        mockTransportMeansIdentificationTypesService.getMeansOfTransportIdentificationTypes(any(), any())(any(), any())
+      )
         .thenReturn(Future.successful(identificationTypes))
 
       val userAnswers = emptyUserAnswers
@@ -132,7 +165,9 @@ class IdentificationControllerSpec extends SpecBase with AppWithDefaultMockFixtu
     }
 
     "must return a Bad Request and errors when invalid data is submitted" in {
-      when(mockTransportMeansIdentificationTypesService.getMeansOfTransportIdentificationTypes(any(), any())(any(), any()))
+      when(
+        mockTransportMeansIdentificationTypesService.getMeansOfTransportIdentificationTypes(any(), any())(any(), any())
+      )
         .thenReturn(Future.successful(identificationTypes))
 
       val userAnswers = emptyUserAnswers
@@ -149,7 +184,14 @@ class IdentificationControllerSpec extends SpecBase with AppWithDefaultMockFixtu
       status(result) mustEqual BAD_REQUEST
 
       contentAsString(result) mustEqual
-        view(boundForm, departureId, identificationTypes, mode, houseConsignmentIndex, houseConsignmentDepartureTransportMeansIndex)(request, messages).toString
+        view(
+          boundForm,
+          departureId,
+          identificationTypes,
+          mode,
+          houseConsignmentIndex,
+          houseConsignmentDepartureTransportMeansIndex
+        )(request, messages).toString
     }
 
     "must redirect to Session Expired for a GET if no existing data is found" in {
@@ -178,4 +220,5 @@ class IdentificationControllerSpec extends SpecBase with AppWithDefaultMockFixtu
       redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

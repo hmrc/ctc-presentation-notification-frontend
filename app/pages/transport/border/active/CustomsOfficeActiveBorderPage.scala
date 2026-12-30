@@ -32,4 +32,5 @@ case class CustomsOfficeActiveBorderPage(activeIndex: Index) extends QuestionPag
 
   override def route(userAnswers: UserAnswers, departureId: String, mode: Mode): Option[Call] =
     Some(routes.CustomsOfficeActiveBorderController.onPageLoad(departureId, mode, activeIndex))
+
 }

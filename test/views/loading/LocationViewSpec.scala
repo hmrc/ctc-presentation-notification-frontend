@@ -38,24 +38,28 @@ class LocationViewSpec extends InputTextViewBehaviours[String] with AppWithDefau
   override def form: Form[String] = formProvider(prefix)
 
   override def applyView(form: Form[String]): HtmlFormat.Appendable =
-    injector.instanceOf[LocationView].apply(form, departureId, countryName, loadingLocationMaxLength, NormalMode)(fakeRequest, messages)
+    injector
+      .instanceOf[LocationView]
+      .apply(form, departureId, countryName, loadingLocationMaxLength, NormalMode)(fakeRequest, messages)
 
-  implicit override val arbitraryT: Arbitrary[String] = Arbitrary(Gen.alphaStr)
+  override implicit val arbitraryT: Arbitrary[String] = Arbitrary(Gen.alphaStr)
 
-  behave like pageWithTitle(countryName)
+  behave.like(pageWithTitle(countryName))
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithSectionCaption("Place of loading")
+  behave.like(pageWithSectionCaption("Place of loading"))
 
-  behave like pageWithHeading(countryName)
+  behave.like(pageWithHeading(countryName))
 
-  behave like pageWithHint(
-    "Enter the specific location, such as the warehouse, shed or wharf, where the goods are being loaded. This can be up to 35 characters long."
+  behave.like(
+    pageWithHint(
+      "Enter the specific location, such as the warehouse, shed or wharf, where the goods are being loaded. This can be up to 35 characters long."
+    )
   )
 
-  behave like pageWithInputText(Some(InputSize.Width20))
+  behave.like(pageWithInputText(Some(InputSize.Width20)))
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 
 }

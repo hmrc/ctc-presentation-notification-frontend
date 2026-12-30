@@ -45,4 +45,5 @@ case object BorderModeOfTransportPage extends QuestionPage[BorderMode] {
 
       case _ => super.cleanup(value, userAnswers)
     }
+
 }

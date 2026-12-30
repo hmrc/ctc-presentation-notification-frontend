@@ -34,13 +34,13 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class LocationController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  navigator: LoadingNavigator,
-  formProvider: LoadingLocationFormProvider,
-  actions: Actions,
-  val controllerComponents: MessagesControllerComponents,
-  view: LocationView
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    navigator: LoadingNavigator,
+    formProvider: LoadingLocationFormProvider,
+    actions: Actions,
+    val controllerComponents: MessagesControllerComponents,
+    view: LocationView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport
@@ -59,24 +59,27 @@ class LocationController @Inject() (
       Ok(view(preparedForm, departureId, countryName, loadingLocationMaxLength, mode))
   }
 
-  def onSubmit(departureId: String, mode: Mode): Action[AnyContent] = actions.requireData(departureId).async {
-    implicit request =>
+  def onSubmit(departureId: String, mode: Mode): Action[AnyContent] =
+    actions.requireData(departureId).async { implicit request =>
       val form = formProvider("loading.location", countryName)
       form
         .bindFromRequest()
         .fold(
-          formWithErrors => Future.successful(BadRequest(view(formWithErrors, departureId, countryName, loadingLocationMaxLength, mode))),
+          formWithErrors =>
+            Future
+              .successful(BadRequest(view(formWithErrors, departureId, countryName, loadingLocationMaxLength, mode))),
           value => redirect(mode, value, departureId)
         )
-  }
+    }
 
   private def redirect(
-    mode: Mode,
-    value: String,
-    departureId: String
+      mode: Mode,
+      value: String,
+      departureId: String
   )(implicit request: MandatoryDataRequest[?]): Future[Result] =
     for {
       updatedAnswers <- Future.fromTry(request.userAnswers.set(LocationPage, value))
       _              <- sessionRepository.set(updatedAnswers)
     } yield Redirect(navigator.nextPage(LocationPage, updatedAnswers, departureId, mode))
+
 }

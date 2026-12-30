@@ -36,36 +36,47 @@ class EoriNumberFormProviderSpec extends StringFieldBehaviours with FieldBehavio
 
     val fieldName = "value"
 
-    behave like fieldThatBindsValidData(
-      form = form,
-      fieldName = fieldName,
-      validDataGenerator = stringsWithMaxLength(maxEoriNumberLength)
+    behave.like(
+      fieldThatBindsValidData(
+        form = form,
+        fieldName = fieldName,
+        validDataGenerator = stringsWithMaxLength(maxEoriNumberLength)
+      )
     )
 
-    behave like fieldThatRemovesSpaces(
-      form,
-      fieldName,
-      stringsWithMaxLength(maxEoriNumberLength)
+    behave.like(
+      fieldThatRemovesSpaces(
+        form,
+        fieldName,
+        stringsWithMaxLength(maxEoriNumberLength)
+      )
     )
 
-    behave like mandatoryField(
-      form = form,
-      fieldName = fieldName,
-      requiredError = FormError(fieldName, requiredKey)
+    behave.like(
+      mandatoryField(
+        form = form,
+        fieldName = fieldName,
+        requiredError = FormError(fieldName, requiredKey)
+      )
     )
 
-    behave like fieldWithInvalidCharacters(
-      form = form,
-      fieldName = fieldName,
-      error = FormError(fieldName, invalidCharactersKey, Seq(alphaNumericRegex.regex)),
-      length = maxEoriNumberLength
+    behave.like(
+      fieldWithInvalidCharacters(
+        form = form,
+        fieldName = fieldName,
+        error = FormError(fieldName, invalidCharactersKey, Seq(alphaNumericRegex.regex)),
+        length = maxEoriNumberLength
+      )
     )
 
-    behave like fieldWithMaxLength(
-      form,
-      fieldName,
-      maxLength = maxEoriNumberLength,
-      lengthError = FormError(fieldName, maxLengthKey, Seq(maxEoriNumberLength))
+    behave.like(
+      fieldWithMaxLength(
+        form,
+        fieldName,
+        maxLength = maxEoriNumberLength,
+        lengthError = FormError(fieldName, maxLengthKey, Seq(maxEoriNumberLength))
+      )
     )
   }
+
 }

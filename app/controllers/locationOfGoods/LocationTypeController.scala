@@ -36,66 +36,64 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class LocationTypeController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  actions: Actions,
-  formProvider: EnumerableFormProvider,
-  locationTypeService: LocationTypeService,
-  val controllerComponents: MessagesControllerComponents,
-  view: LocationTypeView,
-  navigator: LocationOfGoodsNavigator
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    actions: Actions,
+    formProvider: EnumerableFormProvider,
+    locationTypeService: LocationTypeService,
+    val controllerComponents: MessagesControllerComponents,
+    view: LocationTypeView,
+    navigator: LocationOfGoodsNavigator
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
 
   def onPageLoad(departureId: String, mode: Mode): Action[AnyContent] = actions
     .requireData(departureId)
-    .async {
-      implicit request =>
-        val isSimplified      = request.userAnswers.departureData.isSimplified
-        val ie170LocationType = request.userAnswers.get(LocationTypePage)
+    .async { implicit request =>
+      val isSimplified      = request.userAnswers.departureData.isSimplified
+      val ie170LocationType = request.userAnswers.get(LocationTypePage)
 
-        locationTypeService.getLocationTypes(isSimplified).flatMap {
-          case locationType :: Nil =>
-            redirect(mode, InferredLocationTypePage, locationType, departureId)
-          case refDataLocationTypes =>
-            val preparedForm = ie170LocationType match {
-              case None               => form(refDataLocationTypes)
-              case Some(locationType) => form(refDataLocationTypes).fill(locationType)
-            }
-            Future.successful(Ok(view(preparedForm, departureId, refDataLocationTypes, mode)))
-        }
+      locationTypeService.getLocationTypes(isSimplified).flatMap {
+        case locationType :: Nil =>
+          redirect(mode, InferredLocationTypePage, locationType, departureId)
+        case refDataLocationTypes =>
+          val preparedForm = ie170LocationType match {
+            case None               => form(refDataLocationTypes)
+            case Some(locationType) => form(refDataLocationTypes).fill(locationType)
+          }
+          Future.successful(Ok(view(preparedForm, departureId, refDataLocationTypes, mode)))
+      }
     }
 
   def onSubmit(departureId: String, mode: Mode): Action[AnyContent] = actions
     .requireData(departureId)
-    .async {
-      implicit request =>
-        val isSimplified = request.userAnswers.departureData.isSimplified
+    .async { implicit request =>
+      val isSimplified = request.userAnswers.departureData.isSimplified
 
-        locationTypeService.getLocationTypes(isSimplified).flatMap {
-          locationTypes =>
-            form(locationTypes)
-              .bindFromRequest()
-              .fold(
-                formWithErrors => Future.successful(BadRequest(view(formWithErrors, departureId, locationTypes, mode))),
-                value => redirect(mode, LocationTypePage, value, departureId)
-              )
+      locationTypeService.getLocationTypes(isSimplified).flatMap { locationTypes =>
+        form(locationTypes)
+          .bindFromRequest()
+          .fold(
+            formWithErrors => Future.successful(BadRequest(view(formWithErrors, departureId, locationTypes, mode))),
+            value => redirect(mode, LocationTypePage, value, departureId)
+          )
 
-        }
+      }
     }
 
   private def form(locationType: Seq[LocationType]): Form[LocationType] =
     formProvider("locationOfGoods.locationType", locationType)
 
   private def redirect(
-    mode: Mode,
-    page: QuestionPage[LocationType],
-    value: LocationType,
-    departureId: String
+      mode: Mode,
+      page: QuestionPage[LocationType],
+      value: LocationType,
+      departureId: String
   )(implicit request: MandatoryDataRequest[?]): Future[Result] =
     for {
       updatedAnswers <- Future.fromTry(request.userAnswers.set(page, value))
       _              <- sessionRepository.set(updatedAnswers)
     } yield Redirect(navigator.nextPage(page, updatedAnswers, departureId, mode))
+
 }

@@ -32,14 +32,14 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class IdentificationNumberController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  navigator: BorderNavigator,
-  formProvider: IdentificationNumberFormProvider,
-  actions: Actions,
-  getMandatoryPage: SpecificDataRequiredActionProvider,
-  val controllerComponents: MessagesControllerComponents,
-  view: IdentificationNumberView
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    navigator: BorderNavigator,
+    formProvider: IdentificationNumberFormProvider,
+    actions: Actions,
+    getMandatoryPage: SpecificDataRequiredActionProvider,
+    val controllerComponents: MessagesControllerComponents,
+    view: IdentificationNumberView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
@@ -51,37 +51,37 @@ class IdentificationNumberController @Inject() (
   def onPageLoad(departureId: String, mode: Mode, activeIndex: Index): Action[AnyContent] =
     actions
       .requireData(departureId)
-      .andThen(getMandatoryPage(IdentificationPage(activeIndex))) {
-        implicit request =>
-          val preparedForm = request.userAnswers.get(IdentificationNumberPage(activeIndex)) match {
-            case None        => form
-            case Some(value) => form.fill(value)
-          }
-          Ok(view(preparedForm, departureId, mode, activeIndex, request.arg.asString))
+      .andThen(getMandatoryPage(IdentificationPage(activeIndex))) { implicit request =>
+        val preparedForm = request.userAnswers.get(IdentificationNumberPage(activeIndex)) match {
+          case None        => form
+          case Some(value) => form.fill(value)
+        }
+        Ok(view(preparedForm, departureId, mode, activeIndex, request.arg.asString))
       }
 
   def onSubmit(departureId: String, mode: Mode, activeIndex: Index): Action[AnyContent] =
     actions
       .requireData(departureId)
       .andThen(getMandatoryPage(IdentificationPage(activeIndex)))
-      .async {
-        implicit request =>
-          form
-            .bindFromRequest()
-            .fold(
-              formWithErrors => Future.successful(BadRequest(view(formWithErrors, departureId, mode, activeIndex, request.arg.asString))),
-              value => redirect(mode, value, departureId, activeIndex)
-            )
+      .async { implicit request =>
+        form
+          .bindFromRequest()
+          .fold(
+            formWithErrors =>
+              Future.successful(BadRequest(view(formWithErrors, departureId, mode, activeIndex, request.arg.asString))),
+            value => redirect(mode, value, departureId, activeIndex)
+          )
       }
 
   private def redirect(
-    mode: Mode,
-    value: String,
-    departureId: String,
-    activeIndex: Index
+      mode: Mode,
+      value: String,
+      departureId: String,
+      activeIndex: Index
   )(implicit request: MandatoryDataRequest[?]): Future[Result] =
     for {
       updatedAnswers <- Future.fromTry(request.userAnswers.set(IdentificationNumberPage(activeIndex), value))
       _              <- sessionRepository.set(updatedAnswers)
     } yield Redirect(navigator.nextPage(IdentificationNumberPage(activeIndex), updatedAnswers, departureId, mode))
+
 }

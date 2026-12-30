@@ -84,7 +84,7 @@ class RepresentativePhoneNumberControllerSpec extends SpecBase with AppWithDefau
 
       setExistingUserAnswers(emptyUserAnswers)
 
-      when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+      when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
 
       val request = FakeRequest(POST, telephoneNumberRoute)
         .withFormUrlEncodedBody(("value", validAnswer))
@@ -142,4 +142,5 @@ class RepresentativePhoneNumberControllerSpec extends SpecBase with AppWithDefau
       redirectLocation(result).value mustEqual controllers.routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

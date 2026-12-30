@@ -28,13 +28,16 @@ import uk.gov.hmrc.http.HeaderCarrier
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
-class TransportMeansIdentificationTypesService @Inject() (referenceDataConnector: ReferenceDataConnector, transportModeCodesService: TransportModeCodesService)(
-  implicit ec: ExecutionContext
+class TransportMeansIdentificationTypesService @Inject() (
+    referenceDataConnector: ReferenceDataConnector,
+    transportModeCodesService: TransportModeCodesService
+)(
+    implicit ec: ExecutionContext
 ) {
 
-  def getMeansOfTransportIdentificationTypes(index: Index, inlandModeOfTransport: Option[InlandMode])(implicit
-    hc: HeaderCarrier,
-    request: DataRequest[AnyContent]
+  def getMeansOfTransportIdentificationTypes(index: Index, inlandModeOfTransport: Option[InlandMode])(
+      implicit hc: HeaderCarrier,
+      request: DataRequest[AnyContent]
   ): Future[Seq[TransportMeansIdentification]] = inlandModeOfTransport match {
     case Some(InlandMode(_, _)) =>
       referenceDataConnector
@@ -51,27 +54,27 @@ class TransportMeansIdentificationTypesService @Inject() (referenceDataConnector
           filter(
             _,
             index,
-            transportModeCodesService.getInlandModes().map {
-              inlandModes =>
-                request.userAnswers.departureData.Consignment.inlandModeOfTransport.flatMap(
-                  inlandModeIE15 => inlandModes.find(_.code == inlandModeIE15)
-                )
+            transportModeCodesService.getInlandModes().map { inlandModes =>
+              request.userAnswers.departureData.Consignment.inlandModeOfTransport
+                .flatMap(inlandModeIE15 => inlandModes.find(_.code == inlandModeIE15))
             }
           )
         )
   }
 
   private def filter(
-    transportMeansIdentificationsTypes: Seq[TransportMeansIdentification],
-    index: Index,
-    inlandModeOfTransport: Future[Option[InlandMode]]
+      transportMeansIdentificationsTypes: Seq[TransportMeansIdentification],
+      index: Index,
+      inlandModeOfTransport: Future[Option[InlandMode]]
   ): Future[Seq[TransportMeansIdentification]] = {
-    val identificationTypesExcludingUnknown = transportMeansIdentificationsTypes.filterNot(_.code == UnknownIdentification)
+    val identificationTypesExcludingUnknown =
+      transportMeansIdentificationsTypes.filterNot(_.code == UnknownIdentification)
 
-    inlandModeOfTransport map {
+    inlandModeOfTransport.map {
       case Some(InlandMode(code, _)) if index.isFirst =>
         identificationTypesExcludingUnknown.filter(_.code.startsWith(code))
       case _ => identificationTypesExcludingUnknown
     }
   }
+
 }

@@ -29,11 +29,13 @@ object ActiveBorderAnswersViewModel {
 
   class ActiveBorderAnswersViewModelProvider @Inject() {
 
-    def apply(userAnswers: UserAnswers, departureId: String, mode: Mode, index: Index)(implicit
-      messages: Messages
+    def apply(userAnswers: UserAnswers, departureId: String, mode: Mode, index: Index)(
+        implicit messages: Messages
     ): ActiveBorderAnswersViewModel = {
       val helper = new ActiveBorderTransportMeansAnswersHelper(userAnswers, departureId, mode, index)
       new ActiveBorderAnswersViewModel(helper.getSection())
     }
+
   }
+
 }

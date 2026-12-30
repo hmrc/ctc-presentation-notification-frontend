@@ -29,12 +29,10 @@ class ContactPersonTransformer @Inject() (
     extends PageTransformer {
 
   def transform(
-    contactPerson: Option[ContactPersonType03]
+      contactPerson: Option[ContactPersonType03]
   )(implicit headerCarrier: HeaderCarrier): UserAnswers => Future[UserAnswers] =
-    set(AddRepresentativeContactDetailsYesNoPage, contactPerson.isDefined) andThen
-      contactPerson.mapWithSets {
-        value =>
-          set(NamePage, value.name) andThen
-            set(RepresentativePhoneNumberPage, value.phoneNumber)
-      }
+    set(AddRepresentativeContactDetailsYesNoPage, contactPerson.isDefined).andThen(contactPerson.mapWithSets { value =>
+      set(NamePage, value.name).andThen(set(RepresentativePhoneNumberPage, value.phoneNumber))
+    })
+
 }

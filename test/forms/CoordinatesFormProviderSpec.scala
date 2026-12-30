@@ -27,7 +27,11 @@ import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 import play.api.data.{Field, Form, FormError}
 import wolfendale.scalacheck.regexp.RegexpGen
 
-class CoordinatesFormProviderSpec extends StringFieldBehaviours with SpecBase with Generators with ScalaCheckPropertyChecks {
+class CoordinatesFormProviderSpec
+    extends StringFieldBehaviours
+    with SpecBase
+    with Generators
+    with ScalaCheckPropertyChecks {
 
   private val prefix = Gen.alphaNumStr.sample.value
 
@@ -42,46 +46,48 @@ class CoordinatesFormProviderSpec extends StringFieldBehaviours with SpecBase wi
 
     val arbCoordinates = arbitraryCoordinates.arbitrary
 
-    "must bind valid data" in {
+    "must bind valid data" in
+      forAll(arbCoordinates) { coordinates =>
+        val latitude  = coordinates.latitude
+        val longitude = coordinates.longitude
 
-      forAll(arbCoordinates) {
-        coordinates =>
-          val latitude  = coordinates.latitude
-          val longitude = coordinates.longitude
+        val data = Map(
+          "latitude"  -> latitude,
+          "longitude" -> longitude
+        )
 
-          val data = Map(
-            "latitude"  -> latitude,
-            "longitude" -> longitude
-          )
+        val result: Form[Coordinates] = form.bind(data)
 
-          val result: Form[Coordinates] = form.bind(data)
-
-          result.errors mustEqual List.empty
-          result.value.value mustEqual Coordinates(latitude, longitude)
+        result.errors mustEqual List.empty
+        result.value.value mustEqual Coordinates(latitude, longitude)
       }
-
-    }
 
     ".latitude" - {
 
       val fieldName = "latitude"
 
-      behave like fieldThatBindsValidData(
-        form = form,
-        fieldName = fieldName,
-        validDataGenerator = RegexpGen.from(coordinateFormatRegex.toString)
+      behave.like(
+        fieldThatBindsValidData(
+          form = form,
+          fieldName = fieldName,
+          validDataGenerator = RegexpGen.from(coordinateFormatRegex.toString)
+        )
       )
 
-      behave like mandatoryField(
-        form = form,
-        fieldName = fieldName,
-        requiredError = FormError(fieldName, requiredKey, Seq(fieldName))
+      behave.like(
+        mandatoryField(
+          form = form,
+          fieldName = fieldName,
+          requiredError = FormError(fieldName, requiredKey, Seq(fieldName))
+        )
       )
 
-      behave like fieldWithInvalidCharacters(
-        form = form,
-        fieldName = fieldName,
-        error = FormError(fieldName, invalidKey, Seq(fieldName))
+      behave.like(
+        fieldWithInvalidCharacters(
+          form = form,
+          fieldName = fieldName,
+          error = FormError(fieldName, invalidKey, Seq(fieldName))
+        )
       )
 
       "must throw error when latitude above maximum" in {
@@ -108,22 +114,28 @@ class CoordinatesFormProviderSpec extends StringFieldBehaviours with SpecBase wi
 
       val fieldName = "longitude"
 
-      behave like fieldThatBindsValidData(
-        form = form,
-        fieldName = fieldName,
-        validDataGenerator = RegexpGen.from(coordinateFormatRegex.toString)
+      behave.like(
+        fieldThatBindsValidData(
+          form = form,
+          fieldName = fieldName,
+          validDataGenerator = RegexpGen.from(coordinateFormatRegex.toString)
+        )
       )
 
-      behave like mandatoryField(
-        form = form,
-        fieldName = fieldName,
-        requiredError = FormError(fieldName, requiredKey, Seq(fieldName))
+      behave.like(
+        mandatoryField(
+          form = form,
+          fieldName = fieldName,
+          requiredError = FormError(fieldName, requiredKey, Seq(fieldName))
+        )
       )
 
-      behave like fieldWithInvalidCharacters(
-        form = form,
-        fieldName = fieldName,
-        error = FormError(fieldName, invalidKey, Seq(fieldName))
+      behave.like(
+        fieldWithInvalidCharacters(
+          form = form,
+          fieldName = fieldName,
+          error = FormError(fieldName, invalidKey, Seq(fieldName))
+        )
       )
 
       "must throw error when longitude above maximum" in {
@@ -146,4 +158,5 @@ class CoordinatesFormProviderSpec extends StringFieldBehaviours with SpecBase wi
 
     }
   }
+
 }

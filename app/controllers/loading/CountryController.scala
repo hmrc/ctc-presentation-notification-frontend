@@ -34,49 +34,48 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class CountryController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  navigator: LoadingNavigator,
-  actions: Actions,
-  formProvider: CountryFormProvider,
-  countriesService: CountriesService,
-  val controllerComponents: MessagesControllerComponents,
-  view: CountryView
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    navigator: LoadingNavigator,
+    actions: Actions,
+    formProvider: CountryFormProvider,
+    countriesService: CountriesService,
+    val controllerComponents: MessagesControllerComponents,
+    view: CountryView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
 
-  def onPageLoad(departureId: String, mode: Mode): Action[AnyContent] = actions.requireData(departureId).async {
-    implicit request =>
-      countriesService.getCountries().map {
-        countryList =>
-          val form = formProvider("loading.country", countryList)
-          val preparedForm = request.userAnswers.get(CountryPage) match {
-            case None        => form
-            case Some(value) => form.fill(value)
-          }
-          Ok(view(preparedForm, departureId, countryList.values, mode))
+  def onPageLoad(departureId: String, mode: Mode): Action[AnyContent] =
+    actions.requireData(departureId).async { implicit request =>
+      countriesService.getCountries().map { countryList =>
+        val form = formProvider("loading.country", countryList)
+        val preparedForm = request.userAnswers.get(CountryPage) match {
+          case None        => form
+          case Some(value) => form.fill(value)
+        }
+        Ok(view(preparedForm, departureId, countryList.values, mode))
       }
-  }
+    }
 
-  def onSubmit(departureId: String, mode: Mode): Action[AnyContent] = actions.requireData(departureId).async {
-    implicit request =>
-      countriesService.getCountries().flatMap {
-        countryList =>
-          val form = formProvider("loading.country", countryList)
-          form
-            .bindFromRequest()
-            .fold(
-              formWithErrors => Future.successful(BadRequest(view(formWithErrors, departureId, countryList.values, mode))),
-              value => redirect(mode, value, departureId)
-            )
+  def onSubmit(departureId: String, mode: Mode): Action[AnyContent] =
+    actions.requireData(departureId).async { implicit request =>
+      countriesService.getCountries().flatMap { countryList =>
+        val form = formProvider("loading.country", countryList)
+        form
+          .bindFromRequest()
+          .fold(
+            formWithErrors =>
+              Future.successful(BadRequest(view(formWithErrors, departureId, countryList.values, mode))),
+            value => redirect(mode, value, departureId)
+          )
       }
-  }
+    }
 
   private def redirect(
-    mode: Mode,
-    value: Country,
-    departureId: String
+      mode: Mode,
+      value: Country,
+      departureId: String
   )(implicit request: MandatoryDataRequest[?]): Future[Result] =
     for {
       updatedAnswers <- Future.fromTry(request.userAnswers.set(CountryPage, value))

@@ -32,9 +32,14 @@ import services.CheckYourAnswersReferenceDataService
 
 import scala.concurrent.Future
 
-class DepartureTransportMeansTransformerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class DepartureTransportMeansTransformerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
-  private lazy val mockReferenceDataService: CheckYourAnswersReferenceDataService = mock[CheckYourAnswersReferenceDataService]
+  private lazy val mockReferenceDataService: CheckYourAnswersReferenceDataService =
+    mock[CheckYourAnswersReferenceDataService]
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
     super
@@ -54,41 +59,40 @@ class DepartureTransportMeansTransformerSpec extends SpecBase with AppWithDefaul
     "when consignment level" - {
       import pages.transport.departureTransportMeans.*
 
-      def departureTransportMeansGen(implicit a: Arbitrary[DepartureTransportMeansType01]): Gen[Seq[DepartureTransportMeansType01]] =
+      def departureTransportMeansGen(
+          implicit a: Arbitrary[DepartureTransportMeansType01]
+      ): Gen[Seq[DepartureTransportMeansType01]] =
         listWithMaxLength[DepartureTransportMeansType01]()(a)
           .map {
             _.distinctBy(_.typeOfIdentification)
               .distinctBy(_.nationality)
           }
 
-      "when values defined" in {
-        forAll(departureTransportMeansGen(arbitraryDepartureTransportMeansType01)) {
-          departureTransportMeans =>
-            beforeEach()
+      "when values defined" in
+        forAll(departureTransportMeansGen(arbitraryDepartureTransportMeansType01)) { departureTransportMeans =>
+          beforeEach()
 
-            departureTransportMeans.zipWithIndex.map {
-              case (dtm, i) =>
-                when(mockReferenceDataService.getMeansOfTransportIdentificationType(eqTo(dtm.typeOfIdentification))(any()))
-                  .thenReturn(Future.successful(TransportMeansIdentification(dtm.typeOfIdentification, i.toString)))
+          departureTransportMeans.zipWithIndex.map { case (dtm, i) =>
+            when(mockReferenceDataService.getMeansOfTransportIdentificationType(eqTo(dtm.typeOfIdentification))(any()))
+              .thenReturn(Future.successful(TransportMeansIdentification(dtm.typeOfIdentification, i.toString)))
 
-                when(mockReferenceDataService.getNationality(eqTo(dtm.nationality))(any()))
-                  .thenReturn(Future.successful(Nationality(dtm.nationality, i.toString)))
-            }
+            when(mockReferenceDataService.getNationality(eqTo(dtm.nationality))(any()))
+              .thenReturn(Future.successful(Nationality(dtm.nationality, i.toString)))
+          }
 
-            val result = transformer.transform(departureTransportMeans).apply(emptyUserAnswers).futureValue
+          val result = transformer.transform(departureTransportMeans).apply(emptyUserAnswers).futureValue
 
-            departureTransportMeans.zipWithIndex.map {
-              case (dtm, i) =>
-                val dtmIndex = Index(i)
+          departureTransportMeans.zipWithIndex.map { case (dtm, i) =>
+            val dtmIndex = Index(i)
 
-                result.getValue(TransportMeansIdentificationPage(dtmIndex)).code mustEqual dtm.typeOfIdentification
-                result.getValue(TransportMeansIdentificationPage(dtmIndex)).description mustEqual i.toString
-                result.getValue(TransportMeansIdentificationNumberPage(dtmIndex)) mustEqual dtm.identificationNumber
-                result.getValue(TransportMeansNationalityPage(dtmIndex)).code mustEqual dtm.nationality
-                result.getValue(TransportMeansNationalityPage(dtmIndex)).description mustEqual i.toString
-            }
+            result.getValue(TransportMeansIdentificationPage(dtmIndex)).code mustEqual dtm.typeOfIdentification
+            result.getValue(TransportMeansIdentificationPage(dtmIndex)).description mustEqual i.toString
+            result.getValue(TransportMeansIdentificationNumberPage(dtmIndex)) mustEqual dtm.identificationNumber
+            result.getValue(TransportMeansNationalityPage(dtmIndex)).code mustEqual dtm.nationality
+            result.getValue(TransportMeansNationalityPage(dtmIndex)).description mustEqual i.toString
+          }
         }
-      }
     }
   }
+
 }

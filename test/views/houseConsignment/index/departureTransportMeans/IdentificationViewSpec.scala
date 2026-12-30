@@ -27,12 +27,20 @@ import views.html.houseConsignment.index.departureTransportMeans.IdentificationV
 
 class IdentificationViewSpec extends EnumerableViewBehaviours[TransportMeansIdentification] {
 
-  override def form: Form[TransportMeansIdentification] = new EnumerableFormProvider()(prefix, values, houseConsignmentIndex.display)
+  override def form: Form[TransportMeansIdentification] =
+    new EnumerableFormProvider()(prefix, values, houseConsignmentIndex.display)
 
   override def applyView(form: Form[TransportMeansIdentification]): HtmlFormat.Appendable =
     injector
       .instanceOf[IdentificationView]
-      .apply(form, departureId, values, NormalMode, houseConsignmentIndex, houseConsignmentDepartureTransportMeansIndex)(fakeRequest, messages)
+      .apply(
+        form,
+        departureId,
+        values,
+        NormalMode,
+        houseConsignmentIndex,
+        houseConsignmentDepartureTransportMeansIndex
+      )(fakeRequest, messages)
 
   override val prefix: String = "houseConsignment.index.departureTransportMeans.identification"
 
@@ -44,15 +52,15 @@ class IdentificationViewSpec extends EnumerableViewBehaviours[TransportMeansIden
     TransportMeansIdentification("81", "Name of an inland waterways vehicle")
   )
 
-  behave like pageWithTitle(houseConsignmentIndex.display)
+  behave.like(pageWithTitle(houseConsignmentIndex.display))
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithSectionCaption("Departure means of transport")
+  behave.like(pageWithSectionCaption("Departure means of transport"))
 
-  behave like pageWithHeading(houseConsignmentIndex.display)
+  behave.like(pageWithHeading(houseConsignmentIndex.display))
 
-  behave like pageWithRadioItems(args = Seq(houseConsignmentIndex.display))
+  behave.like(pageWithRadioItems(args = Seq(houseConsignmentIndex.display)))
 
-  behave like pageWithSubmitButton("Save and continue")
+  behave.like(pageWithSubmitButton("Save and continue"))
 }

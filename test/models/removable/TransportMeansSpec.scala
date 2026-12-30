@@ -27,22 +27,19 @@ class TransportMeansSpec extends SpecBase with ScalaCheckPropertyChecks with Gen
 
   "must format as string" - {
 
-    "when identification type and identification number defined" in {
-      forAll(arbitrary[Identification], Gen.alphaNumStr) {
-        (identificationType, identificationNumber) =>
-          val transportMeans = TransportMeans(index, identificationType, Some(identificationNumber))
-          val result         = transportMeans.forRemoveDisplay
-          result.value mustEqual s"${identificationType.toString} - $identificationNumber"
+    "when identification type and identification number defined" in
+      forAll(arbitrary[Identification], Gen.alphaNumStr) { (identificationType, identificationNumber) =>
+        val transportMeans = TransportMeans(index, identificationType, Some(identificationNumber))
+        val result         = transportMeans.forRemoveDisplay
+        result.value mustEqual s"${identificationType.toString} - $identificationNumber"
       }
-    }
 
-    "when identification type defined" in {
-      forAll(arbitrary[Identification]) {
-        identificationType =>
-          val transportMeans = TransportMeans(index, identificationType, None)
-          val result         = transportMeans.forRemoveDisplay
-          result.value mustEqual identificationType.toString
+    "when identification type defined" in
+      forAll(arbitrary[Identification]) { identificationType =>
+        val transportMeans = TransportMeans(index, identificationType, None)
+        val result         = transportMeans.forRemoveDisplay
+        result.value mustEqual identificationType.toString
       }
-    }
   }
+
 }

@@ -33,10 +33,12 @@ import scala.concurrent.Future
 
 class AddInlandModeOfTransportYesNoControllerSpec extends SpecBase with AppWithDefaultMockFixtures with MockitoSugar {
 
-  private val formProvider                            = new YesNoFormProvider()
-  private val form                                    = formProvider("transport.addInlandModeOfTransport")
-  private val mode                                    = NormalMode
-  private lazy val addInlandModeOfTransportYesNoRoute = controllers.transport.routes.AddInlandModeOfTransportYesNoController.onPageLoad(departureId, mode).url
+  private val formProvider = new YesNoFormProvider()
+  private val form         = formProvider("transport.addInlandModeOfTransport")
+  private val mode         = NormalMode
+
+  private lazy val addInlandModeOfTransportYesNoRoute =
+    controllers.transport.routes.AddInlandModeOfTransportYesNoController.onPageLoad(departureId, mode).url
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
     super
@@ -81,7 +83,7 @@ class AddInlandModeOfTransportYesNoControllerSpec extends SpecBase with AppWithD
 
     "must redirect to the next page when valid data is submitted" in {
 
-      when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+      when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
 
       setExistingUserAnswers(emptyUserAnswers)
 
@@ -139,4 +141,5 @@ class AddInlandModeOfTransportYesNoControllerSpec extends SpecBase with AppWithD
       redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

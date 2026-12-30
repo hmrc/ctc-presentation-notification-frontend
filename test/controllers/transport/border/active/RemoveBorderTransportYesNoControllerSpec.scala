@@ -42,7 +42,9 @@ class RemoveBorderTransportYesNoControllerSpec extends SpecBase with AppWithDefa
   private val identificationType = Identification("40", "IATA flight number")
 
   private lazy val removeBorderTransportRoute =
-    controllers.transport.border.active.routes.RemoveBorderTransportYesNoController.onPageLoad(departureId, mode, activeIndex).url
+    controllers.transport.border.active.routes.RemoveBorderTransportYesNoController
+      .onPageLoad(departureId, mode, activeIndex)
+      .url
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
     super
@@ -50,92 +52,30 @@ class RemoveBorderTransportYesNoControllerSpec extends SpecBase with AppWithDefa
 
   "RemoveBorderTransportYesNo Controller" - {
 
-    "must return OK and the correct view for a GET" in {
-      forAll(nonEmptyString) {
-        idNumber =>
-          setExistingUserAnswers(
-            emptyUserAnswers
-              .setValue(BorderActiveSection(activeIndex), Json.obj())
-              .setValue(IdentificationPage(index), identificationType)
-              .setValue(IdentificationNumberPage(index), idNumber)
-          )
-          val insetText = Option(s"$identificationType - $idNumber")
-          val request   = FakeRequest(GET, removeBorderTransportRoute)
+    "must return OK and the correct view for a GET" in
+      forAll(nonEmptyString) { idNumber =>
+        setExistingUserAnswers(
+          emptyUserAnswers
+            .setValue(BorderActiveSection(activeIndex), Json.obj())
+            .setValue(IdentificationPage(index), identificationType)
+            .setValue(IdentificationNumberPage(index), idNumber)
+        )
+        val insetText = Option(s"$identificationType - $idNumber")
+        val request   = FakeRequest(GET, removeBorderTransportRoute)
 
-          val result = route(app, request).value
+        val result = route(app, request).value
 
-          val view = injector.instanceOf[RemoveBorderTransportYesNoView]
+        val view = injector.instanceOf[RemoveBorderTransportYesNoView]
 
-          status(result) mustEqual OK
+        status(result) mustEqual OK
 
-          contentAsString(result) mustEqual
-            view(form, departureId, mode, activeIndex, insetText)(request, messages).toString
+        contentAsString(result) mustEqual
+          view(form, departureId, mode, activeIndex, insetText)(request, messages).toString
       }
-    }
 
     "when yes submitted" - {
-      "must redirect to add another border transport and remove border transport at specified index" in {
-        forAll(nonEmptyString) {
-          idNumber =>
-            beforeEach()
-            setExistingUserAnswers(
-              emptyUserAnswers
-                .setValue(BorderActiveSection(activeIndex), Json.obj())
-                .setValue(IdentificationPage(index), identificationType)
-                .setValue(IdentificationNumberPage(index), idNumber)
-            )
-
-            val request = FakeRequest(POST, removeBorderTransportRoute)
-              .withFormUrlEncodedBody(("value", "true"))
-
-            val result = route(app, request).value
-
-            status(result) mustEqual SEE_OTHER
-
-            redirectLocation(result).value mustEqual controllers.transport.border.active.routes.AddAnotherBorderMeansOfTransportYesNoController
-              .onPageLoad(departureId, mode)
-              .url
-
-            val userAnswersCaptor: ArgumentCaptor[UserAnswers] = ArgumentCaptor.forClass(classOf[UserAnswers])
-            verify(mockSessionRepository).set(userAnswersCaptor.capture())
-            userAnswersCaptor.getValue.get(BorderActiveSection(activeIndex)) mustNot be(defined)
-        }
-      }
-    }
-
-    "when no submitted" - {
-      "must redirect to add another border transport and not remove border transport at specified index" in {
-        forAll(nonEmptyString) {
-          idNumber =>
-            beforeEach()
-            setExistingUserAnswers(
-              emptyUserAnswers
-                .setValue(BorderActiveSection(activeIndex), Json.obj())
-                .setValue(IdentificationPage(index), identificationType)
-                .setValue(IdentificationNumberPage(index), idNumber)
-            )
-
-            val request = FakeRequest(POST, removeBorderTransportRoute)
-              .withFormUrlEncodedBody(("value", "false"))
-
-            val result = route(app, request).value
-
-            status(result) mustEqual SEE_OTHER
-
-            redirectLocation(result).value mustEqual controllers.transport.border.active.routes.AddAnotherBorderMeansOfTransportYesNoController
-              .onPageLoad(departureId, mode)
-              .url
-
-            val userAnswersCaptor: ArgumentCaptor[UserAnswers] = ArgumentCaptor.forClass(classOf[UserAnswers])
-            verify(mockSessionRepository).set(userAnswersCaptor.capture())
-            userAnswersCaptor.getValue.get(BorderActiveSection(activeIndex)) must be(defined)
-        }
-      }
-    }
-    "must redirect to the next page when valid data is submitted" in {
-
-      forAll(nonEmptyString) {
-        idNumber =>
+      "must redirect to add another border transport and remove border transport at specified index" in
+        forAll(nonEmptyString) { idNumber =>
           beforeEach()
           setExistingUserAnswers(
             emptyUserAnswers
@@ -151,34 +91,92 @@ class RemoveBorderTransportYesNoControllerSpec extends SpecBase with AppWithDefa
 
           status(result) mustEqual SEE_OTHER
 
-          redirectLocation(result).value mustEqual controllers.transport.border.active.routes.AddAnotherBorderMeansOfTransportYesNoController
+          redirectLocation(
+            result
+          ).value mustEqual controllers.transport.border.active.routes.AddAnotherBorderMeansOfTransportYesNoController
             .onPageLoad(departureId, mode)
             .url
-      }
+
+          val userAnswersCaptor: ArgumentCaptor[UserAnswers] = ArgumentCaptor.forClass(classOf[UserAnswers])
+          verify(mockSessionRepository).set(userAnswersCaptor.capture())
+          userAnswersCaptor.getValue.get(BorderActiveSection(activeIndex)) mustNot be(defined)
+        }
     }
-    "must return a Bad Request and errors when invalid data is submitted" in {
-      forAll(arbitraryIdentificationActive.arbitrary, arbitrary[String]) {
-        (identification, identificationNumber) =>
+
+    "when no submitted" - {
+      "must redirect to add another border transport and not remove border transport at specified index" in
+        forAll(nonEmptyString) { idNumber =>
+          beforeEach()
           setExistingUserAnswers(
             emptyUserAnswers
               .setValue(BorderActiveSection(activeIndex), Json.obj())
-              .setValue(IdentificationPage(activeIndex), identification)
-              .setValue(IdentificationNumberPage(activeIndex), identificationNumber)
+              .setValue(IdentificationPage(index), identificationType)
+              .setValue(IdentificationNumberPage(index), idNumber)
           )
 
-          val invalidAnswer             = ""
-          val insetText: Option[String] = TransportMeans(index, identification, Some(identificationNumber)).forRemoveDisplay
-          val request                   = FakeRequest(POST, removeBorderTransportRoute).withFormUrlEncodedBody(("value", ""))
-          val filledForm                = form.bind(Map("value" -> invalidAnswer))
-          val result                    = route(app, request).value
+          val request = FakeRequest(POST, removeBorderTransportRoute)
+            .withFormUrlEncodedBody(("value", "false"))
 
-          status(result) mustEqual BAD_REQUEST
+          val result = route(app, request).value
 
-          val view = injector.instanceOf[RemoveBorderTransportYesNoView]
-          contentAsString(result) mustEqual
-            view(filledForm, departureId, mode, activeIndex, insetText)(request, messages).toString
-      }
+          status(result) mustEqual SEE_OTHER
+
+          redirectLocation(
+            result
+          ).value mustEqual controllers.transport.border.active.routes.AddAnotherBorderMeansOfTransportYesNoController
+            .onPageLoad(departureId, mode)
+            .url
+
+          val userAnswersCaptor: ArgumentCaptor[UserAnswers] = ArgumentCaptor.forClass(classOf[UserAnswers])
+          verify(mockSessionRepository).set(userAnswersCaptor.capture())
+          userAnswersCaptor.getValue.get(BorderActiveSection(activeIndex)) must be(defined)
+        }
     }
+    "must redirect to the next page when valid data is submitted" in
+      forAll(nonEmptyString) { idNumber =>
+        beforeEach()
+        setExistingUserAnswers(
+          emptyUserAnswers
+            .setValue(BorderActiveSection(activeIndex), Json.obj())
+            .setValue(IdentificationPage(index), identificationType)
+            .setValue(IdentificationNumberPage(index), idNumber)
+        )
+
+        val request = FakeRequest(POST, removeBorderTransportRoute)
+          .withFormUrlEncodedBody(("value", "true"))
+
+        val result = route(app, request).value
+
+        status(result) mustEqual SEE_OTHER
+
+        redirectLocation(
+          result
+        ).value mustEqual controllers.transport.border.active.routes.AddAnotherBorderMeansOfTransportYesNoController
+          .onPageLoad(departureId, mode)
+          .url
+      }
+    "must return a Bad Request and errors when invalid data is submitted" in
+      forAll(arbitraryIdentificationActive.arbitrary, arbitrary[String]) { (identification, identificationNumber) =>
+        setExistingUserAnswers(
+          emptyUserAnswers
+            .setValue(BorderActiveSection(activeIndex), Json.obj())
+            .setValue(IdentificationPage(activeIndex), identification)
+            .setValue(IdentificationNumberPage(activeIndex), identificationNumber)
+        )
+
+        val invalidAnswer = ""
+        val insetText: Option[String] =
+          TransportMeans(index, identification, Some(identificationNumber)).forRemoveDisplay
+        val request    = FakeRequest(POST, removeBorderTransportRoute).withFormUrlEncodedBody(("value", ""))
+        val filledForm = form.bind(Map("value" -> invalidAnswer))
+        val result     = route(app, request).value
+
+        status(result) mustEqual BAD_REQUEST
+
+        val view = injector.instanceOf[RemoveBorderTransportYesNoView]
+        contentAsString(result) mustEqual
+          view(filledForm, departureId, mode, activeIndex, insetText)(request, messages).toString
+      }
 
     "must redirect to Session Expired for a GET if no existing data is found" in {
 
@@ -207,4 +205,5 @@ class RemoveBorderTransportYesNoControllerSpec extends SpecBase with AppWithDefa
       redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

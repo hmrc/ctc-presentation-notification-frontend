@@ -29,7 +29,8 @@ import uk.gov.hmrc.govukfrontend.views.Aliases.Content
 import uk.gov.hmrc.govukfrontend.views.html.components.implicits.*
 import viewModels.{AddAnotherViewModel, ListItem, RichListItems}
 
-case class AddAnotherBorderTransportViewModel(listItems: Seq[ListItem], onSubmitCall: Call) extends AddAnotherViewModel {
+case class AddAnotherBorderTransportViewModel(listItems: Seq[ListItem], onSubmitCall: Call)
+    extends AddAnotherViewModel {
   override val prefix: String = "transport.border.active.addAnotherBorderTransport"
 
   override def maxCount(implicit config: FrontendAppConfig): Int = config.maxActiveBorderTransports
@@ -41,7 +42,9 @@ object AddAnotherBorderTransportViewModel {
 
   class AddAnotherBorderTransportViewModelProvider {
 
-    def apply(userAnswers: UserAnswers, departureId: String, mode: Mode)(implicit messages: Messages): AddAnotherBorderTransportViewModel = {
+    def apply(userAnswers: UserAnswers, departureId: String, mode: Mode)(
+        implicit messages: Messages
+    ): AddAnotherBorderTransportViewModel = {
       val isSectionMandatory = userAnswers.get(BorderModeOfTransportPage).exists(_.code != Mail) ||
         userAnswers.departureData.hasSecurity ||
         userAnswers.departureData.CustomsOfficeOfTransitDeclared.nonEmpty
@@ -51,30 +54,38 @@ object AddAnotherBorderTransportViewModel {
         .getOrElse(JsArray())
         .value
         .zipWithIndex
-        .flatMap {
-          case (_, i) =>
-            val index = Index(i)
-            ((userAnswers.get(IdentificationPage(index)), userAnswers.get(IdentificationNumberPage(index))) match {
-              case (Some(identification), Some(identificationNumber)) => Some(s"${identification.asString} - $identificationNumber")
-              case (Some(identification), None)                       => Some(identification.asString)
-              case (None, Some(identificationNumber))                 => Some(identificationNumber)
-              case _                                                  => None
-            }).map {
-              name =>
-                ListItem(
-                  name = name,
-                  changeUrl = controllers.transport.border.active.routes.IdentificationController.onPageLoad(departureId, mode, index).url,
-                  removeUrl = Some(controllers.transport.border.active.routes.RemoveBorderTransportYesNoController.onPageLoad(departureId, mode, index).url)
-                )
-            }
+        .flatMap { case (_, i) =>
+          val index = Index(i)
+          ((userAnswers.get(IdentificationPage(index)), userAnswers.get(IdentificationNumberPage(index))) match {
+            case (Some(identification), Some(identificationNumber)) =>
+              Some(s"${identification.asString} - $identificationNumber")
+            case (Some(identification), None)       => Some(identification.asString)
+            case (None, Some(identificationNumber)) => Some(identificationNumber)
+            case _                                  => None
+          }).map { name =>
+            ListItem(
+              name = name,
+              changeUrl = controllers.transport.border.active.routes.IdentificationController
+                .onPageLoad(departureId, mode, index)
+                .url,
+              removeUrl = Some(
+                controllers.transport.border.active.routes.RemoveBorderTransportYesNoController
+                  .onPageLoad(departureId, mode, index)
+                  .url
+              )
+            )
+          }
         }
         .toSeq
         .checkRemoveLinks(isSectionMandatory)
 
       new AddAnotherBorderTransportViewModel(
         listItems,
-        onSubmitCall = controllers.transport.border.active.routes.AddAnotherBorderMeansOfTransportYesNoController.onSubmit(departureId, mode)
+        onSubmitCall = controllers.transport.border.active.routes.AddAnotherBorderMeansOfTransportYesNoController
+          .onSubmit(departureId, mode)
       )
     }
+
   }
+
 }

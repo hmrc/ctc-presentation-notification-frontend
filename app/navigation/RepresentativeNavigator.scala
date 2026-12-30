@@ -32,11 +32,12 @@ class RepresentativeNavigator @Inject() () extends Navigator {
   }
 
   override def checkRoutes(departureId: String, mode: Mode): PartialFunction[Page, UserAnswers => Option[Call]] = {
-    case ActingAsRepresentativePage               => ua => actingAsRepresentativeCheckRoute(ua, departureId)
-    case EoriPage                                 => ua => AddRepresentativeContactDetailsYesNoPage.route(ua, departureId, mode)
+    case ActingAsRepresentativePage => ua => actingAsRepresentativeCheckRoute(ua, departureId)
+    case EoriPage                   => ua => AddRepresentativeContactDetailsYesNoPage.route(ua, departureId, mode)
     case AddRepresentativeContactDetailsYesNoPage => ua => addRepresentativeContactDetailsCheckRoute(ua, departureId)
     case NamePage                                 => ua => namePageCheckRoute(ua, departureId)
-    case RepresentativePhoneNumberPage            => _ => Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
+    case RepresentativePhoneNumberPage =>
+      _ => Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
   }
 
   private def actingAsRepresentativeCheckRoute(ua: UserAnswers, departureId: String): Option[Call] = {
@@ -66,4 +67,5 @@ class RepresentativeNavigator @Inject() () extends Navigator {
       RepresentativePhoneNumberPage.route(ua, departureId, CheckMode)
     }
   }
+
 }

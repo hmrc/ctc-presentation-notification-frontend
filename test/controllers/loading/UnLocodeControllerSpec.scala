@@ -37,10 +37,10 @@ class UnLocodeControllerSpec extends SpecBase with AppWithDefaultMockFixtures {
 
   private val prefix = "loading.unLocode"
 
-  private val formProvider                         = new UnLocodeFormProvider()
-  private val form                                 = formProvider(prefix)
-  private val mode                                 = NormalMode
-  private lazy val unLocodeRoute                   = controllers.loading.routes.UnLocodeController.onPageLoad(departureId, mode).url
+  private val formProvider       = new UnLocodeFormProvider()
+  private val form               = formProvider(prefix)
+  private val mode               = NormalMode
+  private lazy val unLocodeRoute = controllers.loading.routes.UnLocodeController.onPageLoad(departureId, mode).url
   private val mockUnLocodeService: UnLocodeService = mock[UnLocodeService]
 
   override protected def guiceApplicationBuilder(): GuiceApplicationBuilder =
@@ -58,7 +58,7 @@ class UnLocodeControllerSpec extends SpecBase with AppWithDefaultMockFixtures {
     "must return OK and the correct view for a GET" in {
       setExistingUserAnswers(setPlaceOfLoadingOnUserAnswersLens.replace(None)(emptyUserAnswers))
 
-      when(mockUnLocodeService.doesUnLocodeExist(any())(any())) `thenReturn` Future.successful(true)
+      when(mockUnLocodeService.doesUnLocodeExist(any())(any())).`thenReturn`(Future.successful(true))
 
       val request = FakeRequest(GET, unLocodeRoute)
 
@@ -79,7 +79,7 @@ class UnLocodeControllerSpec extends SpecBase with AppWithDefaultMockFixtures {
 
       setExistingUserAnswers(userAnswers)
 
-      when(mockUnLocodeService.doesUnLocodeExist(any())(any())) `thenReturn` Future.successful(true)
+      when(mockUnLocodeService.doesUnLocodeExist(any())(any())).`thenReturn`(Future.successful(true))
 
       val request = FakeRequest(GET, unLocodeRoute)
 
@@ -99,7 +99,7 @@ class UnLocodeControllerSpec extends SpecBase with AppWithDefaultMockFixtures {
 
       setExistingUserAnswers(emptyUserAnswers)
 
-      when(mockUnLocodeService.doesUnLocodeExist(any())(any())) `thenReturn` Future.successful(true)
+      when(mockUnLocodeService.doesUnLocodeExist(any())(any())).`thenReturn`(Future.successful(true))
 
       val request = FakeRequest(POST, unLocodeRoute)
         .withFormUrlEncodedBody(("value", "DEAAL"))
@@ -115,7 +115,7 @@ class UnLocodeControllerSpec extends SpecBase with AppWithDefaultMockFixtures {
 
       setExistingUserAnswers(emptyUserAnswers)
 
-      when(mockUnLocodeService.doesUnLocodeExist(any())(any())) `thenReturn` Future.successful(true)
+      when(mockUnLocodeService.doesUnLocodeExist(any())(any())).`thenReturn`(Future.successful(true))
 
       val invalidAnswer = "invalid value"
 
@@ -136,12 +136,13 @@ class UnLocodeControllerSpec extends SpecBase with AppWithDefaultMockFixtures {
 
       setExistingUserAnswers(emptyUserAnswers)
 
-      when(mockUnLocodeService.doesUnLocodeExist(any())(any())) `thenReturn` Future.successful(false)
+      when(mockUnLocodeService.doesUnLocodeExist(any())(any())).`thenReturn`(Future.successful(false))
 
       val unknownAnswer = "ABCDE"
 
-      val request   = FakeRequest(POST, unLocodeRoute).withFormUrlEncodedBody(("value", unknownAnswer))
-      val boundForm = form.bind(Map("value" -> unknownAnswer)).withError(FormError("value", s"$prefix.error.not.exists"))
+      val request = FakeRequest(POST, unLocodeRoute).withFormUrlEncodedBody(("value", unknownAnswer))
+      val boundForm =
+        form.bind(Map("value" -> unknownAnswer)).withError(FormError("value", s"$prefix.error.not.exists"))
 
       val result = route(app, request).value
 
@@ -179,4 +180,5 @@ class UnLocodeControllerSpec extends SpecBase with AppWithDefaultMockFixtures {
       redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

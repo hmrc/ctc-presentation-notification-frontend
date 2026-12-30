@@ -37,7 +37,9 @@ class SealIdentificationNumberControllerSpec extends SpecBase with AppWithDefaul
   private val mode         = NormalMode
 
   private lazy val sealIdentificationNumberRoute =
-    controllers.transport.equipment.index.seals.routes.SealIdentificationNumberController.onPageLoad(departureId, mode, equipmentIndex, sealIndex).url
+    controllers.transport.equipment.index.seals.routes.SealIdentificationNumberController
+      .onPageLoad(departureId, mode, equipmentIndex, sealIndex)
+      .url
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
     super
@@ -84,7 +86,7 @@ class SealIdentificationNumberControllerSpec extends SpecBase with AppWithDefaul
 
       setExistingUserAnswers(emptyUserAnswers)
 
-      when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+      when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
 
       val request = FakeRequest(POST, sealIdentificationNumberRoute)
         .withFormUrlEncodedBody(("value", "testString"))
@@ -142,4 +144,5 @@ class SealIdentificationNumberControllerSpec extends SpecBase with AppWithDefaul
       redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

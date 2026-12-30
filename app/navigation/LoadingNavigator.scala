@@ -38,7 +38,7 @@ class LoadingNavigator extends Navigator {
     case UnLocodePage                 => ua => unLocodeCheckRoute(ua, departureId)
     case AddExtraInformationYesNoPage => ua => addExtraInformationYesNoCheckRoute(ua, departureId)
     case CountryPage                  => ua => LocationPage.route(ua, departureId, CheckMode)
-    case LocationPage                 => _ => Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
+    case LocationPage => _ => Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
   }
 
   private def unLocodeCheckRoute(ua: UserAnswers, departureId: String): Option[Call] =
@@ -65,7 +65,7 @@ class LoadingNavigator extends Navigator {
     }
 
   private def addExtraInformationYesNoNormalRoute(ua: UserAnswers, departureId: String): Option[Call] =
-    ua.get(AddExtraInformationYesNoPage) flatMap {
+    ua.get(AddExtraInformationYesNoPage).flatMap {
       case true  => CountryPage.route(ua, departureId, NormalMode)
       case false => locationPageNavigation(departureId, NormalMode, ua)
     }
@@ -80,4 +80,5 @@ class LoadingNavigator extends Navigator {
         }
       case _ => Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
     }
+
 }

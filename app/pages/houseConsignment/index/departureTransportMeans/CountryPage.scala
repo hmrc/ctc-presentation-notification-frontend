@@ -24,9 +24,11 @@ import pages.sections.houseConsignment.departureTransportMeans.DepartureTranspor
 import play.api.libs.json.JsPath
 import play.api.mvc.Call
 
-case class CountryPage(houseConsignmentIndex: Index, departureTransportMeansIndex: Index) extends QuestionPage[Nationality] {
+case class CountryPage(houseConsignmentIndex: Index, departureTransportMeansIndex: Index)
+    extends QuestionPage[Nationality] {
 
-  override def path: JsPath = DepartureTransportMeansSection(houseConsignmentIndex, departureTransportMeansIndex).path \ toString
+  override def path: JsPath =
+    DepartureTransportMeansSection(houseConsignmentIndex, departureTransportMeansIndex).path \ toString
 
   override def toString: String = "country"
 

@@ -36,14 +36,14 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class AddAnotherEquipmentController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  actions: Actions,
-  formProvider: AddAnotherFormProvider,
-  val controllerComponents: MessagesControllerComponents,
-  view: AddAnotherEquipmentView,
-  viewModelProvider: AddAnotherEquipmentViewModelProvider,
-  navigatorProvider: EquipmentGroupNavigatorProvider
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    actions: Actions,
+    formProvider: AddAnotherFormProvider,
+    val controllerComponents: MessagesControllerComponents,
+    view: AddAnotherEquipmentView,
+    viewModelProvider: AddAnotherEquipmentViewModelProvider,
+    navigatorProvider: EquipmentGroupNavigatorProvider
 )(implicit config: FrontendAppConfig, ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
@@ -66,8 +66,8 @@ class AddAnotherEquipmentController @Inject() (
       }
   }
 
-  def onSubmit(departureId: String, mode: Mode): Action[AnyContent] = actions.requireData(departureId).async {
-    implicit request =>
+  def onSubmit(departureId: String, mode: Mode): Action[AnyContent] =
+    actions.requireData(departureId).async { implicit request =>
       val isNumberItemsZero: Boolean = SelectItemsViewModel(request.userAnswers).items.values.isEmpty
       val viewModel                  = viewModelProvider(request.userAnswers, departureId, mode, isNumberItemsZero)
       form(viewModel)
@@ -76,13 +76,13 @@ class AddAnotherEquipmentController @Inject() (
           formWithErrors => Future.successful(BadRequest(view(formWithErrors, viewModel))),
           value => redirect(departureId, mode, value, viewModel.nextIndex)
         )
-  }
+    }
 
   private def redirect(
-    departureId: String,
-    mode: Mode,
-    value: Boolean,
-    nextIndex: Index
+      departureId: String,
+      mode: Mode,
+      value: Boolean,
+      nextIndex: Index
   )(implicit request: MandatoryDataRequest[?]): Future[Result] =
     for {
       updatedAnswers <- Future.fromTry(request.userAnswers.set(AddAnotherTransportEquipmentPage, value))

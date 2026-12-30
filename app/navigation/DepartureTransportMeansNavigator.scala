@@ -19,7 +19,11 @@ package navigation
 import com.google.inject.Singleton
 import models.*
 import pages.*
-import pages.transport.departureTransportMeans.{TransportMeansIdentificationNumberPage, TransportMeansIdentificationPage, TransportMeansNationalityPage}
+import pages.transport.departureTransportMeans.{
+  TransportMeansIdentificationNumberPage,
+  TransportMeansIdentificationPage,
+  TransportMeansNationalityPage
+}
 import play.api.mvc.Call
 
 import javax.inject.Inject
@@ -29,30 +33,62 @@ class DepartureTransportMeansNavigator @Inject() extends Navigator {
 
   override def normalRoutes(departureId: String, mode: Mode): PartialFunction[Page, UserAnswers => Option[Call]] = {
     case TransportMeansIdentificationPage(transportIndex) =>
-      _ => Some(controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationNumberController.onPageLoad(departureId, mode, transportIndex))
+      _ =>
+        Some(
+          controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationNumberController
+            .onPageLoad(departureId, mode, transportIndex)
+        )
     case TransportMeansIdentificationNumberPage(transportIndex) =>
-      _ => Some(controllers.transport.departureTransportMeans.routes.TransportMeansNationalityController.onPageLoad(departureId, mode, transportIndex))
+      _ =>
+        Some(
+          controllers.transport.departureTransportMeans.routes.TransportMeansNationalityController
+            .onPageLoad(departureId, mode, transportIndex)
+        )
     case TransportMeansNationalityPage(_) =>
-      _ => Some(controllers.transport.departureTransportMeans.routes.AddAnotherTransportMeansController.onPageLoad(departureId, mode))
+      _ =>
+        Some(
+          controllers.transport.departureTransportMeans.routes.AddAnotherTransportMeansController
+            .onPageLoad(departureId, mode)
+        )
   }
 
   override def checkRoutes(departureId: String, mode: Mode): PartialFunction[Page, UserAnswers => Option[Call]] = {
-    case TransportMeansIdentificationPage(transportIndex)       => ua => transportMeansIdentificationNavigation(ua, departureId, mode, transportIndex)
-    case TransportMeansIdentificationNumberPage(transportIndex) => ua => transportMeansNumberNavigation(ua, departureId, mode, transportIndex)
+    case TransportMeansIdentificationPage(transportIndex) =>
+      ua => transportMeansIdentificationNavigation(ua, departureId, mode, transportIndex)
+    case TransportMeansIdentificationNumberPage(transportIndex) =>
+      ua => transportMeansNumberNavigation(ua, departureId, mode, transportIndex)
     case TransportMeansNationalityPage(_) =>
       _ => Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
   }
 
-  private def transportMeansIdentificationNavigation(ua: UserAnswers, departureId: String, mode: Mode, transportIndex: Index): Option[Call] =
+  private def transportMeansIdentificationNavigation(
+      ua: UserAnswers,
+      departureId: String,
+      mode: Mode,
+      transportIndex: Index
+  ): Option[Call] =
     ua.get(TransportMeansIdentificationNumberPage(transportIndex)) match {
       case Some(_) => Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
       case None =>
-        Some(controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationNumberController.onPageLoad(departureId, mode, transportIndex))
+        Some(
+          controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationNumberController
+            .onPageLoad(departureId, mode, transportIndex)
+        )
     }
 
-  private def transportMeansNumberNavigation(ua: UserAnswers, departureId: String, mode: Mode, transportIndex: Index): Option[Call] =
+  private def transportMeansNumberNavigation(
+      ua: UserAnswers,
+      departureId: String,
+      mode: Mode,
+      transportIndex: Index
+  ): Option[Call] =
     ua.get(TransportMeansNationalityPage(transportIndex)) match {
       case Some(_) => Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
-      case None => Some(controllers.transport.departureTransportMeans.routes.TransportMeansNationalityController.onPageLoad(departureId, mode, transportIndex))
+      case None =>
+        Some(
+          controllers.transport.departureTransportMeans.routes.TransportMeansNationalityController
+            .onPageLoad(departureId, mode, transportIndex)
+        )
     }
+
 }

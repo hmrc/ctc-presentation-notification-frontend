@@ -154,4 +154,5 @@ class CoordinatesControllerSpec extends SpecBase with AppWithDefaultMockFixtures
     }
 
   }
+
 }

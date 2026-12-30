@@ -26,10 +26,12 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class LocationOfGoodsIdentificationTypeService @Inject() (
-  referenceDataConnector: ReferenceDataConnector
+    referenceDataConnector: ReferenceDataConnector
 )(implicit ec: ExecutionContext) {
 
-  def getLocationOfGoodsIdentificationTypes(locationType: String)(implicit hc: HeaderCarrier): Future[Seq[LocationOfGoodsIdentification]] = {
+  def getLocationOfGoodsIdentificationTypes(
+      locationType: String
+  )(implicit hc: HeaderCarrier): Future[Seq[LocationOfGoodsIdentification]] = {
     def filter(locationOfGoods: Seq[LocationOfGoodsIdentification]): Seq[LocationOfGoodsIdentification] =
       locationType match {
         case DesignatedLocation =>
@@ -37,7 +39,9 @@ class LocationOfGoodsIdentificationTypeService @Inject() (
         case AuthorisedPlace =>
           locationOfGoods.filter(_.qualifierIsOneOf(AuthorisationNumberIdentifier))
         case ApprovedPlace =>
-          locationOfGoods.filter(_.qualifierIsOneOf(EoriNumberIdentifier, CoordinatesIdentifier, UnlocodeIdentifier, AddressIdentifier))
+          locationOfGoods.filter(
+            _.qualifierIsOneOf(EoriNumberIdentifier, CoordinatesIdentifier, UnlocodeIdentifier, AddressIdentifier)
+          )
         case Other =>
           locationOfGoods.filter(_.qualifierIsOneOf(CoordinatesIdentifier, UnlocodeIdentifier, AddressIdentifier))
         case _ =>

@@ -31,36 +31,38 @@ class GoodsReferenceNavigatorSpec extends SpecBase with Generators {
     "in Normal mode" - {
       val mode = NormalMode
 
-      "must go from ItemPage to Apply another Item page" in {
+      "must go from ItemPage to Apply another Item page" in
+        forAll(arbitrary[UserAnswers]) { answers =>
+          val updatedAnswers =
+            answers
+              .setValue(ItemPage(equipmentIndex, itemIndex), arbitraryItem.arbitrary.sample.value)
 
-        forAll(arbitrary[UserAnswers]) {
-          answers =>
-            val updatedAnswers =
-              answers
-                .setValue(ItemPage(equipmentIndex, itemIndex), arbitraryItem.arbitrary.sample.value)
-
-            navigator
-              .nextPage(ItemPage(equipmentIndex, itemIndex), updatedAnswers, departureId, mode)
-              .mustEqual(controllers.transport.equipment.routes.ApplyAnotherItemController.onPageLoad(departureId, mode, equipmentIndex))
+          navigator
+            .nextPage(ItemPage(equipmentIndex, itemIndex), updatedAnswers, departureId, mode)
+            .mustEqual(
+              controllers.transport.equipment.routes.ApplyAnotherItemController
+                .onPageLoad(departureId, mode, equipmentIndex)
+            )
         }
-      }
     }
 
     "in Check mode" - {
       val mode = CheckMode
 
-      "must go from ItemPage to Apply another Item page" in {
-        forAll(arbitrary[UserAnswers]) {
-          answers =>
-            val updatedAnswers =
-              answers
-                .setValue(ItemPage(equipmentIndex, itemIndex), arbitraryItem.arbitrary.sample.value)
+      "must go from ItemPage to Apply another Item page" in
+        forAll(arbitrary[UserAnswers]) { answers =>
+          val updatedAnswers =
+            answers
+              .setValue(ItemPage(equipmentIndex, itemIndex), arbitraryItem.arbitrary.sample.value)
 
-            navigator
-              .nextPage(ItemPage(equipmentIndex, itemIndex), updatedAnswers, departureId, mode)
-              .mustEqual(controllers.transport.equipment.routes.ApplyAnotherItemController.onPageLoad(departureId, mode, equipmentIndex))
+          navigator
+            .nextPage(ItemPage(equipmentIndex, itemIndex), updatedAnswers, departureId, mode)
+            .mustEqual(
+              controllers.transport.equipment.routes.ApplyAnotherItemController
+                .onPageLoad(departureId, mode, equipmentIndex)
+            )
         }
-      }
     }
   }
+
 }

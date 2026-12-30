@@ -37,23 +37,25 @@ class LimitDateViewSpec extends DateInputViewBehaviours {
   override def form: Form[LocalDate] = new DateFormProvider()(prefix, date, date)
 
   override def applyView(form: Form[LocalDate]): HtmlFormat.Appendable =
-    injector.instanceOf[LimitDateView].apply(form, NormalMode, departureId, maxDate, officeOfDestination)(fakeRequest, messages)
+    injector
+      .instanceOf[LimitDateView]
+      .apply(form, NormalMode, departureId, maxDate, officeOfDestination)(fakeRequest, messages)
 
   override val prefix: String = "transport.limit.date"
 
-  behave like pageWithTitle(officeOfDestination)
+  behave.like(pageWithTitle(officeOfDestination))
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithSectionCaption("Estimated arrival date")
+  behave.like(pageWithSectionCaption("Estimated arrival date"))
 
-  behave like pageWithHeading(officeOfDestination)
+  behave.like(pageWithHeading(officeOfDestination))
 
-  behave like pageWithContent("p", "This has to be before 15 08 2022.")
+  behave.like(pageWithContent("p", "This has to be before 15 08 2022."))
 
-  behave like pageWithoutHint()
+  behave.like(pageWithoutHint())
 
-  behave like pageWithDateInput()
+  behave.like(pageWithDateInput())
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

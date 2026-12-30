@@ -26,7 +26,11 @@ import scalaxb.XMLCalendar
 
 import java.time.LocalDate
 
-class TransitOperationTransformerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class TransitOperationTransformerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val transformer = app.injector.instanceOf[TransitOperationTransformer]
 
@@ -39,11 +43,11 @@ class TransitOperationTransformerSpec extends SpecBase with AppWithDefaultMockFi
           limitDate = Some(limitDate)
         )
       )
-    ) {
-      transitOperation =>
-        val result = transformer.transform(transitOperation).apply(emptyUserAnswers).futureValue
+    ) { transitOperation =>
+      val result = transformer.transform(transitOperation).apply(emptyUserAnswers).futureValue
 
-        result.get(LimitDatePage).value mustEqual LocalDate.parse("2022-02-03")
+      result.get(LimitDatePage).value mustEqual LocalDate.parse("2022-02-03")
     }
   }
+
 }

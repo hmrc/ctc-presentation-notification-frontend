@@ -36,14 +36,14 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class AddAnotherBorderMeansOfTransportYesNoController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  actions: Actions,
-  formProvider: AddAnotherFormProvider,
-  viewModelProvider: AddAnotherBorderTransportViewModelProvider,
-  val controllerComponents: MessagesControllerComponents,
-  view: AddAnotherBorderTransportView,
-  navigatorProvider: BorderGroupNavigatorProvider
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    actions: Actions,
+    formProvider: AddAnotherFormProvider,
+    viewModelProvider: AddAnotherBorderTransportViewModelProvider,
+    val controllerComponents: MessagesControllerComponents,
+    view: AddAnotherBorderTransportView,
+    navigatorProvider: BorderGroupNavigatorProvider
 )(implicit config: FrontendAppConfig, ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
@@ -55,7 +55,10 @@ class AddAnotherBorderMeansOfTransportYesNoController @Inject() (
     implicit request =>
       val viewModel = viewModelProvider(request.userAnswers, departureId, mode)
       viewModel.count match {
-        case 0 => Redirect(controllers.transport.border.routes.AddBorderMeansOfTransportYesNoController.onPageLoad(departureId, mode))
+        case 0 =>
+          Redirect(
+            controllers.transport.border.routes.AddBorderMeansOfTransportYesNoController.onPageLoad(departureId, mode)
+          )
         case _ =>
           val preparedForm = request.userAnswers.get(AddAnotherBorderMeansOfTransportYesNoPage) match {
             case None        => form(viewModel)
@@ -65,8 +68,8 @@ class AddAnotherBorderMeansOfTransportYesNoController @Inject() (
       }
   }
 
-  def onSubmit(departureId: String, mode: Mode): Action[AnyContent] = actions.requireData(departureId).async {
-    implicit request =>
+  def onSubmit(departureId: String, mode: Mode): Action[AnyContent] =
+    actions.requireData(departureId).async { implicit request =>
       lazy val viewModel = viewModelProvider(request.userAnswers, departureId, mode)
       form(viewModel)
         .bindFromRequest()
@@ -74,13 +77,13 @@ class AddAnotherBorderMeansOfTransportYesNoController @Inject() (
           formWithErrors => Future.successful(BadRequest(view(formWithErrors, viewModel))),
           value => redirect(mode, value, departureId, viewModel.nextIndex)
         )
-  }
+    }
 
   private def redirect(
-    mode: Mode,
-    value: Boolean,
-    departureId: String,
-    nextIndex: Index
+      mode: Mode,
+      value: Boolean,
+      departureId: String,
+      nextIndex: Index
   )(implicit request: MandatoryDataRequest[?]): Future[Result] =
     for {
       updatedAnswers <- Future.fromTry(request.userAnswers.set(AddAnotherBorderMeansOfTransportYesNoPage, value))

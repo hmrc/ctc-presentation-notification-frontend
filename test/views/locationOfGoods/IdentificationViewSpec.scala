@@ -48,20 +48,22 @@ class IdentificationViewSpec extends EnumerableViewBehaviours[LocationOfGoodsIde
 
   override def values: Seq[LocationOfGoodsIdentification] = goodsIdentificationValues
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithSectionCaption("Location of goods")
+  behave.like(pageWithSectionCaption("Location of goods"))
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent(
-    "p",
-    "This needs to be precise enough for Customs to locate the goods and carry out their checks."
+  behave.like(
+    pageWithContent(
+      "p",
+      "This needs to be precise enough for Customs to locate the goods and carry out their checks."
+    )
   )
 
-  behave like pageWithRadioItems()
+  behave.like(pageWithRadioItems())
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

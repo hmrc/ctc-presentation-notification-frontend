@@ -34,54 +34,58 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class TransportMeansNationalityController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  navigator: DepartureTransportMeansNavigator,
-  actions: Actions,
-  formProvider: CountryFormProvider,
-  service: NationalitiesService,
-  val controllerComponents: MessagesControllerComponents,
-  view: TransportMeansNationalityView
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    navigator: DepartureTransportMeansNavigator,
+    actions: Actions,
+    formProvider: CountryFormProvider,
+    service: NationalitiesService,
+    val controllerComponents: MessagesControllerComponents,
+    view: TransportMeansNationalityView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
 
-  def onPageLoad(departureId: String, mode: Mode, transportIndex: Index): Action[AnyContent] = actions.requireData(departureId).async {
-    implicit request =>
-      service.getNationalities().map {
-        nationalityList =>
-          val form = formProvider("consignment.departureTransportMeans.nationality", nationalityList)
-          val preparedForm = request.userAnswers.get(TransportMeansNationalityPage(transportIndex)) match {
-            case None        => form
-            case Some(value) => form.fill(value)
-          }
+  def onPageLoad(departureId: String, mode: Mode, transportIndex: Index): Action[AnyContent] =
+    actions.requireData(departureId).async { implicit request =>
+      service.getNationalities().map { nationalityList =>
+        val form = formProvider("consignment.departureTransportMeans.nationality", nationalityList)
+        val preparedForm = request.userAnswers.get(TransportMeansNationalityPage(transportIndex)) match {
+          case None        => form
+          case Some(value) => form.fill(value)
+        }
 
-          Ok(view(preparedForm, departureId, nationalityList.values, mode, transportIndex))
+        Ok(view(preparedForm, departureId, nationalityList.values, mode, transportIndex))
       }
-  }
+    }
 
-  def onSubmit(departureId: String, mode: Mode, transportIndex: Index): Action[AnyContent] = actions.requireData(departureId).async {
-    implicit request =>
-      service.getNationalities().flatMap {
-        nationalityList =>
-          val form = formProvider("consignment.departureTransportMeans.nationality", nationalityList)
-          form
-            .bindFromRequest()
-            .fold(
-              formWithErrors => Future.successful(BadRequest(view(formWithErrors, departureId, nationalityList.values, mode, transportIndex))),
-              value => redirect(value, departureId, mode, transportIndex)
-            )
+  def onSubmit(departureId: String, mode: Mode, transportIndex: Index): Action[AnyContent] =
+    actions.requireData(departureId).async { implicit request =>
+      service.getNationalities().flatMap { nationalityList =>
+        val form = formProvider("consignment.departureTransportMeans.nationality", nationalityList)
+        form
+          .bindFromRequest()
+          .fold(
+            formWithErrors =>
+              Future.successful(
+                BadRequest(view(formWithErrors, departureId, nationalityList.values, mode, transportIndex))
+              ),
+            value => redirect(value, departureId, mode, transportIndex)
+          )
       }
-  }
+    }
 
   private def redirect(
-    value: Nationality,
-    departureId: String,
-    mode: Mode,
-    transportIndex: Index
+      value: Nationality,
+      departureId: String,
+      mode: Mode,
+      transportIndex: Index
   )(implicit request: MandatoryDataRequest[?]): Future[Result] =
     for {
       updatedAnswers <- Future.fromTry(request.userAnswers.set(TransportMeansNationalityPage(transportIndex), value))
       _              <- sessionRepository.set(updatedAnswers)
-    } yield Redirect(navigator.nextPage(TransportMeansNationalityPage(transportIndex), updatedAnswers, departureId, mode))
+    } yield Redirect(
+      navigator.nextPage(TransportMeansNationalityPage(transportIndex), updatedAnswers, departureId, mode)
+    )
+
 }

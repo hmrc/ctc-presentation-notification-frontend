@@ -33,13 +33,11 @@ trait BooleanFieldBehaviours extends FieldBehaviours with Generators {
       result.value.value mustEqual false
     }
 
-    "must not bind non-booleans" in {
-
-      forAll(nonBooleans -> "nonBoolean") {
-        nonBoolean =>
-          val result = form.bind(Map(fieldName -> nonBoolean)).apply(fieldName)
-          result.errors mustEqual Seq(invalidError)
+    "must not bind non-booleans" in
+      forAll(nonBooleans -> "nonBoolean") { nonBoolean =>
+        val result = form.bind(Map(fieldName -> nonBoolean)).apply(fieldName)
+        result.errors mustEqual Seq(invalidError)
       }
-    }
   }
+
 }

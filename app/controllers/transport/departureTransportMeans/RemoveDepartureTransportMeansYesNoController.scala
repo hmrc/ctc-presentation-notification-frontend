@@ -20,7 +20,10 @@ import controllers.actions._
 import forms.YesNoFormProvider
 import models.{Index, Mode, TransportMeans}
 import pages.sections.transport.departureTransportMeans.TransportMeansSection
-import pages.transport.departureTransportMeans.{TransportMeansIdentificationNumberPage, TransportMeansIdentificationPage}
+import pages.transport.departureTransportMeans.{
+  TransportMeansIdentificationNumberPage,
+  TransportMeansIdentificationPage
+}
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, Call, MessagesControllerComponents}
@@ -32,13 +35,13 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class RemoveDepartureTransportMeansYesNoController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  actions: Actions,
-  formProvider: YesNoFormProvider,
-  getMandatoryPage: SpecificDataRequiredActionProvider,
-  val controllerComponents: MessagesControllerComponents,
-  view: RemoveDepartureTransportMeansYesNoView
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    actions: Actions,
+    formProvider: YesNoFormProvider,
+    getMandatoryPage: SpecificDataRequiredActionProvider,
+    val controllerComponents: MessagesControllerComponents,
+    view: RemoveDepartureTransportMeansYesNoView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
@@ -54,38 +57,37 @@ class RemoveDepartureTransportMeansYesNoController @Inject() (
 
   def onPageLoad(departureId: String, mode: Mode, transportIndex: Index): Action[AnyContent] = actions
     .requireIndex(departureId, TransportMeansSection(transportIndex), addAnother(departureId, mode))
-    .andThen(getMandatoryPage(TransportMeansIdentificationPage(transportIndex))) {
-      implicit request =>
-        val identificationType   = request.arg
-        val identificationNumber = request.userAnswers.get(TransportMeansIdentificationNumberPage(transportIndex))
-        val insetText            = TransportMeans(identificationType, identificationNumber).asString
-        Ok(view(form(transportIndex), departureId, mode, transportIndex, insetText))
+    .andThen(getMandatoryPage(TransportMeansIdentificationPage(transportIndex))) { implicit request =>
+      val identificationType   = request.arg
+      val identificationNumber = request.userAnswers.get(TransportMeansIdentificationNumberPage(transportIndex))
+      val insetText            = TransportMeans(identificationType, identificationNumber).asString
+      Ok(view(form(transportIndex), departureId, mode, transportIndex, insetText))
     }
 
   def onSubmit(departureId: String, mode: Mode, transportIndex: Index): Action[AnyContent] = actions
     .requireIndex(departureId, TransportMeansSection(transportIndex), addAnother(departureId, mode))
     .andThen(getMandatoryPage(TransportMeansIdentificationPage(transportIndex)))
-    .async {
-      implicit request =>
-        val identificationType   = request.arg
-        val identificationNumber = request.userAnswers.get(TransportMeansIdentificationNumberPage(transportIndex))
-        val insetText            = TransportMeans(identificationType, identificationNumber).asString
-        form(transportIndex)
-          .bindFromRequest()
-          .fold(
-            formWithErrors =>
-              Future
-                .successful(BadRequest(view(formWithErrors, departureId, mode, transportIndex, insetText))),
-            value =>
-              for {
-                updatedAnswers <-
-                  if (value) {
-                    Future.fromTry(request.userAnswers.remove(TransportMeansSection(transportIndex)))
-                  } else {
-                    Future.successful(request.userAnswers)
-                  }
-                _ <- sessionRepository.set(updatedAnswers)
-              } yield Redirect(addAnother(departureId, mode))
-          )
+    .async { implicit request =>
+      val identificationType   = request.arg
+      val identificationNumber = request.userAnswers.get(TransportMeansIdentificationNumberPage(transportIndex))
+      val insetText            = TransportMeans(identificationType, identificationNumber).asString
+      form(transportIndex)
+        .bindFromRequest()
+        .fold(
+          formWithErrors =>
+            Future
+              .successful(BadRequest(view(formWithErrors, departureId, mode, transportIndex, insetText))),
+          value =>
+            for {
+              updatedAnswers <-
+                if (value) {
+                  Future.fromTry(request.userAnswers.remove(TransportMeansSection(transportIndex)))
+                } else {
+                  Future.successful(request.userAnswers)
+                }
+              _ <- sessionRepository.set(updatedAnswers)
+            } yield Redirect(addAnother(departureId, mode))
+        )
     }
+
 }

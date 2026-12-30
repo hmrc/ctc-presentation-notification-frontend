@@ -30,57 +30,47 @@ class TransportModeSpec extends SpecBase with Generators {
 
     "InlandMode" - {
 
-      "must serialise" in {
-        forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-          (code, description) =>
-            val value = InlandMode(code, description)
-            Json.toJson(value) mustEqual Json.parse(s"""
-                                                       |{
-                                                       |  "code": "$code",
-                                                       |  "description": "$description"
-                                                       |}
-                                                       |""".stripMargin)
+      "must serialise" in
+        forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, description) =>
+          val value = InlandMode(code, description)
+          Json.toJson(value) mustEqual Json.parse(s"""
+                                                     |{
+                                                     |  "code": "$code",
+                                                     |  "description": "$description"
+                                                     |}
+                                                     |""".stripMargin)
         }
-      }
 
       "must deserialise" - {
-        "when reading from mongo" in {
-          forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-            (code, description) =>
-              val value = InlandMode(code, description)
-              Json
-                .parse(s"""
-                          |{
-                          |  "code": "$code",
-                          |  "description": "$description"
-                          |}
-                          |""".stripMargin)
-                .as[InlandMode] mustEqual value
+        "when reading from mongo" in
+          forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, description) =>
+            val value = InlandMode(code, description)
+            Json
+              .parse(s"""
+                        |{
+                        |  "code": "$code",
+                        |  "description": "$description"
+                        |}
+                        |""".stripMargin)
+              .as[InlandMode] mustEqual value
           }
-        }
 
-        "when reading from reference data" in {
-          forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-            (code, description) =>
-              val value = InlandMode(code, description)
-              Json
-                .parse(s"""
-                                |{
-                                |  "key": "$code",
-                                |  "value": "$description"
-                                |}
-                                |""".stripMargin)
-                .as[InlandMode](InlandMode.reads) mustEqual value
+        "when reading from reference data" in
+          forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, description) =>
+            val value = InlandMode(code, description)
+            Json
+              .parse(s"""
+                        |{
+                        |  "key": "$code",
+                        |  "value": "$description"
+                        |}
+                        |""".stripMargin)
+              .as[InlandMode](InlandMode.reads) mustEqual value
           }
-        }
       }
 
-      "must format as string" in {
-        forAll(arbitrary[InlandMode]) {
-          value =>
-            value.toString mustEqual value.description
-        }
-      }
+      "must format as string" in
+        forAll(arbitrary[InlandMode])(value => value.toString mustEqual value.description)
 
       "must order" in {
         val value1 = InlandMode("RS", "Serbia")
@@ -101,57 +91,47 @@ class TransportModeSpec extends SpecBase with Generators {
 
     "BorderMode" - {
 
-      "must serialise" in {
-        forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-          (code, description) =>
-            val value = BorderMode(code, description)
-            Json.toJson(value) mustEqual Json.parse(s"""
-                                                       |{
-                                                       |  "code": "$code",
-                                                       |  "description": "$description"
-                                                       |}
-                                                       |""".stripMargin)
+      "must serialise" in
+        forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, description) =>
+          val value = BorderMode(code, description)
+          Json.toJson(value) mustEqual Json.parse(s"""
+                                                     |{
+                                                     |  "code": "$code",
+                                                     |  "description": "$description"
+                                                     |}
+                                                     |""".stripMargin)
         }
-      }
 
       "must deserialise" - {
-        "when reading from mongo" in {
-          forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-            (code, description) =>
-              val value = BorderMode(code, description)
-              Json
-                .parse(s"""
-                          |{
-                          |  "code": "$code",
-                          |  "description": "$description"
-                          |}
-                          |""".stripMargin)
-                .as[BorderMode] mustEqual value
+        "when reading from mongo" in
+          forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, description) =>
+            val value = BorderMode(code, description)
+            Json
+              .parse(s"""
+                        |{
+                        |  "code": "$code",
+                        |  "description": "$description"
+                        |}
+                        |""".stripMargin)
+              .as[BorderMode] mustEqual value
           }
-        }
 
-        "when reading from reference data" - {
-          forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-            (code, description) =>
-              val value = BorderMode(code, description)
-              Json
-                .parse(s"""
-                            |{
-                            |  "key": "$code",
-                            |  "value": "$description"
-                            |}
-                            |""".stripMargin)
-                .as[BorderMode](BorderMode.reads) mustEqual value
+        "when reading from reference data" -
+          forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, description) =>
+            val value = BorderMode(code, description)
+            Json
+              .parse(s"""
+                        |{
+                        |  "key": "$code",
+                        |  "value": "$description"
+                        |}
+                        |""".stripMargin)
+              .as[BorderMode](BorderMode.reads) mustEqual value
           }
-        }
       }
 
-      "must format as string" in {
-        forAll(arbitrary[BorderMode]) {
-          value =>
-            value.toString mustEqual value.description
-        }
-      }
+      "must format as string" in
+        forAll(arbitrary[BorderMode])(value => value.toString mustEqual value.description)
 
       "must order" in {
         val value1 = BorderMode("RS", "Serbia")

@@ -23,12 +23,18 @@ import pages.sections.houseConsignment.departureTransportMeans.DepartureTranspor
 import play.api.libs.json.JsPath
 import play.api.mvc.Call
 
-case class IdentificationNumberPage(houseConsignmentIndex: Index, departureTransportMeansIndex: Index) extends QuestionPage[String] {
+case class IdentificationNumberPage(houseConsignmentIndex: Index, departureTransportMeansIndex: Index)
+    extends QuestionPage[String] {
 
-  override def path: JsPath = DepartureTransportMeansSection(houseConsignmentIndex, departureTransportMeansIndex).path \ toString
+  override def path: JsPath =
+    DepartureTransportMeansSection(houseConsignmentIndex, departureTransportMeansIndex).path \ toString
 
   override def toString: String = "identificationNumber"
 
   override def route(userAnswers: UserAnswers, departureId: String, mode: Mode): Option[Call] =
-    Some(routes.IdentificationNumberController.onPageLoad(departureId, mode, houseConsignmentIndex, departureTransportMeansIndex))
+    Some(
+      routes.IdentificationNumberController
+        .onPageLoad(departureId, mode, houseConsignmentIndex, departureTransportMeansIndex)
+    )
+
 }

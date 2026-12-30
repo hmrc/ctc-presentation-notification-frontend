@@ -92,4 +92,5 @@ class CheckYourAnswersReferenceDataServiceSpec extends SpecBase {
       verify(connector).getCountry(any(), eqTo("code"))(any(), any())
     }
   }
+
 }
