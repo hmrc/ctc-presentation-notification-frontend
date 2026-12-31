@@ -31,33 +31,40 @@ import play.api.mvc.Call
 class BorderNavigator extends Navigator {
 
   override def normalRoutes(departureId: String, mode: Mode): PartialFunction[Page, UserAnswers => Option[Call]] = {
-    case BorderModeOfTransportPage                    => ua => borderModeOfTransportPageNavigation(ua, departureId, mode)
-    case IdentificationPage(activeIndex)              => ua => IdentificationNumberPage(activeIndex).route(ua, departureId, mode)
-    case IdentificationNumberPage(activeIndex)        => ua => NationalityPage(activeIndex).route(ua, departureId, mode)
-    case NationalityPage(activeIndex)                 => ua => CustomsOfficeActiveBorderPage(activeIndex).route(ua, departureId, mode)
-    case CustomsOfficeActiveBorderPage(activeIndex)   => ua => customsOfficeNavigation(ua, departureId, mode, activeIndex)
-    case AddConveyanceReferenceYesNoPage(activeIndex) => ua => addConveyanceNavigation(ua, departureId, mode, activeIndex)
-    case ConveyanceReferenceNumberPage(_)             => ua => redirectToAddAnotherActiveBorderNavigation(ua, departureId, mode)
+    case BorderModeOfTransportPage       => ua => borderModeOfTransportPageNavigation(ua, departureId, mode)
+    case IdentificationPage(activeIndex) => ua => IdentificationNumberPage(activeIndex).route(ua, departureId, mode)
+    case IdentificationNumberPage(activeIndex) => ua => NationalityPage(activeIndex).route(ua, departureId, mode)
+    case NationalityPage(activeIndex) => ua => CustomsOfficeActiveBorderPage(activeIndex).route(ua, departureId, mode)
+    case CustomsOfficeActiveBorderPage(activeIndex) => ua => customsOfficeNavigation(ua, departureId, mode, activeIndex)
+    case AddConveyanceReferenceYesNoPage(activeIndex) =>
+      ua => addConveyanceNavigation(ua, departureId, mode, activeIndex)
+    case ConveyanceReferenceNumberPage(_) => ua => redirectToAddAnotherActiveBorderNavigation(ua, departureId, mode)
   }
 
   override def checkRoutes(departureId: String, mode: Mode): PartialFunction[Page, UserAnswers => Option[Call]] = {
-    case AddBorderModeOfTransportYesNoPage            => ua => addBorderModeOfTransportYesNoNavigation(ua, departureId)
-    case BorderModeOfTransportPage                    => ua => borderModeOfTransportCheckRoute(ua, departureId, mode)
-    case IdentificationPage(activeIndex)              => ua => identificationCheckRoute(ua, departureId, activeIndex)
-    case IdentificationNumberPage(activeIndex)        => ua => identificationNumberCheckRoute(ua, departureId, activeIndex)
-    case NationalityPage(activeIndex)                 => ua => nationalityCheckRoute(ua, departureId, activeIndex)
-    case CustomsOfficeActiveBorderPage(activeIndex)   => ua => customsOfficeCheckRoute(ua, departureId, activeIndex)
-    case AddConveyanceReferenceYesNoPage(activeIndex) => ua => addConveyanceNavigationCheckRoute(ua, departureId, activeIndex)
-    case ConveyanceReferenceNumberPage(_)             => _ => Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
-    case AddBorderMeansOfTransportYesNoPage           => ua => addBorderMeansOfTransportYesNoCheckRoute(ua, departureId)
-    case AddInlandModeOfTransportYesNoPage            => ua => addInlandModeYesNoCheckRoute(ua, departureId)
-    case InlandModePage                               => ua => inlandModeCheckRoute(ua, departureId, mode)
+    case AddBorderModeOfTransportYesNoPage     => ua => addBorderModeOfTransportYesNoNavigation(ua, departureId)
+    case BorderModeOfTransportPage             => ua => borderModeOfTransportCheckRoute(ua, departureId, mode)
+    case IdentificationPage(activeIndex)       => ua => identificationCheckRoute(ua, departureId, activeIndex)
+    case IdentificationNumberPage(activeIndex) => ua => identificationNumberCheckRoute(ua, departureId, activeIndex)
+    case NationalityPage(activeIndex)          => ua => nationalityCheckRoute(ua, departureId, activeIndex)
+    case CustomsOfficeActiveBorderPage(activeIndex) => ua => customsOfficeCheckRoute(ua, departureId, activeIndex)
+    case AddConveyanceReferenceYesNoPage(activeIndex) =>
+      ua => addConveyanceNavigationCheckRoute(ua, departureId, activeIndex)
+    case ConveyanceReferenceNumberPage(_) =>
+      _ => Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
+    case AddBorderMeansOfTransportYesNoPage => ua => addBorderMeansOfTransportYesNoCheckRoute(ua, departureId)
+    case AddInlandModeOfTransportYesNoPage  => ua => addInlandModeYesNoCheckRoute(ua, departureId)
+    case InlandModePage                     => ua => inlandModeCheckRoute(ua, departureId, mode)
   }
 
   private def addBorderMeansOfTransportYesNoCheckRoute(ua: UserAnswers, departureId: String): Option[Call] =
     ua.get(AddBorderMeansOfTransportYesNoPage) match {
-      case Some(true) => Some(controllers.transport.border.active.routes.IdentificationController.onPageLoad(departureId, CheckMode, Index(0)))
-      case _          => Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
+      case Some(true) =>
+        Some(
+          controllers.transport.border.active.routes.IdentificationController
+            .onPageLoad(departureId, CheckMode, Index(0))
+        )
+      case _ => Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
     }
 
   private def borderModeOfTransportCheckRoute(ua: UserAnswers, departureId: String, mode: Mode): Option[Call] =
@@ -70,7 +77,11 @@ class BorderNavigator extends Navigator {
   private def inlandModeCheckRoute(ua: UserAnswers, departureId: String, mode: Mode): Option[Call] =
     ua.get(InlandModePage).map(_.code) match {
       case Some(Mail) => Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
-      case _ => Some(controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationController.onPageLoad(departureId, mode, Index(0)))
+      case _ =>
+        Some(
+          controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationController
+            .onPageLoad(departureId, mode, Index(0))
+        )
     }
 
   private def addInlandModeYesNoCheckRoute(ua: UserAnswers, departureId: String): Option[Call] =
@@ -127,14 +138,23 @@ class BorderNavigator extends Navigator {
       case _    => Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
     }
 
-  private def customsOfficeNavigation(ua: UserAnswers, departureId: String, mode: Mode, activeIndex: Index): Option[Call] =
+  private def customsOfficeNavigation(
+      ua: UserAnswers,
+      departureId: String,
+      mode: Mode,
+      activeIndex: Index
+  ): Option[Call] =
     (ua.get(BorderModeOfTransportPage), ua.departureData.hasSecurity) match {
       case (Some(BorderMode(Air, _)), true) =>
         Some(routes.ConveyanceReferenceNumberController.onPageLoad(departureId, mode, activeIndex))
       case _ => Some(routes.AddConveyanceReferenceYesNoController.onPageLoad(departureId, mode, activeIndex))
     }
 
-  private def addConveyanceNavigationCheckRoute(ua: UserAnswers, departureId: String, activeIndex: Index): Option[Call] =
+  private def addConveyanceNavigationCheckRoute(
+      ua: UserAnswers,
+      departureId: String,
+      activeIndex: Index
+  ): Option[Call] =
     ua.get(AddConveyanceReferenceYesNoPage(activeIndex)) match {
       case Some(true) =>
         ua.get(ConveyanceReferenceNumberPage(activeIndex)) match {
@@ -144,16 +164,26 @@ class BorderNavigator extends Navigator {
       case _ => Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
     }
 
-  private def addConveyanceNavigation(ua: UserAnswers, departureId: String, mode: Mode, activeIndex: Index): Option[Call] =
-    ua.get(AddConveyanceReferenceYesNoPage(activeIndex)) flatMap {
+  private def addConveyanceNavigation(
+      ua: UserAnswers,
+      departureId: String,
+      mode: Mode,
+      activeIndex: Index
+  ): Option[Call] =
+    ua.get(AddConveyanceReferenceYesNoPage(activeIndex)).flatMap {
       case true  => ConveyanceReferenceNumberPage(activeIndex).route(ua, departureId, mode)
       case false => redirectToAddAnotherActiveBorderNavigation(ua, departureId, mode)
     }
 
-  private def redirectToAddAnotherActiveBorderNavigation(ua: UserAnswers, departureId: String, mode: Mode): Option[Call] =
+  private def redirectToAddAnotherActiveBorderNavigation(
+      ua: UserAnswers,
+      departureId: String,
+      mode: Mode
+  ): Option[Call] =
     if (ua.departureData.CustomsOfficeOfTransitDeclared.nonEmpty) {
       Some(routes.AddAnotherBorderMeansOfTransportYesNoController.onPageLoad(departureId, mode))
     } else {
       containerIndicatorCapturedNavigation(ua, departureId, mode)
     }
+
 }

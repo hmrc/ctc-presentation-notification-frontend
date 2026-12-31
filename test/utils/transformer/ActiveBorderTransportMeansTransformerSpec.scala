@@ -29,15 +29,27 @@ import pages.transport.border.AddBorderMeansOfTransportYesNoPage
 import pages.transport.border.active.*
 import play.api.inject.bind
 import play.api.inject.guice.GuiceApplicationBuilder
-import services.{CheckYourAnswersReferenceDataService, CustomsOfficesService, MeansOfTransportIdentificationTypesActiveService}
+import services.{
+  CheckYourAnswersReferenceDataService,
+  CustomsOfficesService,
+  MeansOfTransportIdentificationTypesActiveService
+}
 
 import scala.concurrent.Future
 
-class ActiveBorderTransportMeansTransformerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class ActiveBorderTransportMeansTransformerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
-  private lazy val mockCustomsReferenceDataService: CustomsOfficesService                      = mock[CustomsOfficesService]
-  private lazy val mockIdentificationService: MeansOfTransportIdentificationTypesActiveService = mock[MeansOfTransportIdentificationTypesActiveService]
-  private lazy val mockNationalityService: CheckYourAnswersReferenceDataService                = mock[CheckYourAnswersReferenceDataService]
+  private lazy val mockCustomsReferenceDataService: CustomsOfficesService = mock[CustomsOfficesService]
+
+  private lazy val mockIdentificationService: MeansOfTransportIdentificationTypesActiveService =
+    mock[MeansOfTransportIdentificationTypesActiveService]
+
+  private lazy val mockNationalityService: CheckYourAnswersReferenceDataService =
+    mock[CheckYourAnswersReferenceDataService]
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
     super
@@ -56,39 +68,44 @@ class ActiveBorderTransportMeansTransformerSpec extends SpecBase with AppWithDef
   }
 
   "must transform data" - {
-    "when values defined" in {
-      forAll(listWithMaxLength[ActiveBorderTransportMeansType03]().map(_.map(_.copy(conveyanceReferenceNumber = Some("value"))))) {
-        activeBorderTransportMeans =>
-          beforeEach()
+    "when values defined" in
+      forAll(
+        listWithMaxLength[ActiveBorderTransportMeansType03]().map(
+          _.map(_.copy(conveyanceReferenceNumber = Some("value")))
+        )
+      ) { activeBorderTransportMeans =>
+        beforeEach()
 
-          activeBorderTransportMeans.zipWithIndex.map {
-            case (atm, i) =>
-              when(mockCustomsReferenceDataService.getCustomsOfficeById(eqTo(atm.customsOfficeAtBorderReferenceNumber))(any()))
-                .thenReturn(Future.successful(CustomsOffice(atm.customsOfficeAtBorderReferenceNumber, i.toString, Some("12345"))))
+        activeBorderTransportMeans.zipWithIndex.map { case (atm, i) =>
+          when(
+            mockCustomsReferenceDataService.getCustomsOfficeById(eqTo(atm.customsOfficeAtBorderReferenceNumber))(any())
+          )
+            .thenReturn(
+              Future.successful(CustomsOffice(atm.customsOfficeAtBorderReferenceNumber, i.toString, Some("12345")))
+            )
 
-              when(mockIdentificationService.getBorderMeansIdentification(eqTo(atm.typeOfIdentification))(any()))
-                .thenReturn(Future.successful(Identification(atm.typeOfIdentification, i.toString)))
+          when(mockIdentificationService.getBorderMeansIdentification(eqTo(atm.typeOfIdentification))(any()))
+            .thenReturn(Future.successful(Identification(atm.typeOfIdentification, i.toString)))
 
-              when(mockNationalityService.getNationality(eqTo(atm.nationality))(any()))
-                .thenReturn(Future.successful(Nationality(atm.nationality, i.toString)))
-          }
+          when(mockNationalityService.getNationality(eqTo(atm.nationality))(any()))
+            .thenReturn(Future.successful(Nationality(atm.nationality, i.toString)))
+        }
 
-          val result = transformer.transform(activeBorderTransportMeans).apply(emptyUserAnswers).futureValue
-          result.get(AddBorderMeansOfTransportYesNoPage).value mustEqual true
+        val result = transformer.transform(activeBorderTransportMeans).apply(emptyUserAnswers).futureValue
+        result.get(AddBorderMeansOfTransportYesNoPage).value mustEqual true
 
-          activeBorderTransportMeans.zipWithIndex.map {
-            case (atm, i) =>
-              val atmIndex = Index(i)
+        activeBorderTransportMeans.zipWithIndex.map { case (atm, i) =>
+          val atmIndex = Index(i)
 
-              result.getValue(CustomsOfficeActiveBorderPage(atmIndex)).id mustEqual atm.customsOfficeAtBorderReferenceNumber
-              result.getValue(IdentificationPage(atmIndex)).code mustEqual atm.typeOfIdentification
-              result.getValue(IdentificationNumberPage(atmIndex)) mustEqual atm.identificationNumber
-              result.getValue(NationalityPage(atmIndex)).code mustEqual atm.nationality
-              result.get(AddConveyanceReferenceYesNoPage(atmIndex)).value mustEqual true
-              result.get(ConveyanceReferenceNumberPage(atmIndex)) mustEqual atm.conveyanceReferenceNumber
+          result.getValue(CustomsOfficeActiveBorderPage(atmIndex)).id mustEqual atm.customsOfficeAtBorderReferenceNumber
+          result.getValue(IdentificationPage(atmIndex)).code mustEqual atm.typeOfIdentification
+          result.getValue(IdentificationNumberPage(atmIndex)) mustEqual atm.identificationNumber
+          result.getValue(NationalityPage(atmIndex)).code mustEqual atm.nationality
+          result.get(AddConveyanceReferenceYesNoPage(atmIndex)).value mustEqual true
+          result.get(ConveyanceReferenceNumberPage(atmIndex)) mustEqual atm.conveyanceReferenceNumber
 
-          }
+        }
       }
-    }
   }
+
 }

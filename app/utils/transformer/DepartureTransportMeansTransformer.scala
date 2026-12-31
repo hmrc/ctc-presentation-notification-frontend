@@ -25,20 +25,23 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class DepartureTransportMeansTransformer @Inject() (
-  referenceDataService: CheckYourAnswersReferenceDataService
+    referenceDataService: CheckYourAnswersReferenceDataService
 )(implicit ec: ExecutionContext)
     extends PageTransformer {
 
   def transform(
-    departureTransportMeans: Seq[DepartureTransportMeansType01]
+      departureTransportMeans: Seq[DepartureTransportMeansType01]
   )(implicit headerCarrier: HeaderCarrier): UserAnswers => Future[UserAnswers] = {
     import pages.transport.departureTransportMeans.*
 
-    departureTransportMeans.mapWithSets {
-      (value, index) =>
-        set(TransportMeansIdentificationPage(index), value.typeOfIdentification, referenceDataService.getMeansOfTransportIdentificationType) andThen
-          set(TransportMeansIdentificationNumberPage(index), value.identificationNumber) andThen
-          set(TransportMeansNationalityPage(index), value.nationality, referenceDataService.getNationality)
+    departureTransportMeans.mapWithSets { (value, index) =>
+      set(
+        TransportMeansIdentificationPage(index),
+        value.typeOfIdentification,
+        referenceDataService.getMeansOfTransportIdentificationType
+      ).andThen(set(TransportMeansIdentificationNumberPage(index), value.identificationNumber))
+        .andThen(set(TransportMeansNationalityPage(index), value.nationality, referenceDataService.getNationality))
     }
   }
+
 }

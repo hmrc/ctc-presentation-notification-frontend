@@ -28,4 +28,5 @@ class AddAnotherTransportEquipmentPageSpec extends PageBehaviours {
 
     beRemovable[Boolean](AddAnotherTransportEquipmentPage)
   }
+
 }

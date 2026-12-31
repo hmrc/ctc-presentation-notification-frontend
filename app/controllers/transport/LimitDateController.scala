@@ -36,16 +36,16 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class LimitDateController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  navigator: LocationOfGoodsNavigator,
-  formProvider: DateFormProvider,
-  actions: Actions,
-  config: FrontendAppConfig,
-  val controllerComponents: MessagesControllerComponents,
-  view: LimitDateView,
-  dateTimeService: DateTimeService,
-  customsOfficesService: CustomsOfficesService
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    navigator: LocationOfGoodsNavigator,
+    formProvider: DateFormProvider,
+    actions: Actions,
+    config: FrontendAppConfig,
+    val controllerComponents: MessagesControllerComponents,
+    view: LimitDateView,
+    dateTimeService: DateTimeService,
+    customsOfficesService: CustomsOfficesService
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
@@ -60,38 +60,39 @@ class LimitDateController @Inject() (
 
   def onPageLoad(departureId: String, mode: Mode): Action[AnyContent] = actions
     .requireData(departureId)
-    .async {
-      implicit request =>
-        val customsOfficeOfDestinationId = request.userAnswers.departureData.CustomsOfficeOfDestinationDeclared.referenceNumber
+    .async { implicit request =>
+      val customsOfficeOfDestinationId =
+        request.userAnswers.departureData.CustomsOfficeOfDestinationDeclared.referenceNumber
 
-        customsOfficesService.getCustomsOfficeById(customsOfficeOfDestinationId).map {
-          customsOffice =>
-            val preparedForm = request.userAnswers.get(LimitDatePage) match {
-              case None        => form
-              case Some(value) => form.fill(value)
-            }
-            Ok(view(preparedForm, mode, departureId, maxDateArg, customsOffice.toString))
+      customsOfficesService.getCustomsOfficeById(customsOfficeOfDestinationId).map { customsOffice =>
+        val preparedForm = request.userAnswers.get(LimitDatePage) match {
+          case None        => form
+          case Some(value) => form.fill(value)
         }
+        Ok(view(preparedForm, mode, departureId, maxDateArg, customsOffice.toString))
+      }
     }
 
   def onSubmit(departureId: String, mode: Mode): Action[AnyContent] = actions
     .requireData(departureId)
-    .async {
-      implicit request =>
-        val customsOfficeOfDestinationId = request.userAnswers.departureData.CustomsOfficeOfDestinationDeclared.referenceNumber
+    .async { implicit request =>
+      val customsOfficeOfDestinationId =
+        request.userAnswers.departureData.CustomsOfficeOfDestinationDeclared.referenceNumber
 
-        customsOfficesService.getCustomsOfficeById(customsOfficeOfDestinationId).flatMap {
-          customsOffice =>
-            form
-              .bindFromRequest()
-              .fold(
-                formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, departureId, maxDateArg, customsOffice.toString))),
-                value =>
-                  for {
-                    updatedAnswers <- Future.fromTry(request.userAnswers.set(LimitDatePage, value))
-                    _              <- sessionRepository.set(updatedAnswers)
-                  } yield Redirect(navigator.nextPage(LimitDatePage, updatedAnswers, departureId, mode))
-              )
-        }
+      customsOfficesService.getCustomsOfficeById(customsOfficeOfDestinationId).flatMap { customsOffice =>
+        form
+          .bindFromRequest()
+          .fold(
+            formWithErrors =>
+              Future
+                .successful(BadRequest(view(formWithErrors, mode, departureId, maxDateArg, customsOffice.toString))),
+            value =>
+              for {
+                updatedAnswers <- Future.fromTry(request.userAnswers.set(LimitDatePage, value))
+                _              <- sessionRepository.set(updatedAnswers)
+              } yield Redirect(navigator.nextPage(LimitDatePage, updatedAnswers, departureId, mode))
+          )
+      }
     }
+
 }

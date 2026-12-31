@@ -25,9 +25,9 @@ import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewModels.Section
 
 class LocationOfGoodsAnswersHelper(
-  userAnswers: UserAnswers,
-  departureId: String,
-  mode: Mode
+    userAnswers: UserAnswers,
+    departureId: String,
+    mode: Mode
 )(implicit messages: Messages)
     extends AnswersHelper(userAnswers, departureId, mode) {
 

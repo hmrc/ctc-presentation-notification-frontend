@@ -41,7 +41,7 @@ class ActiveBorderAnswersViewModelSpec extends SpecBase with AppWithDefaultMockF
       "when security type is either 1,2,3 and mode of transport is not air" - {
         "and add conveyance ref number is true" - {
           "and customs office of transit is not defined " - {
-            "must return 6 rows and addAnotherLink is not defined" in {
+            "must return 6 rows and addAnotherLink is not defined" in
               forAll(
                 arbitrarySecurityDetailsNonZeroType.arbitrary,
                 arbitrary[Identification],
@@ -49,36 +49,34 @@ class ActiveBorderAnswersViewModelSpec extends SpecBase with AppWithDefaultMockF
                 arbitrary[CustomsOffice],
                 arbitrary[Nationality],
                 nonEmptyString
-              ) {
-                (securityType, identification, identificationNumber, office, nationality, conveyanceRefNumber) =>
-                  val answers = emptyUserAnswers
-                    .copy(departureData =
-                      basicIe015.copy(
-                        TransitOperation = basicIe015.TransitOperation.copy(security = securityType),
-                        CustomsOfficeOfTransitDeclared = Nil
-                      )
+              ) { (securityType, identification, identificationNumber, office, nationality, conveyanceRefNumber) =>
+                val answers = emptyUserAnswers
+                  .copy(departureData =
+                    basicIe015.copy(
+                      TransitOperation = basicIe015.TransitOperation.copy(security = securityType),
+                      CustomsOfficeOfTransitDeclared = Nil
                     )
-                    .setValue(BorderModeOfTransportPage, BorderMode("1", "Maritime"))
-                    .setValue(IdentificationPage(activeIndex), identification)
-                    .setValue(IdentificationNumberPage(activeIndex), identificationNumber)
-                    .setValue(NationalityPage(activeIndex), nationality)
-                    .setValue(CustomsOfficeActiveBorderPage(activeIndex), office)
-                    .setValue(AddConveyanceReferenceYesNoPage(activeIndex), true)
-                    .setValue(ConveyanceReferenceNumberPage(activeIndex), conveyanceRefNumber)
+                  )
+                  .setValue(BorderModeOfTransportPage, BorderMode("1", "Maritime"))
+                  .setValue(IdentificationPage(activeIndex), identification)
+                  .setValue(IdentificationNumberPage(activeIndex), identificationNumber)
+                  .setValue(NationalityPage(activeIndex), nationality)
+                  .setValue(CustomsOfficeActiveBorderPage(activeIndex), office)
+                  .setValue(AddConveyanceReferenceYesNoPage(activeIndex), true)
+                  .setValue(ConveyanceReferenceNumberPage(activeIndex), conveyanceRefNumber)
 
-                  val viewModelProvider   = new ActiveBorderAnswersViewModelProvider()
-                  val activeBorderSection = viewModelProvider.apply(answers, departureId, mode, activeIndex).section
+                val viewModelProvider   = new ActiveBorderAnswersViewModelProvider()
+                val activeBorderSection = viewModelProvider.apply(answers, departureId, mode, activeIndex).section
 
-                  activeBorderSection.sectionTitle.value mustEqual "Border means of transport 1"
-                  activeBorderSection.sectionTitle mustBe defined
-                  activeBorderSection.rows.size mustEqual 6
-                  activeBorderSection.addAnotherLink must not be defined
+                activeBorderSection.sectionTitle.value mustEqual "Border means of transport 1"
+                activeBorderSection.sectionTitle mustBe defined
+                activeBorderSection.rows.size mustEqual 6
+                activeBorderSection.addAnotherLink must not be defined
               }
-            }
           }
 
           "and customs office of transit is  defined " - {
-            "must return 6 rows and addAnotherLink is defined" in {
+            "must return 6 rows and addAnotherLink is defined" in
               forAll(
                 arbitrarySecurityDetailsNonZeroType.arbitrary,
                 arbitrary[Identification],
@@ -86,124 +84,44 @@ class ActiveBorderAnswersViewModelSpec extends SpecBase with AppWithDefaultMockF
                 arbitrary[CustomsOffice],
                 arbitrary[Nationality],
                 arbitrary[CustomsOfficeOfTransitDeclaredType06]
-              ) {
-                (securityType, identification, identificationNumber, office, nationality, officeOfTransit) =>
-                  val answers = emptyUserAnswers
-                    .copy(departureData =
-                      basicIe015.copy(
-                        Consignment = basicIe015.Consignment.copy(ActiveBorderTransportMeans = Nil),
-                        TransitOperation = basicIe015.TransitOperation.copy(security = securityType),
-                        CustomsOfficeOfTransitDeclared = Seq(officeOfTransit)
-                      )
+              ) { (securityType, identification, identificationNumber, office, nationality, officeOfTransit) =>
+                val answers = emptyUserAnswers
+                  .copy(departureData =
+                    basicIe015.copy(
+                      Consignment = basicIe015.Consignment.copy(ActiveBorderTransportMeans = Nil),
+                      TransitOperation = basicIe015.TransitOperation.copy(security = securityType),
+                      CustomsOfficeOfTransitDeclared = Seq(officeOfTransit)
                     )
-                    .setValue(BorderModeOfTransportPage, BorderMode("1", "Maritime"))
-                    .setValue(IdentificationPage(activeIndex), identification)
-                    .setValue(IdentificationNumberPage(activeIndex), identificationNumber)
-                    .setValue(NationalityPage(activeIndex), nationality)
-                    .setValue(CustomsOfficeActiveBorderPage(activeIndex), office)
-                    .setValue(AddConveyanceReferenceYesNoPage(activeIndex), true)
-                    .setValue(ConveyanceReferenceNumberPage(activeIndex), conveyanceNumber)
+                  )
+                  .setValue(BorderModeOfTransportPage, BorderMode("1", "Maritime"))
+                  .setValue(IdentificationPage(activeIndex), identification)
+                  .setValue(IdentificationNumberPage(activeIndex), identificationNumber)
+                  .setValue(NationalityPage(activeIndex), nationality)
+                  .setValue(CustomsOfficeActiveBorderPage(activeIndex), office)
+                  .setValue(AddConveyanceReferenceYesNoPage(activeIndex), true)
+                  .setValue(ConveyanceReferenceNumberPage(activeIndex), conveyanceNumber)
 
-                  val viewModelProvider   = new ActiveBorderAnswersViewModelProvider()
-                  val activeBorderSection = viewModelProvider.apply(answers, departureId, mode, activeIndex).section
+                val viewModelProvider   = new ActiveBorderAnswersViewModelProvider()
+                val activeBorderSection = viewModelProvider.apply(answers, departureId, mode, activeIndex).section
 
-                  activeBorderSection.sectionTitle.value mustEqual "Border means of transport 1"
-                  activeBorderSection.sectionTitle mustBe defined
-                  activeBorderSection.rows.size mustEqual 6
-                  activeBorderSection.addAnotherLink mustBe defined
+                activeBorderSection.sectionTitle.value mustEqual "Border means of transport 1"
+                activeBorderSection.sectionTitle mustBe defined
+                activeBorderSection.rows.size mustEqual 6
+                activeBorderSection.addAnotherLink mustBe defined
               }
-            }
           }
         }
 
         "and add conveyance ref number is false" - {
           "and customs office of transit is not defined " - {
-            "must return 5 rows and addAnotherLink is not defined" in {
+            "must return 5 rows and addAnotherLink is not defined" in
               forAll(
                 arbitrarySecurityDetailsNonZeroType.arbitrary,
                 arbitrary[Identification],
                 nonEmptyString,
                 arbitrary[CustomsOffice],
                 arbitrary[Nationality]
-              ) {
-                (securityType, identification, identificationNumber, office, nationality) =>
-                  val answers = emptyUserAnswers
-                    .copy(departureData =
-                      basicIe015.copy(
-                        Consignment = basicIe015.Consignment.copy(ActiveBorderTransportMeans = Nil),
-                        TransitOperation = basicIe015.TransitOperation.copy(security = securityType),
-                        CustomsOfficeOfTransitDeclared = Nil
-                      )
-                    )
-                    .setValue(BorderModeOfTransportPage, BorderMode("1", "Maritime"))
-                    .setValue(IdentificationPage(activeIndex), identification)
-                    .setValue(IdentificationNumberPage(activeIndex), identificationNumber)
-                    .setValue(NationalityPage(activeIndex), nationality)
-                    .setValue(CustomsOfficeActiveBorderPage(activeIndex), office)
-                    .setValue(AddConveyanceReferenceYesNoPage(activeIndex), false)
-
-                  val viewModelProvider   = new ActiveBorderAnswersViewModelProvider()
-                  val activeBorderSection = viewModelProvider.apply(answers, departureId, mode, activeIndex).section
-
-                  activeBorderSection.sectionTitle.value mustEqual "Border means of transport 1"
-                  activeBorderSection.sectionTitle mustBe defined
-                  activeBorderSection.rows.size mustEqual 5
-                  activeBorderSection.addAnotherLink must not be defined
-              }
-            }
-          }
-
-          "and customs office of transit is  defined " - {
-            "must return 5 rows and addAnotherLink is defined" in {
-              forAll(
-                arbitrarySecurityDetailsNonZeroType.arbitrary,
-                arbitrary[Identification],
-                nonEmptyString,
-                arbitrary[CustomsOffice],
-                arbitrary[Nationality],
-                arbitrary[CustomsOfficeOfTransitDeclaredType06]
-              ) {
-                (securityType, identification, identificationNumber, office, nationality, officeOfTransit) =>
-                  val answers = emptyUserAnswers
-                    .copy(departureData =
-                      basicIe015.copy(
-                        Consignment = basicIe015.Consignment.copy(ActiveBorderTransportMeans = Nil),
-                        TransitOperation = basicIe015.TransitOperation.copy(security = securityType),
-                        CustomsOfficeOfTransitDeclared = Seq(officeOfTransit)
-                      )
-                    )
-                    .setValue(BorderModeOfTransportPage, BorderMode("1", "Maritime"))
-                    .setValue(IdentificationPage(activeIndex), identification)
-                    .setValue(IdentificationNumberPage(activeIndex), identificationNumber)
-                    .setValue(NationalityPage(activeIndex), nationality)
-                    .setValue(CustomsOfficeActiveBorderPage(activeIndex), office)
-                    .setValue(AddConveyanceReferenceYesNoPage(activeIndex), false)
-
-                  val viewModelProvider   = injector.instanceOf[ActiveBorderAnswersViewModelProvider]
-                  val activeBorderSection = viewModelProvider.apply(answers, departureId, mode, activeIndex).section
-
-                  activeBorderSection.sectionTitle.value mustEqual "Border means of transport 1"
-                  activeBorderSection.sectionTitle mustBe defined
-                  activeBorderSection.rows.size mustEqual 5
-                  activeBorderSection.addAnotherLink mustBe defined
-              }
-            }
-          }
-        }
-      }
-
-      "when security type is either 1,2,3 and mode of transport is  air" - {
-        "and customs office of transit is not defined " - {
-          "must return 5 rows" in {
-            forAll(
-              arbitrarySecurityDetailsNonZeroType.arbitrary,
-              arbitrary[Identification],
-              nonEmptyString,
-              arbitrary[CustomsOffice],
-              arbitrary[Nationality],
-              nonEmptyString
-            ) {
-              (securityType, identification, identificationNumber, office, nationality, conveyanceRefNumber) =>
+              ) { (securityType, identification, identificationNumber, office, nationality) =>
                 val answers = emptyUserAnswers
                   .copy(departureData =
                     basicIe015.copy(
@@ -212,12 +130,12 @@ class ActiveBorderAnswersViewModelSpec extends SpecBase with AppWithDefaultMockF
                       CustomsOfficeOfTransitDeclared = Nil
                     )
                   )
-                  .setValue(BorderModeOfTransportPage, BorderMode("4", "Air"))
+                  .setValue(BorderModeOfTransportPage, BorderMode("1", "Maritime"))
                   .setValue(IdentificationPage(activeIndex), identification)
                   .setValue(IdentificationNumberPage(activeIndex), identificationNumber)
                   .setValue(NationalityPage(activeIndex), nationality)
                   .setValue(CustomsOfficeActiveBorderPage(activeIndex), office)
-                  .setValue(ConveyanceReferenceNumberPage(activeIndex), conveyanceRefNumber)
+                  .setValue(AddConveyanceReferenceYesNoPage(activeIndex), false)
 
                 val viewModelProvider   = new ActiveBorderAnswersViewModelProvider()
                 val activeBorderSection = viewModelProvider.apply(answers, departureId, mode, activeIndex).section
@@ -226,8 +144,80 @@ class ActiveBorderAnswersViewModelSpec extends SpecBase with AppWithDefaultMockF
                 activeBorderSection.sectionTitle mustBe defined
                 activeBorderSection.rows.size mustEqual 5
                 activeBorderSection.addAnotherLink must not be defined
-            }
+              }
           }
+
+          "and customs office of transit is  defined " - {
+            "must return 5 rows and addAnotherLink is defined" in
+              forAll(
+                arbitrarySecurityDetailsNonZeroType.arbitrary,
+                arbitrary[Identification],
+                nonEmptyString,
+                arbitrary[CustomsOffice],
+                arbitrary[Nationality],
+                arbitrary[CustomsOfficeOfTransitDeclaredType06]
+              ) { (securityType, identification, identificationNumber, office, nationality, officeOfTransit) =>
+                val answers = emptyUserAnswers
+                  .copy(departureData =
+                    basicIe015.copy(
+                      Consignment = basicIe015.Consignment.copy(ActiveBorderTransportMeans = Nil),
+                      TransitOperation = basicIe015.TransitOperation.copy(security = securityType),
+                      CustomsOfficeOfTransitDeclared = Seq(officeOfTransit)
+                    )
+                  )
+                  .setValue(BorderModeOfTransportPage, BorderMode("1", "Maritime"))
+                  .setValue(IdentificationPage(activeIndex), identification)
+                  .setValue(IdentificationNumberPage(activeIndex), identificationNumber)
+                  .setValue(NationalityPage(activeIndex), nationality)
+                  .setValue(CustomsOfficeActiveBorderPage(activeIndex), office)
+                  .setValue(AddConveyanceReferenceYesNoPage(activeIndex), false)
+
+                val viewModelProvider   = injector.instanceOf[ActiveBorderAnswersViewModelProvider]
+                val activeBorderSection = viewModelProvider.apply(answers, departureId, mode, activeIndex).section
+
+                activeBorderSection.sectionTitle.value mustEqual "Border means of transport 1"
+                activeBorderSection.sectionTitle mustBe defined
+                activeBorderSection.rows.size mustEqual 5
+                activeBorderSection.addAnotherLink mustBe defined
+              }
+          }
+        }
+      }
+
+      "when security type is either 1,2,3 and mode of transport is  air" - {
+        "and customs office of transit is not defined " - {
+          "must return 5 rows" in
+            forAll(
+              arbitrarySecurityDetailsNonZeroType.arbitrary,
+              arbitrary[Identification],
+              nonEmptyString,
+              arbitrary[CustomsOffice],
+              arbitrary[Nationality],
+              nonEmptyString
+            ) { (securityType, identification, identificationNumber, office, nationality, conveyanceRefNumber) =>
+              val answers = emptyUserAnswers
+                .copy(departureData =
+                  basicIe015.copy(
+                    Consignment = basicIe015.Consignment.copy(ActiveBorderTransportMeans = Nil),
+                    TransitOperation = basicIe015.TransitOperation.copy(security = securityType),
+                    CustomsOfficeOfTransitDeclared = Nil
+                  )
+                )
+                .setValue(BorderModeOfTransportPage, BorderMode("4", "Air"))
+                .setValue(IdentificationPage(activeIndex), identification)
+                .setValue(IdentificationNumberPage(activeIndex), identificationNumber)
+                .setValue(NationalityPage(activeIndex), nationality)
+                .setValue(CustomsOfficeActiveBorderPage(activeIndex), office)
+                .setValue(ConveyanceReferenceNumberPage(activeIndex), conveyanceRefNumber)
+
+              val viewModelProvider   = new ActiveBorderAnswersViewModelProvider()
+              val activeBorderSection = viewModelProvider.apply(answers, departureId, mode, activeIndex).section
+
+              activeBorderSection.sectionTitle.value mustEqual "Border means of transport 1"
+              activeBorderSection.sectionTitle mustBe defined
+              activeBorderSection.rows.size mustEqual 5
+              activeBorderSection.addAnotherLink must not be defined
+            }
         }
       }
     }
@@ -236,70 +226,67 @@ class ActiveBorderAnswersViewModelSpec extends SpecBase with AppWithDefaultMockF
 
       "when ie15 customs office exists" - {
 
-        "add another link should be defined in section 2 and not 1" in {
+        "add another link should be defined in section 2 and not 1" in
           forAll(
             arbitrary[Identification],
             arbitrary[Identification],
             arbitrary[CustomsOfficeOfTransitDeclaredType06]
-          ) {
-            (identification1, identification2, officeOfTransit) =>
-              val answers = emptyUserAnswers
-                .copy(departureData =
-                  basicIe015.copy(
-                    Consignment = basicIe015.Consignment.copy(ActiveBorderTransportMeans = Nil),
-                    CustomsOfficeOfTransitDeclared = Seq(officeOfTransit)
-                  )
+          ) { (identification1, identification2, officeOfTransit) =>
+            val answers = emptyUserAnswers
+              .copy(departureData =
+                basicIe015.copy(
+                  Consignment = basicIe015.Consignment.copy(ActiveBorderTransportMeans = Nil),
+                  CustomsOfficeOfTransitDeclared = Seq(officeOfTransit)
                 )
-                .setValue(IdentificationPage(Index(0)), identification1)
-                .setValue(IdentificationPage(Index(1)), identification2)
+              )
+              .setValue(IdentificationPage(Index(0)), identification1)
+              .setValue(IdentificationPage(Index(1)), identification2)
 
-              val viewModelProvider    = new ActiveBorderAnswersViewModelProvider()
-              val activeBorderSection1 = viewModelProvider.apply(answers, departureId, mode, Index(0)).section
-              val activeBorderSection2 = viewModelProvider.apply(answers, departureId, mode, Index(1)).section
+            val viewModelProvider    = new ActiveBorderAnswersViewModelProvider()
+            val activeBorderSection1 = viewModelProvider.apply(answers, departureId, mode, Index(0)).section
+            val activeBorderSection2 = viewModelProvider.apply(answers, departureId, mode, Index(1)).section
 
-              activeBorderSection1.sectionTitle.value mustEqual "Border means of transport 1"
-              activeBorderSection1.sectionTitle mustBe defined
-              activeBorderSection1.addAnotherLink must not be defined
+            activeBorderSection1.sectionTitle.value mustEqual "Border means of transport 1"
+            activeBorderSection1.sectionTitle mustBe defined
+            activeBorderSection1.addAnotherLink must not be defined
 
-              activeBorderSection2.sectionTitle.value mustEqual "Border means of transport 2"
-              activeBorderSection2.sectionTitle mustBe defined
-              activeBorderSection2.addAnotherLink mustBe defined
+            activeBorderSection2.sectionTitle.value mustEqual "Border means of transport 2"
+            activeBorderSection2.sectionTitle mustBe defined
+            activeBorderSection2.addAnotherLink mustBe defined
           }
-        }
       }
 
       "when ie15 customs office does not exist" - {
 
-        "add another link should not be defined in section 2 and 1" in {
+        "add another link should not be defined in section 2 and 1" in
           forAll(
             arbitrary[Identification],
             arbitrary[Identification]
-          ) {
-            (identification1, identification2) =>
-              val answers = emptyUserAnswers
-                .copy(departureData =
-                  basicIe015.copy(
-                    Consignment = basicIe015.Consignment.copy(ActiveBorderTransportMeans = Nil),
-                    CustomsOfficeOfTransitDeclared = Nil
-                  )
+          ) { (identification1, identification2) =>
+            val answers = emptyUserAnswers
+              .copy(departureData =
+                basicIe015.copy(
+                  Consignment = basicIe015.Consignment.copy(ActiveBorderTransportMeans = Nil),
+                  CustomsOfficeOfTransitDeclared = Nil
                 )
-                .setValue(IdentificationPage(Index(0)), identification1)
-                .setValue(IdentificationPage(Index(1)), identification2)
+              )
+              .setValue(IdentificationPage(Index(0)), identification1)
+              .setValue(IdentificationPage(Index(1)), identification2)
 
-              val viewModelProvider    = new ActiveBorderAnswersViewModelProvider()
-              val activeBorderSection1 = viewModelProvider.apply(answers, departureId, mode, Index(0)).section
-              val activeBorderSection2 = viewModelProvider.apply(answers, departureId, mode, Index(1)).section
+            val viewModelProvider    = new ActiveBorderAnswersViewModelProvider()
+            val activeBorderSection1 = viewModelProvider.apply(answers, departureId, mode, Index(0)).section
+            val activeBorderSection2 = viewModelProvider.apply(answers, departureId, mode, Index(1)).section
 
-              activeBorderSection1.sectionTitle.value mustEqual "Border means of transport 1"
-              activeBorderSection1.sectionTitle mustBe defined
-              activeBorderSection1.addAnotherLink must not be defined
+            activeBorderSection1.sectionTitle.value mustEqual "Border means of transport 1"
+            activeBorderSection1.sectionTitle mustBe defined
+            activeBorderSection1.addAnotherLink must not be defined
 
-              activeBorderSection2.sectionTitle.value mustEqual "Border means of transport 2"
-              activeBorderSection2.sectionTitle mustBe defined
-              activeBorderSection2.addAnotherLink must not be defined
+            activeBorderSection2.sectionTitle.value mustEqual "Border means of transport 2"
+            activeBorderSection2.sectionTitle mustBe defined
+            activeBorderSection2.addAnotherLink must not be defined
           }
-        }
       }
     }
   }
+
 }

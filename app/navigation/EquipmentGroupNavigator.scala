@@ -26,24 +26,32 @@ import javax.inject.Inject
 
 class EquipmentGroupNavigator(nextIndex: Index) extends Navigator {
 
-  override protected def normalRoutes(departureId: String, mode: Mode): PartialFunction[Page, UserAnswers => Option[Call]] =
+  override protected def normalRoutes(
+      departureId: String,
+      mode: Mode
+  ): PartialFunction[Page, UserAnswers => Option[Call]] =
     case AddAnotherTransportEquipmentPage => ua => addAnotherTransportEquipmentRoute(ua, departureId, mode)
 
-  override protected def checkRoutes(departureId: String, mode: Mode): PartialFunction[Page, UserAnswers => Option[Call]] =
+  override protected def checkRoutes(
+      departureId: String,
+      mode: Mode
+  ): PartialFunction[Page, UserAnswers => Option[Call]] =
     case AddAnotherTransportEquipmentPage => ua => addAnotherTransportEquipmentRoute(ua, departureId, mode)
 
   private def addAnotherTransportEquipmentRoute(ua: UserAnswers, departureId: String, mode: Mode): Option[Call] =
-    ua.get(AddAnotherTransportEquipmentPage) map {
+    ua.get(AddAnotherTransportEquipmentPage).map {
       case true =>
         ua.get(ContainerIndicatorPage) match {
           case Some(true) =>
-            controllers.transport.equipment.index.routes.AddContainerIdentificationNumberYesNoController.onPageLoad(departureId, mode, nextIndex)
+            controllers.transport.equipment.index.routes.AddContainerIdentificationNumberYesNoController
+              .onPageLoad(departureId, mode, nextIndex)
           case _ =>
             checkProcedureAuthRoute(ua, departureId, mode, nextIndex)
         }
       case false =>
         controllers.routes.CheckYourAnswersController.onPageLoad(departureId)
     }
+
 }
 
 object EquipmentGroupNavigator {
@@ -52,4 +60,5 @@ object EquipmentGroupNavigator {
 
     def apply(nextIndex: Index): EquipmentGroupNavigator = new EquipmentGroupNavigator(nextIndex)
   }
+
 }

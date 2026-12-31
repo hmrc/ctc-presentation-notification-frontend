@@ -393,7 +393,8 @@ trait ScalaxbModelGenerators {
       )
     }
 
-  implicit lazy val arbitraryCustomsOfficeOfDestinationDeclaredType01: Arbitrary[CustomsOfficeOfDestinationDeclaredType01] =
+  implicit lazy val arbitraryCustomsOfficeOfDestinationDeclaredType01
+      : Arbitrary[CustomsOfficeOfDestinationDeclaredType01] =
     Arbitrary {
       for {
         referenceNumber <- nonEmptyString
@@ -420,7 +421,8 @@ trait ScalaxbModelGenerators {
       )
     }
 
-  implicit lazy val arbitraryCustomsOfficeOfExitForTransitDeclaredType02: Arbitrary[CustomsOfficeOfExitForTransitDeclaredType02] =
+  implicit lazy val arbitraryCustomsOfficeOfExitForTransitDeclaredType02
+      : Arbitrary[CustomsOfficeOfExitForTransitDeclaredType02] =
     Arbitrary {
       for {
         sequenceNumber  <- arbitrary[BigInt]
@@ -726,4 +728,5 @@ trait ScalaxbModelGenerators {
         longitude = longitude
       )
     }
+
 }

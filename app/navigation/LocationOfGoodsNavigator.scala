@@ -31,50 +31,63 @@ import javax.inject.Inject
 class LocationOfGoodsNavigator @Inject() () extends Navigator {
 
   override def normalRoutes(departureId: String, mode: Mode): PartialFunction[Page, UserAnswers => Option[Call]] = {
-    case LocationTypePage | InferredLocationTypePage     => ua => IdentificationPage.route(ua, departureId, mode)
-    case IdentificationPage | InferredIdentificationPage => ua => routeIdentificationPageNavigation(ua, departureId, mode)
-    case CountryPage                                     => ua => AddressPage.route(ua, departureId, mode)
-    case MoreInformationPage                             => ua => locationOfGoodsNavigation(ua, departureId, mode)
-    case CheckInformationPage                            => _ => Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
-    case EoriPage | AuthorisationNumberPage              => ua => AddIdentifierYesNoPage.route(ua, departureId, mode)
-    case AddIdentifierYesNoPage                          => ua => addIdentifierYesNoNavigation(ua, departureId, mode)
-    case AdditionalIdentifierPage | CoordinatesPage | UnLocodePage | AddressPage => ua => AddContactYesNoPage.route(ua, departureId, mode)
-    case AddContactYesNoPage                                                     => ua => addContactYesNoNavigation(ua, departureId, mode)
-    case NamePage                                                                => ua => PhoneNumberPage.route(ua, departureId, mode)
-    case CustomsOfficeIdentifierPage                                             => ua => placeOfLoadingExistsRedirect(ua, departureId, mode)
-    case PhoneNumberPage                                                         => ua => phoneNumberPageNavigation(ua, departureId, mode)
-    case LimitDatePage                                                           => ua => limitDatePageNavigation(departureId, mode, ua)
+    case LocationTypePage | InferredLocationTypePage => ua => IdentificationPage.route(ua, departureId, mode)
+    case IdentificationPage | InferredIdentificationPage =>
+      ua => routeIdentificationPageNavigation(ua, departureId, mode)
+    case CountryPage          => ua => AddressPage.route(ua, departureId, mode)
+    case MoreInformationPage  => ua => locationOfGoodsNavigation(ua, departureId, mode)
+    case CheckInformationPage => _ => Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
+    case EoriPage | AuthorisationNumberPage => ua => AddIdentifierYesNoPage.route(ua, departureId, mode)
+    case AddIdentifierYesNoPage             => ua => addIdentifierYesNoNavigation(ua, departureId, mode)
+    case AdditionalIdentifierPage | CoordinatesPage | UnLocodePage | AddressPage =>
+      ua => AddContactYesNoPage.route(ua, departureId, mode)
+    case AddContactYesNoPage         => ua => addContactYesNoNavigation(ua, departureId, mode)
+    case NamePage                    => ua => PhoneNumberPage.route(ua, departureId, mode)
+    case CustomsOfficeIdentifierPage => ua => placeOfLoadingExistsRedirect(ua, departureId, mode)
+    case PhoneNumberPage             => ua => phoneNumberPageNavigation(ua, departureId, mode)
+    case LimitDatePage               => ua => limitDatePageNavigation(departureId, mode, ua)
   }
 
   override def checkRoutes(departureId: String, mode: Mode): PartialFunction[Page, UserAnswers => Option[Call]] = {
-    case LimitDatePage                               => _ => Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
+    case LimitDatePage => _ => Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
     case LocationTypePage | InferredLocationTypePage => ua => IdentificationPage.route(ua, departureId, mode)
     case AddIdentifierYesNoPage                      => ua => addIdentifierYesNoNavigation(ua, departureId, mode)
     case EoriPage | AuthorisationNumberPage          => ua => AddIdentifierYesNoPage.route(ua, departureId, mode)
-    case AdditionalIdentifierPage | CoordinatesPage | UnLocodePage | AddressPage => ua => AddContactYesNoPage.route(ua, departureId, mode)
-    case CustomsOfficeIdentifierPage                                             => ua => placeOfLoadingExistsRedirect(ua, departureId, mode)
-    case IdentificationPage | InferredIdentificationPage                         => ua => routeIdentificationPageNavigation(ua, departureId, mode)
-    case AddContactYesNoPage                                                     => ua => addContactYesNoNavigation(ua, departureId, mode)
-    case NamePage                                                                => ua => namePageNavigation(ua, departureId, mode)
-    case PhoneNumberPage                                                         => ua => phoneNumberPageNavigation(ua, departureId, mode)
-    case CountryPage                                                             => ua => AddressPage.route(ua, departureId, mode)
+    case AdditionalIdentifierPage | CoordinatesPage | UnLocodePage | AddressPage =>
+      ua => AddContactYesNoPage.route(ua, departureId, mode)
+    case CustomsOfficeIdentifierPage => ua => placeOfLoadingExistsRedirect(ua, departureId, mode)
+    case IdentificationPage | InferredIdentificationPage =>
+      ua => routeIdentificationPageNavigation(ua, departureId, mode)
+    case AddContactYesNoPage => ua => addContactYesNoNavigation(ua, departureId, mode)
+    case NamePage            => ua => namePageNavigation(ua, departureId, mode)
+    case PhoneNumberPage     => ua => phoneNumberPageNavigation(ua, departureId, mode)
+    case CountryPage         => ua => AddressPage.route(ua, departureId, mode)
   }
 
   private def namePageNavigation(ua: UserAnswers, departureId: String, mode: Mode): Option[Call] =
     (ua.get(PhoneNumberPage).isEmpty, ua.get(AddContactYesNoPage).contains(true)) match {
-      case (true, true) => Some(controllers.locationOfGoods.contact.routes.PhoneNumberController.onPageLoad(departureId, mode))
-      case _            => Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
+      case (true, true) =>
+        Some(controllers.locationOfGoods.contact.routes.PhoneNumberController.onPageLoad(departureId, mode))
+      case _ => Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
     }
 
-  private def routeIdentificationPageNavigation(userAnswers: UserAnswers, departureId: String, mode: Mode): Option[Call] =
-    (userAnswers.get(IdentificationPage) orElse userAnswers.get(InferredIdentificationPage)).map(_.code).flatMap {
-      case CustomsOfficeIdentifier       => Some(controllers.locationOfGoods.routes.CustomsOfficeIdentifierController.onPageLoad(departureId, mode))
-      case EoriNumberIdentifier          => Some(controllers.locationOfGoods.routes.EoriController.onPageLoad(departureId, mode))
-      case AuthorisationNumberIdentifier => Some(controllers.locationOfGoods.routes.AuthorisationNumberController.onPageLoad(departureId, mode))
-      case CoordinatesIdentifier         => Some(controllers.locationOfGoods.routes.CoordinatesController.onPageLoad(departureId, mode))
-      case UnlocodeIdentifier            => Some(controllers.locationOfGoods.routes.UnLocodeController.onPageLoad(departureId, mode))
-      case AddressIdentifier             => Some(controllers.locationOfGoods.routes.CountryController.onPageLoad(departureId, mode))
-      case _                             => None
+  private def routeIdentificationPageNavigation(
+      userAnswers: UserAnswers,
+      departureId: String,
+      mode: Mode
+  ): Option[Call] =
+    userAnswers.get(IdentificationPage).orElse(userAnswers.get(InferredIdentificationPage)).map(_.code).flatMap {
+      case CustomsOfficeIdentifier =>
+        Some(controllers.locationOfGoods.routes.CustomsOfficeIdentifierController.onPageLoad(departureId, mode))
+      case EoriNumberIdentifier => Some(controllers.locationOfGoods.routes.EoriController.onPageLoad(departureId, mode))
+      case AuthorisationNumberIdentifier =>
+        Some(controllers.locationOfGoods.routes.AuthorisationNumberController.onPageLoad(departureId, mode))
+      case CoordinatesIdentifier =>
+        Some(controllers.locationOfGoods.routes.CoordinatesController.onPageLoad(departureId, mode))
+      case UnlocodeIdentifier =>
+        Some(controllers.locationOfGoods.routes.UnLocodeController.onPageLoad(departureId, mode))
+      case AddressIdentifier => Some(controllers.locationOfGoods.routes.CountryController.onPageLoad(departureId, mode))
+      case _                 => None
     }
 
   private def locationOfGoodsNavigation(ua: UserAnswers, departureId: String, mode: Mode): Option[Call] =
@@ -84,7 +97,7 @@ class LocationOfGoodsNavigator @Inject() () extends Navigator {
     }
 
   private def addIdentifierYesNoNavigation(userAnswers: UserAnswers, departureId: String, mode: Mode): Option[Call] =
-    userAnswers.get(AddIdentifierYesNoPage) flatMap {
+    userAnswers.get(AddIdentifierYesNoPage).flatMap {
       case true  => AdditionalIdentifierPage.route(userAnswers, departureId, mode)
       case false => AddContactYesNoPage.route(userAnswers, departureId, mode)
     }
@@ -92,14 +105,14 @@ class LocationOfGoodsNavigator @Inject() () extends Navigator {
   private def addContactYesNoNavigation(userAnswers: UserAnswers, departureId: String, mode: Mode): Option[Call] =
     mode match {
       case NormalMode =>
-        userAnswers.get(AddContactYesNoPage) flatMap {
+        userAnswers.get(AddContactYesNoPage).flatMap {
           case true  => NamePage.route(userAnswers, departureId, mode)
           case false => placeOfLoadingExistsRedirect(userAnswers, departureId, mode)
         }
       case CheckMode =>
         userAnswers.get(AddContactYesNoPage) match {
           case Some(true) if userAnswers.get(NamePage).isEmpty => NamePage.route(userAnswers, departureId, mode)
-          case _                                               => Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
+          case _ => Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
         }
     }
 
@@ -114,4 +127,5 @@ class LocationOfGoodsNavigator @Inject() () extends Navigator {
       case Some(_) => locationPageNavigation(departureId, mode, userAnswers)
       case None    => AddUnLocodePage.route(userAnswers, departureId, mode)
     }
+
 }

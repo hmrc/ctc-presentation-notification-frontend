@@ -32,21 +32,25 @@ class ContainerIdentificationNumberViewSpec extends InputTextViewBehaviours[Stri
   override def form: Form[String] = new NameFormProvider()(prefix)
 
   override def applyView(form: Form[String]): HtmlFormat.Appendable =
-    injector.instanceOf[ContainerIdentificationNumberView].apply(form, departureId, NormalMode, equipmentIndex)(fakeRequest, messages)
+    injector
+      .instanceOf[ContainerIdentificationNumberView]
+      .apply(form, departureId, NormalMode, equipmentIndex)(fakeRequest, messages)
 
-  implicit override val arbitraryT: Arbitrary[String] = Arbitrary(Gen.alphaStr)
+  override implicit val arbitraryT: Arbitrary[String] = Arbitrary(Gen.alphaStr)
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithSectionCaption("Transport equipment")
+  behave.like(pageWithSectionCaption("Transport equipment"))
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithHint("This can be up to 17 characters long and include both letters and numbers, for example AABB3322110.")
+  behave.like(
+    pageWithHint("This can be up to 17 characters long and include both letters and numbers, for example AABB3322110.")
+  )
 
-  behave like pageWithInputText(Some(InputSize.Width20))
+  behave.like(pageWithInputText(Some(InputSize.Width20)))
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

@@ -25,7 +25,7 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class LocationTypeService @Inject() (
-  referenceDataConnector: ReferenceDataConnector
+    referenceDataConnector: ReferenceDataConnector
 )(implicit ec: ExecutionContext) {
 
   def getLocationTypes(isSimplified: Boolean)(implicit hc: HeaderCarrier): Future[Seq[LocationType]] = {

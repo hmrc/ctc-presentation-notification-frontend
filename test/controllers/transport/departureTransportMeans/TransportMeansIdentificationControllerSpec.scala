@@ -37,18 +37,29 @@ import views.html.transport.departureTransportMeans.TransportMeansIdentification
 
 import scala.concurrent.Future
 
-class TransportMeansIdentificationControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class TransportMeansIdentificationControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val identificationType1 = TransportMeansIdentification("40", "IATA flight number")
   private val identificationType2 = TransportMeansIdentification("41", "Registration Number of the Aircraft")
   private val identificationTypes = Seq(identificationType1, identificationType2)
 
   private val formProvider = new EnumerableFormProvider()
-  private val form         = formProvider[TransportMeansIdentification]("consignment.departureTransportMeans.identification", identificationTypes)
-  private val mode         = NormalMode
+
+  private val form = formProvider[TransportMeansIdentification](
+    "consignment.departureTransportMeans.identification",
+    identificationTypes
+  )
+
+  private val mode = NormalMode
 
   private lazy val identificationRoute =
-    controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationController.onPageLoad(departureId, mode, transportIndex).url
+    controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationController
+      .onPageLoad(departureId, mode, transportIndex)
+      .url
 
   private val mockMeansOfTransportIdentificationTypesService: MeansOfTransportIdentificationTypesService =
     mock[MeansOfTransportIdentificationTypesService]
@@ -61,7 +72,10 @@ class TransportMeansIdentificationControllerSpec extends SpecBase with AppWithDe
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
     super
       .guiceApplicationBuilder()
-      .overrides(bind(classOf[MeansOfTransportIdentificationTypesService]).toInstance(mockMeansOfTransportIdentificationTypesService))
+      .overrides(
+        bind(classOf[MeansOfTransportIdentificationTypesService])
+          .toInstance(mockMeansOfTransportIdentificationTypesService)
+      )
 
   "TransportMeansIdentification Controller" - {
 
@@ -109,7 +123,7 @@ class TransportMeansIdentificationControllerSpec extends SpecBase with AppWithDe
     }
 
     "must redirect to the next page when valid data is submitted" in {
-      when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+      when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
       when(mockMeansOfTransportIdentificationTypesService.getMeansOfTransportIdentificationTypes(any())(any(), any()))
         .thenReturn(Future.successful(identificationTypes))
 
@@ -176,4 +190,5 @@ class TransportMeansIdentificationControllerSpec extends SpecBase with AppWithDe
     }
 
   }
+
 }

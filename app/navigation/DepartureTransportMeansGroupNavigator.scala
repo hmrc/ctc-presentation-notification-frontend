@@ -34,18 +34,24 @@ class DepartureTransportMeansGroupNavigator(nextIndex: Index) extends Navigator 
   }
 
   private def addAnotherTransportMeansNavigation(ua: UserAnswers, departureId: String): Option[Call] =
-    ua.get(AddAnotherTransportMeansPage) map {
+    ua.get(AddAnotherTransportMeansPage).map {
       case true =>
-        controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationController.onPageLoad(departureId, NormalMode, nextIndex)
+        controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationController
+          .onPageLoad(departureId, NormalMode, nextIndex)
       case false =>
         controllers.routes.CheckYourAnswersController.onPageLoad(departureId)
     }
+
 }
 
 object DepartureTransportMeansGroupNavigator {
 
   class DepartureTransportMeansGroupNavigatorProvider @Inject() {
 
-    def apply(nextIndex: Index): DepartureTransportMeansGroupNavigator = new DepartureTransportMeansGroupNavigator(nextIndex)
+    def apply(nextIndex: Index): DepartureTransportMeansGroupNavigator = new DepartureTransportMeansGroupNavigator(
+      nextIndex
+    )
+
   }
+
 }

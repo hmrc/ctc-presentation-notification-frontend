@@ -22,7 +22,12 @@ import play.api.data.{Form, FormError}
 
 class OptionFieldBehaviours extends FieldBehaviours with Generators {
 
-  def optionsField[T <: Radioable[T]](form: Form[?], fieldName: String, validValues: Seq[T], invalidError: FormError): Unit = {
+  def optionsField[T <: Radioable[T]](
+      form: Form[?],
+      fieldName: String,
+      validValues: Seq[T],
+      invalidError: FormError
+  ): Unit = {
 
     "must bind all valid values" in {
 
@@ -37,11 +42,11 @@ class OptionFieldBehaviours extends FieldBehaviours with Generators {
 
       val generator = stringsExceptSpecificValues(validValues.map(_.toString))
 
-      forAll(generator -> "invalidValue") {
-        value =>
-          val result = form.bind(Map(fieldName -> value)).apply(fieldName)
-          result.errors mustEqual Seq(invalidError)
+      forAll(generator -> "invalidValue") { value =>
+        val result = form.bind(Map(fieldName -> value)).apply(fieldName)
+        result.errors mustEqual Seq(invalidError)
       }
     }
   }
+
 }

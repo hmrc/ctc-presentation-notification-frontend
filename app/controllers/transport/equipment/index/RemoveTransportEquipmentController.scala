@@ -32,12 +32,12 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class RemoveTransportEquipmentController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  actions: Actions,
-  formProvider: YesNoFormProvider,
-  val controllerComponents: MessagesControllerComponents,
-  view: RemoveTransportEquipmentView
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    actions: Actions,
+    formProvider: YesNoFormProvider,
+    val controllerComponents: MessagesControllerComponents,
+    view: RemoveTransportEquipmentView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
@@ -49,31 +49,34 @@ class RemoveTransportEquipmentController @Inject() (
     formProvider("transport.equipment.index.removeTransportEquipment", equipmentIndex.display)
 
   def onPageLoad(departureId: String, mode: Mode, equipmentIndex: Index): Action[AnyContent] = actions
-    .requireIndex(departureId, EquipmentSection(equipmentIndex), addAnother(departureId, mode)) {
-      implicit request =>
-        val identificationNumber: Option[String] = request.userAnswers.get(ContainerIdentificationNumberPage(equipmentIndex))
-        Ok(view(form(equipmentIndex), departureId, mode, equipmentIndex, identificationNumber))
+    .requireIndex(departureId, EquipmentSection(equipmentIndex), addAnother(departureId, mode)) { implicit request =>
+      val identificationNumber: Option[String] =
+        request.userAnswers.get(ContainerIdentificationNumberPage(equipmentIndex))
+      Ok(view(form(equipmentIndex), departureId, mode, equipmentIndex, identificationNumber))
     }
 
   def onSubmit(departureId: String, mode: Mode, equipmentIndex: Index): Action[AnyContent] = actions
     .requireIndex(departureId, EquipmentSection(equipmentIndex), addAnother(departureId, mode))
-    .async {
-      implicit request =>
-        val identificationNumber: Option[String] = request.userAnswers.get(ContainerIdentificationNumberPage(equipmentIndex))
-        form(equipmentIndex)
-          .bindFromRequest()
-          .fold(
-            formWithErrors => Future.successful(BadRequest(view(formWithErrors, departureId, mode, equipmentIndex, identificationNumber))),
-            value =>
-              for {
-                updatedAnswers <-
-                  if (value) {
-                    Future.fromTry(request.userAnswers.remove(EquipmentSection(equipmentIndex)))
-                  } else {
-                    Future.successful(request.userAnswers)
-                  }
-                _ <- sessionRepository.set(updatedAnswers)
-              } yield Redirect(addAnother(departureId, mode))
-          )
+    .async { implicit request =>
+      val identificationNumber: Option[String] =
+        request.userAnswers.get(ContainerIdentificationNumberPage(equipmentIndex))
+      form(equipmentIndex)
+        .bindFromRequest()
+        .fold(
+          formWithErrors =>
+            Future
+              .successful(BadRequest(view(formWithErrors, departureId, mode, equipmentIndex, identificationNumber))),
+          value =>
+            for {
+              updatedAnswers <-
+                if (value) {
+                  Future.fromTry(request.userAnswers.remove(EquipmentSection(equipmentIndex)))
+                } else {
+                  Future.successful(request.userAnswers)
+                }
+              _ <- sessionRepository.set(updatedAnswers)
+            } yield Redirect(addAnother(departureId, mode))
+        )
     }
+
 }

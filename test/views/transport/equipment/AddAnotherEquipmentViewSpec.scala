@@ -54,23 +54,25 @@ class AddAnotherEquipmentViewSpec extends ListWithActionsViewBehaviours {
 
   override val prefix: String = "transport.equipment.addAnotherEquipment"
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithSectionCaption("Transport equipment")
+  behave.like(pageWithSectionCaption("Transport equipment"))
 
-  behave like pageWithMoreItemsAllowed(notMaxedOutViewModel.count)()
+  behave.like(pageWithMoreItemsAllowed(notMaxedOutViewModel.count)())
 
-  behave like pageWithItemsMaxedOut(maxedOutViewModel.count)
+  behave.like(pageWithItemsMaxedOut(maxedOutViewModel.count))
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 
   "page with no more items" - {
 
     val doc = parseView(applyNoMoreItemsView)
-    behave like pageWithContent(
-      doc,
-      "p",
-      "You cannot add any more transport equipment as there are no more items to apply to it. To add another transport equipment, you need to add an item first."
+    behave.like(
+      pageWithContent(
+        doc,
+        "p",
+        "You cannot add any more transport equipment as there are no more items to apply to it. To add another transport equipment, you need to add an item first."
+      )
     )
   }
 

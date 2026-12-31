@@ -26,7 +26,10 @@ import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalacheck.Arbitrary.arbitrary
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
-import pages.transport.departureTransportMeans.{TransportMeansIdentificationNumberPage, TransportMeansIdentificationPage}
+import pages.transport.departureTransportMeans.{
+  TransportMeansIdentificationNumberPage,
+  TransportMeansIdentificationPage
+}
 import play.api.inject
 import play.api.inject.guice.GuiceApplicationBuilder
 import play.api.test.FakeRequest
@@ -36,7 +39,11 @@ import views.html.transport.departureTransportMeans.TransportMeansIdentification
 
 import scala.concurrent.Future
 
-class TransportMeansIdentificationNumberControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class TransportMeansIdentificationNumberControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val prefix = "consignment.departureTransportMeans.identificationNumber"
 
@@ -48,102 +55,100 @@ class TransportMeansIdentificationNumberControllerSpec extends SpecBase with App
     mock[MeansOfTransportIdentificationTypesService]
 
   private lazy val identificationNumberRoute =
-    controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationNumberController.onPageLoad(departureId, mode, transportIndex).url
+    controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationNumberController
+      .onPageLoad(departureId, mode, transportIndex)
+      .url
 
   private val validAnswer = "testString"
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
     super
       .guiceApplicationBuilder()
-      .overrides(inject.bind(classOf[MeansOfTransportIdentificationTypesService]).toInstance(mockMeansOfTransportIdentificationTypesService))
+      .overrides(
+        inject
+          .bind(classOf[MeansOfTransportIdentificationTypesService])
+          .toInstance(mockMeansOfTransportIdentificationTypesService)
+      )
 
   "IdentificationNumber Controller" - {
 
-    "must return Ok and the correct view for a get" in {
-      forAll(arbitrary[TransportMeansIdentification]) {
-        identifier =>
-          val userAnswers = emptyUserAnswers
-            .setValue(TransportMeansIdentificationPage(transportIndex), identifier)
+    "must return Ok and the correct view for a get" in
+      forAll(arbitrary[TransportMeansIdentification]) { identifier =>
+        val userAnswers = emptyUserAnswers
+          .setValue(TransportMeansIdentificationPage(transportIndex), identifier)
 
-          setExistingUserAnswers(userAnswers)
-          val request = FakeRequest(GET, identificationNumberRoute)
+        setExistingUserAnswers(userAnswers)
+        val request = FakeRequest(GET, identificationNumberRoute)
 
-          val result = route(app, request).value
+        val result = route(app, request).value
 
-          val view = injector.instanceOf[TransportMeansIdentificationNumberView]
+        val view = injector.instanceOf[TransportMeansIdentificationNumberView]
 
-          status(result) mustEqual OK
+        status(result) mustEqual OK
 
-          contentAsString(result) mustEqual
-            view(form, departureId, mode, identifier.asString, transportIndex)(request, messages).toString
+        contentAsString(result) mustEqual
+          view(form, departureId, mode, identifier.asString, transportIndex)(request, messages).toString
       }
-    }
 
-    "must populate the view correctly on a GET when the question has previously been answered" in {
-      forAll(arbitrary[TransportMeansIdentification]) {
-        identifier =>
+    "must populate the view correctly on a GET when the question has previously been answered" in
+      forAll(arbitrary[TransportMeansIdentification]) { identifier =>
+        val userAnswers = emptyUserAnswers
+          .setValue(TransportMeansIdentificationPage(transportIndex), identifier)
+          .setValue(TransportMeansIdentificationNumberPage(transportIndex), "testString")
+
+        setExistingUserAnswers(userAnswers)
+
+        val request    = FakeRequest(GET, identificationNumberRoute)
+        val filledForm = form.bind(Map("value" -> "testString"))
+
+        val result = route(app, request).value
+
+        val view = injector.instanceOf[TransportMeansIdentificationNumberView]
+
+        status(result) mustEqual OK
+
+        contentAsString(result) mustEqual
+          view(filledForm, departureId, mode, identifier.asString, transportIndex)(request, messages).toString
+      }
+
+    "must redirect to the next page when valid data is submitted" in
+      forAll(arbitrary[TransportMeansIdentification]) { identifier =>
+        val userAnswers = emptyUserAnswers
+          .setValue(TransportMeansIdentificationPage(transportIndex), identifier)
+
+        setExistingUserAnswers(userAnswers)
+
+        when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
+
+        val request = FakeRequest(POST, identificationNumberRoute)
+          .withFormUrlEncodedBody(("value", validAnswer))
+
+        val result = route(app, request).value
+
+        status(result) mustEqual SEE_OTHER
+
+        redirectLocation(result).value mustEqual onwardRoute.url
+      }
+
+    "must return a Bad Request and errors when invalid data is submitted" - {
+      "when identification type page has been answered" in
+        forAll(arbitrary[TransportMeansIdentification]) { identifier =>
           val userAnswers = emptyUserAnswers
             .setValue(TransportMeansIdentificationPage(transportIndex), identifier)
-            .setValue(TransportMeansIdentificationNumberPage(transportIndex), "testString")
-
           setExistingUserAnswers(userAnswers)
 
-          val request    = FakeRequest(GET, identificationNumberRoute)
-          val filledForm = form.bind(Map("value" -> "testString"))
+          val request    = FakeRequest(POST, identificationNumberRoute).withFormUrlEncodedBody(("value", ""))
+          val filledForm = form.bind(Map("value" -> ""))
 
           val result = route(app, request).value
 
-          val view = injector.instanceOf[TransportMeansIdentificationNumberView]
+          status(result) mustEqual BAD_REQUEST
 
-          status(result) mustEqual OK
+          val view = injector.instanceOf[TransportMeansIdentificationNumberView]
 
           contentAsString(result) mustEqual
             view(filledForm, departureId, mode, identifier.asString, transportIndex)(request, messages).toString
-      }
-    }
-
-    "must redirect to the next page when valid data is submitted" in {
-      forAll(arbitrary[TransportMeansIdentification]) {
-        identifier =>
-          val userAnswers = emptyUserAnswers
-            .setValue(TransportMeansIdentificationPage(transportIndex), identifier)
-
-          setExistingUserAnswers(userAnswers)
-
-          when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
-
-          val request = FakeRequest(POST, identificationNumberRoute)
-            .withFormUrlEncodedBody(("value", validAnswer))
-
-          val result = route(app, request).value
-
-          status(result) mustEqual SEE_OTHER
-
-          redirectLocation(result).value mustEqual onwardRoute.url
-      }
-    }
-
-    "must return a Bad Request and errors when invalid data is submitted" - {
-      "when identification type page has been answered" in {
-        forAll(arbitrary[TransportMeansIdentification]) {
-          identifier =>
-            val userAnswers = emptyUserAnswers
-              .setValue(TransportMeansIdentificationPage(transportIndex), identifier)
-            setExistingUserAnswers(userAnswers)
-
-            val request    = FakeRequest(POST, identificationNumberRoute).withFormUrlEncodedBody(("value", ""))
-            val filledForm = form.bind(Map("value" -> ""))
-
-            val result = route(app, request).value
-
-            status(result) mustEqual BAD_REQUEST
-
-            val view = injector.instanceOf[TransportMeansIdentificationNumberView]
-
-            contentAsString(result) mustEqual
-              view(filledForm, departureId, mode, identifier.asString, transportIndex)(request, messages).toString
         }
-      }
 
     }
 
@@ -174,4 +179,5 @@ class TransportMeansIdentificationNumberControllerSpec extends SpecBase with App
       redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

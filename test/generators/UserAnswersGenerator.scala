@@ -44,13 +44,13 @@ trait UserAnswersGenerator extends TryValues {
         id = id,
         eoriNumber = eoriNumber,
         lrn = lrn,
-        data = data.foldLeft(Json.obj()) {
-          case (obj, (path, value)) =>
-            obj.setObject(path.path, value).get
+        data = data.foldLeft(Json.obj()) { case (obj, (path, value)) =>
+          obj.setObject(path.path, value).get
         },
         lastUpdated = Instant.now(),
         departureData = ie015Data
       )
     }
   }
+
 }

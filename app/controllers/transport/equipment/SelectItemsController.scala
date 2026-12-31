@@ -32,20 +32,20 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class SelectItemsController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  navigator: GoodsReferenceNavigator,
-  actions: Actions,
-  formProvider: ItemFormProvider,
-  val controllerComponents: MessagesControllerComponents,
-  view: SelectItemsView,
-  viewModelProvider: SelectItemsViewModelProvider
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    navigator: GoodsReferenceNavigator,
+    actions: Actions,
+    formProvider: ItemFormProvider,
+    val controllerComponents: MessagesControllerComponents,
+    view: SelectItemsView,
+    viewModelProvider: SelectItemsViewModelProvider
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
 
-  def onPageLoad(departureId: String, mode: Mode, equipmentIndex: Index, itemIndex: Index): Action[AnyContent] = actions.requireData(departureId) {
-    implicit request =>
+  def onPageLoad(departureId: String, mode: Mode, equipmentIndex: Index, itemIndex: Index): Action[AnyContent] =
+    actions.requireData(departureId) { implicit request =>
       val getSelectedItem = request.userAnswers.get(ItemPage(equipmentIndex, itemIndex))
       val viewModel       = viewModelProvider(request.userAnswers, getSelectedItem)
       val form            = formProvider("transport.equipment.selectItems", viewModel.items)
@@ -55,10 +55,10 @@ class SelectItemsController @Inject() (
       }
 
       Ok(view(preparedForm, equipmentIndex, itemIndex, departureId, viewModel, mode))
-  }
+    }
 
-  def onSubmit(departureId: String, mode: Mode, equipmentIndex: Index, itemIndex: Index): Action[AnyContent] = actions.requireData(departureId).async {
-    implicit request =>
+  def onSubmit(departureId: String, mode: Mode, equipmentIndex: Index, itemIndex: Index): Action[AnyContent] =
+    actions.requireData(departureId).async { implicit request =>
       val getSelectedItem = request.userAnswers.get(ItemPage(equipmentIndex, itemIndex))
       val viewModel       = viewModelProvider(request.userAnswers, getSelectedItem)
 
@@ -66,12 +66,15 @@ class SelectItemsController @Inject() (
       form
         .bindFromRequest()
         .fold(
-          formWithErrors => Future.successful(BadRequest(view(formWithErrors, equipmentIndex, itemIndex, departureId, viewModel, mode))),
+          formWithErrors =>
+            Future
+              .successful(BadRequest(view(formWithErrors, equipmentIndex, itemIndex, departureId, viewModel, mode))),
           value =>
             for {
               updatedAnswers <- Future.fromTry(request.userAnswers.set(ItemPage(equipmentIndex, itemIndex), value))
               _              <- sessionRepository.set(updatedAnswers)
             } yield Redirect(navigator.nextPage(ItemPage(equipmentIndex, itemIndex), updatedAnswers, departureId, mode))
         )
-  }
+    }
+
 }

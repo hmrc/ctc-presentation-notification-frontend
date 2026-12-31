@@ -36,14 +36,14 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class ApplyAnotherItemController @Inject() (
-  override val messagesApi: MessagesApi,
-  actions: Actions,
-  formProvider: AddAnotherFormProvider,
-  val controllerComponents: MessagesControllerComponents,
-  view: ApplyAnotherItemView,
-  viewModelProvider: ApplyAnotherItemViewModelProvider,
-  sessionRepository: SessionRepository,
-  navigatorProvider: GoodsReferenceGroupNavigatorProvider
+    override val messagesApi: MessagesApi,
+    actions: Actions,
+    formProvider: AddAnotherFormProvider,
+    val controllerComponents: MessagesControllerComponents,
+    view: ApplyAnotherItemView,
+    viewModelProvider: ApplyAnotherItemViewModelProvider,
+    sessionRepository: SessionRepository,
+    navigatorProvider: GoodsReferenceGroupNavigatorProvider
 )(implicit config: FrontendAppConfig, ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
@@ -51,10 +51,10 @@ class ApplyAnotherItemController @Inject() (
   private def form(viewModel: ApplyAnotherItemViewModel, equipmentIndex: Index): Form[Boolean] =
     formProvider(viewModel.prefix, viewModel.allowMore, equipmentIndex.display)
 
-  def onPageLoad(departureId: String, mode: Mode, equipmentIndex: Index): Action[AnyContent] = actions.requireData(departureId) {
-    implicit request =>
+  def onPageLoad(departureId: String, mode: Mode, equipmentIndex: Index): Action[AnyContent] =
+    actions.requireData(departureId) { implicit request =>
       val isNumberItemsZero: Boolean = SelectItemsViewModel(request.userAnswers).items.values.isEmpty
-      val viewModel                  = viewModelProvider(request.userAnswers, departureId, mode, equipmentIndex, isNumberItemsZero)
+      val viewModel = viewModelProvider(request.userAnswers, departureId, mode, equipmentIndex, isNumberItemsZero)
       viewModel.count match {
         case 0 =>
           Redirect(routes.SelectItemsController.onPageLoad(departureId, mode, equipmentIndex, Index(0)))
@@ -65,26 +65,26 @@ class ApplyAnotherItemController @Inject() (
           }
           Ok(view(preparedForm, viewModel))
       }
-  }
+    }
 
-  def onSubmit(departureId: String, mode: Mode, equipmentIndex: Index): Action[AnyContent] = actions.requireData(departureId).async {
-    implicit request =>
+  def onSubmit(departureId: String, mode: Mode, equipmentIndex: Index): Action[AnyContent] =
+    actions.requireData(departureId).async { implicit request =>
       val isNumberItemsZero: Boolean = SelectItemsViewModel(request.userAnswers).items.values.isEmpty
-      val viewModel                  = viewModelProvider(request.userAnswers, departureId, mode, equipmentIndex, isNumberItemsZero)
+      val viewModel = viewModelProvider(request.userAnswers, departureId, mode, equipmentIndex, isNumberItemsZero)
       form(viewModel, equipmentIndex)
         .bindFromRequest()
         .fold(
           formWithErrors => Future.successful(BadRequest(view(formWithErrors, viewModel))),
           value => redirect(departureId, mode, value, equipmentIndex, viewModel.nextIndex)
         )
-  }
+    }
 
   private def redirect(
-    departureId: String,
-    mode: Mode,
-    value: Boolean,
-    equipmentIndex: Index,
-    nextGoodsReferenceIndex: Index
+      departureId: String,
+      mode: Mode,
+      value: Boolean,
+      equipmentIndex: Index,
+      nextGoodsReferenceIndex: Index
   )(implicit request: MandatoryDataRequest[?]): Future[Result] =
     for {
       updatedAnswers <- Future.fromTry(request.userAnswers.set(ApplyAnotherItemPage(equipmentIndex), value))

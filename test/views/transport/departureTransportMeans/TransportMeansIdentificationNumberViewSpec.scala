@@ -30,7 +30,8 @@ class TransportMeansIdentificationNumberViewSpec extends InputTextViewBehaviours
 
   override def form: Form[String] = new DepartureTransportMeansIdentificationNumberFormProvider()(prefix)
 
-  val identificationType: TransportMeansIdentification = TransportMeansIdentification("80", "European vessel identification number (ENI Code)")
+  val identificationType: TransportMeansIdentification =
+    TransportMeansIdentification("80", "European vessel identification number (ENI Code)")
 
   override def applyView(form: Form[String]): HtmlFormat.Appendable =
     injector
@@ -39,21 +40,21 @@ class TransportMeansIdentificationNumberViewSpec extends InputTextViewBehaviours
 
   override val prefix: String = "consignment.departureTransportMeans.identificationNumber"
 
-  implicit override val arbitraryT: Arbitrary[String] = Arbitrary(Gen.alphaStr)
+  override implicit val arbitraryT: Arbitrary[String] = Arbitrary(Gen.alphaStr)
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithSectionCaption("Departure means of transport")
+  behave.like(pageWithSectionCaption("Departure means of transport"))
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithInputText(Some(InputSize.Width20))
+  behave.like(pageWithInputText(Some(InputSize.Width20)))
 
-  behave like pageWithHint("This can be up to 35 characters long and include both letters and numbers.")
+  behave.like(pageWithHint("This can be up to 35 characters long and include both letters and numbers."))
 
-  behave like pageWithInsetText(identificationType.asString)
+  behave.like(pageWithInsetText(identificationType.asString))
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

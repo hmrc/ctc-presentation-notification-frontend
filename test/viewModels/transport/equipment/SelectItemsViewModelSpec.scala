@@ -88,8 +88,9 @@ class SelectItemsViewModelSpec extends SpecBase with Generators with ScalaCheckP
           )
         )
 
-        val updatedConsignment = emptyUserAnswers.departureData.Consignment.copy(HouseConsignment = updatedHouseConsignment)
-        val departureData      = emptyUserAnswers.departureData.copy(Consignment = updatedConsignment)
+        val updatedConsignment =
+          emptyUserAnswers.departureData.Consignment.copy(HouseConsignment = updatedHouseConsignment)
+        val departureData = emptyUserAnswers.departureData.copy(Consignment = updatedConsignment)
 
         val userAnswers = emptyUserAnswers
           .setValue(ItemPage(Index(0), Index(0)), Item(1, "item1"))
@@ -161,8 +162,9 @@ class SelectItemsViewModelSpec extends SpecBase with Generators with ScalaCheckP
           )
         )
 
-        val updatedConsignment = emptyUserAnswers.departureData.Consignment.copy(HouseConsignment = updatedHouseConsignment)
-        val departureData      = emptyUserAnswers.departureData.copy(Consignment = updatedConsignment)
+        val updatedConsignment =
+          emptyUserAnswers.departureData.Consignment.copy(HouseConsignment = updatedHouseConsignment)
+        val departureData = emptyUserAnswers.departureData.copy(Consignment = updatedConsignment)
 
         val userAnswers = emptyUserAnswers
           .setValue(ItemPage(Index(0), Index(0)), Item(1, "item1"))
@@ -208,8 +210,9 @@ class SelectItemsViewModelSpec extends SpecBase with Generators with ScalaCheckP
           )
         )
 
-        val updatedConsignment = emptyUserAnswers.departureData.Consignment.copy(HouseConsignment = updatedHouseConsignment)
-        val departureData      = emptyUserAnswers.departureData.copy(Consignment = updatedConsignment)
+        val updatedConsignment =
+          emptyUserAnswers.departureData.Consignment.copy(HouseConsignment = updatedHouseConsignment)
+        val departureData = emptyUserAnswers.departureData.copy(Consignment = updatedConsignment)
 
         val userAnswers = emptyUserAnswers
           .setValue(ItemPage(Index(0), Index(0)), Item(1, "item1"))
@@ -232,8 +235,9 @@ class SelectItemsViewModelSpec extends SpecBase with Generators with ScalaCheckP
           )
         )
 
-        val updatedConsignment = emptyUserAnswers.departureData.Consignment.copy(HouseConsignment = updatedHouseConsignment)
-        val departureData      = emptyUserAnswers.departureData.copy(Consignment = updatedConsignment)
+        val updatedConsignment =
+          emptyUserAnswers.departureData.Consignment.copy(HouseConsignment = updatedHouseConsignment)
+        val departureData = emptyUserAnswers.departureData.copy(Consignment = updatedConsignment)
 
         val userAnswers = emptyUserAnswers
           .copy(departureData = departureData)
@@ -302,8 +306,9 @@ class SelectItemsViewModelSpec extends SpecBase with Generators with ScalaCheckP
           )
         )
 
-        val updatedConsignment = emptyUserAnswers.departureData.Consignment.copy(HouseConsignment = updatedHouseConsignment)
-        val departureData      = emptyUserAnswers.departureData.copy(Consignment = updatedConsignment)
+        val updatedConsignment =
+          emptyUserAnswers.departureData.Consignment.copy(HouseConsignment = updatedHouseConsignment)
+        val departureData = emptyUserAnswers.departureData.copy(Consignment = updatedConsignment)
 
         val userAnswers = emptyUserAnswers
           .setValue(SealIdentificationNumberPage(Index(0), Index(0)), "seal1")
@@ -311,7 +316,9 @@ class SelectItemsViewModelSpec extends SpecBase with Generators with ScalaCheckP
 
         val result = SelectItemsViewModel.apply(userAnswers)
 
-        val expectedResult = SelectItemsViewModel(SelectableList(Seq(Item(1, "item1"), Item(2, "item2"), Item(3, "item3"), Item(4, "item4"))))
+        val expectedResult = SelectItemsViewModel(
+          SelectableList(Seq(Item(1, "item1"), Item(2, "item2"), Item(3, "item3"), Item(4, "item4")))
+        )
 
         result mustEqual expectedResult
       }
@@ -373,18 +380,22 @@ class SelectItemsViewModelSpec extends SpecBase with Generators with ScalaCheckP
           )
         )
 
-        val updatedConsignment = emptyUserAnswers.departureData.Consignment.copy(HouseConsignment = updatedHouseConsignment)
-        val departureData      = emptyUserAnswers.departureData.copy(Consignment = updatedConsignment)
+        val updatedConsignment =
+          emptyUserAnswers.departureData.Consignment.copy(HouseConsignment = updatedHouseConsignment)
+        val departureData = emptyUserAnswers.departureData.copy(Consignment = updatedConsignment)
 
         val userAnswers = emptyUserAnswers
           .copy(departureData = departureData)
 
         val result = SelectItemsViewModel.apply(userAnswers)
 
-        val expectedResult = SelectItemsViewModel(SelectableList(Seq(Item(1, "item1"), Item(2, "item2"), Item(3, "item3"), Item(4, "item4"))))
+        val expectedResult = SelectItemsViewModel(
+          SelectableList(Seq(Item(1, "item1"), Item(2, "item2"), Item(3, "item3"), Item(4, "item4")))
+        )
 
         result mustEqual expectedResult
       }
     }
   }
+
 }

@@ -34,23 +34,25 @@ class TransportMeansNationalityViewSpec extends InputSelectViewBehaviours[Nation
   override def form: Form[Nationality] = formProvider.apply(prefix, SelectableList(values))
 
   override def applyView(form: Form[Nationality]): HtmlFormat.Appendable =
-    injector.instanceOf[TransportMeansNationalityView].apply(form, departureId, values, NormalMode, transportIndex)(fakeRequest, messages)
+    injector
+      .instanceOf[TransportMeansNationalityView]
+      .apply(form, departureId, values, NormalMode, transportIndex)(fakeRequest, messages)
 
-  implicit override val arbitraryT: Arbitrary[Nationality] = arbitraryNationality
+  override implicit val arbitraryT: Arbitrary[Nationality] = arbitraryNationality
 
   override val prefix: String = "consignment.departureTransportMeans.nationality"
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithSectionCaption("Departure means of transport")
+  behave.like(pageWithSectionCaption("Departure means of transport"))
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithSelect()
+  behave.like(pageWithSelect())
 
-  behave like pageWithHint("Enter the country or code, like Austria or AT.")
+  behave.like(pageWithHint("Enter the country or code, like Austria or AT."))
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

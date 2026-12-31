@@ -23,23 +23,25 @@ import org.scalacheck.Arbitrary.arbitrary
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 import pages.representative.{AddRepresentativeContactDetailsYesNoPage, NamePage, RepresentativePhoneNumberPage}
 
-class ContactPersonTransformerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class ContactPersonTransformerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val transformer = app.injector.instanceOf[ContactPersonTransformer]
 
   "must transform data " - {
-    "when contactPerson defined" in {
+    "when contactPerson defined" in
       forAll(
         arbitrary[ContactPersonType03]
-      ) {
-        contactPerson =>
-          val result = transformer.transform(Some(contactPerson)).apply(emptyUserAnswers).futureValue
+      ) { contactPerson =>
+        val result = transformer.transform(Some(contactPerson)).apply(emptyUserAnswers).futureValue
 
-          result.getValue(NamePage) mustEqual contactPerson.name
-          result.getValue(AddRepresentativeContactDetailsYesNoPage) mustEqual true
-          result.getValue(RepresentativePhoneNumberPage) mustEqual contactPerson.phoneNumber
+        result.getValue(NamePage) mustEqual contactPerson.name
+        result.getValue(AddRepresentativeContactDetailsYesNoPage) mustEqual true
+        result.getValue(RepresentativePhoneNumberPage) mustEqual contactPerson.phoneNumber
       }
-    }
     "when contactPerson undefined" in {
       val result = transformer.transform(None)(hc).apply(emptyUserAnswers).futureValue
       result.get(NamePage) must not be defined

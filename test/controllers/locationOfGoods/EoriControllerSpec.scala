@@ -143,4 +143,5 @@ class EoriControllerSpec extends SpecBase with AppWithDefaultMockFixtures with M
 
     }
   }
+
 }

@@ -25,20 +25,20 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class TransportEquipmentTransformer @Inject() (
-  sealsTransformer: SealsTransformer,
-  goodsReferencesTransformer: GoodsReferencesTransformer
+    sealsTransformer: SealsTransformer,
+    goodsReferencesTransformer: GoodsReferencesTransformer
 )(implicit ec: ExecutionContext)
     extends PageTransformer {
 
   def transform(
-    transportEquipments: Seq[TransportEquipmentType03]
+      transportEquipments: Seq[TransportEquipmentType03]
   ): UserAnswers => Future[UserAnswers] =
-    set(AddTransportEquipmentYesNoPage, transportEquipments.nonEmpty) andThen
-      transportEquipments.mapWithSets {
-        (value, equipmentIndex) =>
-          set(AddContainerIdentificationNumberYesNoPage(equipmentIndex), value.containerIdentificationNumber.isDefined) andThen
-            set(ContainerIdentificationNumberPage(equipmentIndex), value.containerIdentificationNumber) andThen
-            sealsTransformer.transform(value.Seal, equipmentIndex) andThen
-            goodsReferencesTransformer.transform(value.GoodsReference, equipmentIndex)
-      }
+    set(AddTransportEquipmentYesNoPage, transportEquipments.nonEmpty).andThen(transportEquipments.mapWithSets {
+      (value, equipmentIndex) =>
+        set(AddContainerIdentificationNumberYesNoPage(equipmentIndex), value.containerIdentificationNumber.isDefined)
+          .andThen(set(ContainerIdentificationNumberPage(equipmentIndex), value.containerIdentificationNumber))
+          .andThen(sealsTransformer.transform(value.Seal, equipmentIndex))
+          .andThen(goodsReferencesTransformer.transform(value.GoodsReference, equipmentIndex))
+    })
+
 }

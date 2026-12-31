@@ -24,7 +24,9 @@ import uk.gov.hmrc.http.HeaderCarrier
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
-class TransportModeCodesService @Inject() (referenceDataConnector: ReferenceDataConnector)(implicit ec: ExecutionContext) {
+class TransportModeCodesService @Inject() (referenceDataConnector: ReferenceDataConnector)(
+    implicit ec: ExecutionContext
+) {
 
   def getBorderModes()(implicit hc: HeaderCarrier): Future[Seq[BorderMode]] =
     referenceDataConnector
@@ -49,4 +51,5 @@ class TransportModeCodesService @Inject() (referenceDataConnector: ReferenceData
     referenceDataConnector
       .getBorderMode(code)
       .map(_.resolve())
+
 }

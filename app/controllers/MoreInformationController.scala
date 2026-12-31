@@ -29,21 +29,20 @@ import javax.inject.{Inject, Singleton}
 
 @Singleton
 class MoreInformationController @Inject() (
-  actions: Actions,
-  val controllerComponents: MessagesControllerComponents,
-  navigator: LocationOfGoodsNavigator,
-  view: MoreInformationView
+    actions: Actions,
+    val controllerComponents: MessagesControllerComponents,
+    navigator: LocationOfGoodsNavigator,
+    view: MoreInformationView
 ) extends FrontendBaseController
     with I18nSupport {
 
-  def onPageLoad(departureId: String): Action[AnyContent] = actions.requireData(departureId) {
-    implicit request =>
-      val lrn = request.userAnswers.lrn
-      Ok(view(lrn, departureId))
+  def onPageLoad(departureId: String): Action[AnyContent] = actions.requireData(departureId) { implicit request =>
+    val lrn = request.userAnswers.lrn
+    Ok(view(lrn, departureId))
   }
 
-  def onSubmit(departureId: String): Action[AnyContent] = actions.requireData(departureId) {
-    implicit request =>
-      Redirect(navigator.nextPage(MoreInformationPage, request.userAnswers, departureId, NormalMode))
+  def onSubmit(departureId: String): Action[AnyContent] = actions.requireData(departureId) { implicit request =>
+    Redirect(navigator.nextPage(MoreInformationPage, request.userAnswers, departureId, NormalMode))
   }
+
 }

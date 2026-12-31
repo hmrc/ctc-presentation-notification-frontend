@@ -34,10 +34,12 @@ import scala.concurrent.Future
 
 class AddSealYesNoControllerSpec extends SpecBase with AppWithDefaultMockFixtures with MockitoSugar {
 
-  private val formProvider           = new YesNoFormProvider()
-  private val form                   = formProvider("transport.equipment.index.addSealYesNo")
-  private val mode                   = NormalMode
-  private lazy val addSealYesNoRoute = equipmentRoutes.AddSealYesNoController.onPageLoad(departureId, mode, equipmentIndex).url
+  private val formProvider = new YesNoFormProvider()
+  private val form         = formProvider("transport.equipment.index.addSealYesNo")
+  private val mode         = NormalMode
+
+  private lazy val addSealYesNoRoute =
+    equipmentRoutes.AddSealYesNoController.onPageLoad(departureId, mode, equipmentIndex).url
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
     super
@@ -84,7 +86,7 @@ class AddSealYesNoControllerSpec extends SpecBase with AppWithDefaultMockFixture
 
       setExistingUserAnswers(emptyUserAnswers)
 
-      when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+      when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
 
       val request = FakeRequest(POST, addSealYesNoRoute)
         .withFormUrlEncodedBody(("value", "true"))
@@ -142,4 +144,5 @@ class AddSealYesNoControllerSpec extends SpecBase with AppWithDefaultMockFixture
       redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

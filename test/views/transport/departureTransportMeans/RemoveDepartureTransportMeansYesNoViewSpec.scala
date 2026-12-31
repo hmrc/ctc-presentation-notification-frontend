@@ -25,7 +25,8 @@ import views.html.transport.departureTransportMeans.RemoveDepartureTransportMean
 
 class RemoveDepartureTransportMeansYesNoViewSpec extends YesNoViewBehaviours {
 
-  val identificationType: TransportMeansIdentification = TransportMeansIdentification("80", "European vessel identification number (ENI Code)")
+  val identificationType: TransportMeansIdentification =
+    TransportMeansIdentification("80", "European vessel identification number (ENI Code)")
 
   val identificationNumber: Option[String] = Some("1234")
 
@@ -38,17 +39,17 @@ class RemoveDepartureTransportMeansYesNoViewSpec extends YesNoViewBehaviours {
 
   override val prefix: String = "consignment.departureTransportMeans.removeDepartureTransportMeans"
 
-  behave like pageWithTitle(index.display)
+  behave.like(pageWithTitle(index.display))
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithSectionCaption("Departure means of transport")
+  behave.like(pageWithSectionCaption("Departure means of transport"))
 
-  behave like pageWithHeading(index.display)
+  behave.like(pageWithHeading(index.display))
 
-  behave like pageWithRadioItems(args = Seq(index.display))
+  behave.like(pageWithRadioItems(args = Seq(index.display)))
 
-  behave like pageWithInsetText(s"${identificationType.asString} - ${identificationNumber.get}")
+  behave.like(pageWithInsetText(s"${identificationType.asString} - ${identificationNumber.get}"))
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

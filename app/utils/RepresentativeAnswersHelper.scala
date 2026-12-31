@@ -18,15 +18,20 @@ package utils
 
 import models.{Mode, UserAnswers}
 import pages.ActingAsRepresentativePage
-import pages.representative.{AddRepresentativeContactDetailsYesNoPage, EoriPage, NamePage, RepresentativePhoneNumberPage}
+import pages.representative.{
+  AddRepresentativeContactDetailsYesNoPage,
+  EoriPage,
+  NamePage,
+  RepresentativePhoneNumberPage
+}
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewModels.Section
 
 class RepresentativeAnswersHelper(
-  userAnswers: UserAnswers,
-  departureId: String,
-  mode: Mode
+    userAnswers: UserAnswers,
+    departureId: String,
+    mode: Mode
 )(implicit messages: Messages)
     extends AnswersHelper(userAnswers, departureId, mode) {
 
@@ -75,4 +80,5 @@ class RepresentativeAnswersHelper(
       phoneNumber
     ).flatten
   )
+
 }

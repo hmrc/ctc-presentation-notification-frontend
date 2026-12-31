@@ -29,18 +29,21 @@ case class TransportMeans(index: Index, identification: Identification, identifi
     case _            => Some(identification.toString)
 
   }
+
 }
 
 object TransportMeans {
 
   def apply(userAnswers: UserAnswers, transportMeansIndex: Index): Option[TransportMeans] = {
 
-    implicit val reads: Reads[TransportMeans] = (
-      IdentificationPage(transportMeansIndex).path.read[Identification] and
-        IdentificationNumberPage(transportMeansIndex).path.readNullable[String]
-    ).apply {
-      (identifier, identificationNumber) => TransportMeans(transportMeansIndex, identifier, identificationNumber)
-    }
+    implicit val reads: Reads[TransportMeans] =
+      IdentificationPage(transportMeansIndex).path
+        .read[Identification]
+        .and(IdentificationNumberPage(transportMeansIndex).path.readNullable[String])
+        .apply { (identifier, identificationNumber) =>
+          TransportMeans(transportMeansIndex, identifier, identificationNumber)
+        }
     userAnswers.data.asOpt[TransportMeans]
   }
+
 }

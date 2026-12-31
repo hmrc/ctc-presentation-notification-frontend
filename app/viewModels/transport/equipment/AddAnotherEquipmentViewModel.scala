@@ -31,9 +31,9 @@ import play.api.mvc.Call
 import viewModels.{AddAnotherViewModel, ListItem, RichListItems}
 
 case class AddAnotherEquipmentViewModel(
-  override val listItems: Seq[ListItem],
-  onSubmitCall: Call,
-  isNumberItemsZero: Boolean
+    override val listItems: Seq[ListItem],
+    onSubmitCall: Call,
+    isNumberItemsZero: Boolean
 ) extends AddAnotherViewModel {
   override val prefix: String                                         = "transport.equipment.addAnotherEquipment"
   override def maxCount(implicit config: FrontendAppConfig): Int      = config.maxEquipmentNumbers
@@ -46,8 +46,8 @@ object AddAnotherEquipmentViewModel {
 
   class AddAnotherEquipmentViewModelProvider {
 
-    def apply(userAnswers: UserAnswers, departureId: String, mode: Mode, isNumberItemsZero: Boolean)(implicit
-      messages: Messages
+    def apply(userAnswers: UserAnswers, departureId: String, mode: Mode, isNumberItemsZero: Boolean)(
+        implicit messages: Messages
     ): AddAnotherEquipmentViewModel = {
 
       val amountOfItems = userAnswers
@@ -61,46 +61,47 @@ object AddAnotherEquipmentViewModel {
         .getOrElse(JsArray())
         .value
         .zipWithIndex
-        .flatMap {
-          case (_, i) =>
-            val equipmentIndex = Index(i)
+        .flatMap { case (_, i) =>
+          val equipmentIndex = Index(i)
 
-            val shouldGenerateRemoveUrl = i != 0 || (i == 0 && amountOfItems > 1) || userAnswers.get(ContainerIndicatorPage).contains(false)
-            val removeUrl =
-              if (shouldGenerateRemoveUrl) Some(equipmentRoutes.RemoveTransportEquipmentController.onPageLoad(departureId, mode, equipmentIndex).url) else None
+          val shouldGenerateRemoveUrl =
+            i != 0 || (i == 0 && amountOfItems > 1) || userAnswers.get(ContainerIndicatorPage).contains(false)
+          val removeUrl =
+            if (shouldGenerateRemoveUrl)
+              Some(equipmentRoutes.RemoveTransportEquipmentController.onPageLoad(departureId, mode, equipmentIndex).url)
+            else None
 
-            def equipmentPrefix(increment: Int) = messages("transport.prefix", increment)
-            def container(id: String)           = messages("transport.value.container", id)
-            lazy val noContainer                = messages("transport.value.withoutContainer")
+          def equipmentPrefix(increment: Int) = messages("transport.prefix", increment)
+          def container(id: String)           = messages("transport.value.container", id)
+          lazy val noContainer                = messages("transport.value.withoutContainer")
 
-            val name = userAnswers.get(ContainerIdentificationNumberPage(equipmentIndex)) flatMap {
-              identificationNumber =>
-                Some(s"${equipmentPrefix(equipmentIndex.display)} - ${container(identificationNumber)}")
-            } orElse {
+          val name = userAnswers
+            .get(ContainerIdentificationNumberPage(equipmentIndex))
+            .flatMap { identificationNumber =>
+              Some(s"${equipmentPrefix(equipmentIndex.display)} - ${container(identificationNumber)}")
+            }
+            .orElse {
               userAnswers
                 .get(ItemPage(equipmentIndex, Index(0)))
-                .map(
-                  _ => s"${equipmentPrefix(equipmentIndex.display)} - $noContainer"
-                )
+                .map(_ => s"${equipmentPrefix(equipmentIndex.display)} - $noContainer")
             }
 
-            lazy val changeRoute = userAnswers.get(ContainerIndicatorPage) match {
-              case Some(true) =>
-                equipmentRoutes.ContainerIdentificationNumberController.onPageLoad(departureId, mode, equipmentIndex).url
-              case _ if userAnswers.departureData.isSimplified && userAnswers.departureData.hasAuthC523 =>
-                sealsRoutes.SealIdentificationNumberController.onPageLoad(departureId, mode, equipmentIndex, Index(0)).url
-              case _ =>
-                equipmentRoutes.AddSealYesNoController.onPageLoad(departureId, mode, equipmentIndex).url
-            }
+          lazy val changeRoute = userAnswers.get(ContainerIndicatorPage) match {
+            case Some(true) =>
+              equipmentRoutes.ContainerIdentificationNumberController.onPageLoad(departureId, mode, equipmentIndex).url
+            case _ if userAnswers.departureData.isSimplified && userAnswers.departureData.hasAuthC523 =>
+              sealsRoutes.SealIdentificationNumberController.onPageLoad(departureId, mode, equipmentIndex, Index(0)).url
+            case _ =>
+              equipmentRoutes.AddSealYesNoController.onPageLoad(departureId, mode, equipmentIndex).url
+          }
 
-            name.map {
-              name =>
-                ListItem(
-                  name = name,
-                  changeUrl = changeRoute,
-                  removeUrl = removeUrl
-                )
-            }
+          name.map { name =>
+            ListItem(
+              name = name,
+              changeUrl = changeRoute,
+              removeUrl = removeUrl
+            )
+          }
         }
         .toSeq
         .checkRemoveLinks(userAnswers.get(AddTransportEquipmentYesNoPage).isEmpty)
@@ -111,5 +112,7 @@ object AddAnotherEquipmentViewModel {
         isNumberItemsZero
       )
     }
+
   }
+
 }

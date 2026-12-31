@@ -32,4 +32,5 @@ case class ItemPage(equipmentIndex: Index, itemIndex: Index) extends QuestionPag
 
   override def route(userAnswers: UserAnswers, departureId: String, mode: Mode): Option[Call] =
     Some(routes.SelectItemsController.onPageLoad(departureId, mode, equipmentIndex, itemIndex))
+
 }

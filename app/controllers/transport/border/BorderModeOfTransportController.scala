@@ -37,52 +37,51 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class BorderModeOfTransportController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  navigator: BorderNavigator,
-  actions: Actions,
-  formProvider: EnumerableFormProvider,
-  val controllerComponents: MessagesControllerComponents,
-  view: BorderModeOfTransportView,
-  service: TransportModeCodesService
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    navigator: BorderNavigator,
+    actions: Actions,
+    formProvider: EnumerableFormProvider,
+    val controllerComponents: MessagesControllerComponents,
+    view: BorderModeOfTransportView,
+    service: TransportModeCodesService
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport
     with Logging {
 
-  private def form(borderModeCodes: Seq[BorderMode]): Form[BorderMode] = formProvider[BorderMode]("transport.border.borderModeOfTransport", borderModeCodes)
+  private def form(borderModeCodes: Seq[BorderMode]): Form[BorderMode] =
+    formProvider[BorderMode]("transport.border.borderModeOfTransport", borderModeCodes)
 
-  def onPageLoad(departureId: String, mode: Mode): Action[AnyContent] = actions.requireData(departureId).async {
-    implicit request =>
-      service.getBorderModes().map {
-        borderModeCodes =>
-          val preparedForm = request.userAnswers.get(BorderModeOfTransportPage) match {
-            case None        => form(borderModeCodes)
-            case Some(value) => form(borderModeCodes).fill(value)
-          }
+  def onPageLoad(departureId: String, mode: Mode): Action[AnyContent] =
+    actions.requireData(departureId).async { implicit request =>
+      service.getBorderModes().map { borderModeCodes =>
+        val preparedForm = request.userAnswers.get(BorderModeOfTransportPage) match {
+          case None        => form(borderModeCodes)
+          case Some(value) => form(borderModeCodes).fill(value)
+        }
 
-          Ok(view(preparedForm, departureId, borderModeCodes, mode))
+        Ok(view(preparedForm, departureId, borderModeCodes, mode))
       }
-  }
+    }
 
-  def onSubmit(departureId: String, mode: Mode): Action[AnyContent] = actions.requireData(departureId).async {
-    implicit request =>
-      service.getBorderModes().flatMap {
-        borderModeCodes =>
-          form(borderModeCodes)
-            .bindFromRequest()
-            .fold(
-              formWithErrors => Future.successful(BadRequest(view(formWithErrors, departureId, borderModeCodes, mode))),
-              value => redirect(mode, BorderModeOfTransportPage, value, departureId)
-            )
+  def onSubmit(departureId: String, mode: Mode): Action[AnyContent] =
+    actions.requireData(departureId).async { implicit request =>
+      service.getBorderModes().flatMap { borderModeCodes =>
+        form(borderModeCodes)
+          .bindFromRequest()
+          .fold(
+            formWithErrors => Future.successful(BadRequest(view(formWithErrors, departureId, borderModeCodes, mode))),
+            value => redirect(mode, BorderModeOfTransportPage, value, departureId)
+          )
       }
-  }
+    }
 
   private def redirect(
-    mode: Mode,
-    page: QuestionPage[BorderMode],
-    value: BorderMode,
-    departureId: String
+      mode: Mode,
+      page: QuestionPage[BorderMode],
+      value: BorderMode,
+      departureId: String
   )(implicit request: MandatoryDataRequest[?]): Future[Result] =
     for {
       updatedAnswers <- Future.fromTry(request.userAnswers.set(page, value))

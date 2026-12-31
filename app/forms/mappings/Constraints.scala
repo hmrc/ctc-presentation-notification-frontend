@@ -78,4 +78,5 @@ trait Constraints {
       case x if list.contains(x) => Invalid(errorKey)
       case _                     => Valid
     }
+
 }

@@ -37,67 +37,106 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class IdentificationController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  navigator: Navigator,
-  actions: Actions,
-  formProvider: EnumerableFormProvider,
-  val controllerComponents: MessagesControllerComponents,
-  view: IdentificationView,
-  service: TransportMeansIdentificationTypesService
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    navigator: Navigator,
+    actions: Actions,
+    formProvider: EnumerableFormProvider,
+    val controllerComponents: MessagesControllerComponents,
+    view: IdentificationView,
+    service: TransportMeansIdentificationTypesService
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
 
-  private def form(identificationTypes: Seq[TransportMeansIdentification], houseConsignmentIndex: Index): Form[TransportMeansIdentification] =
-    formProvider[TransportMeansIdentification]("houseConsignment.index.departureTransportMeans.identification",
-                                               identificationTypes,
-                                               houseConsignmentIndex.display
+  private def form(
+      identificationTypes: Seq[TransportMeansIdentification],
+      houseConsignmentIndex: Index
+  ): Form[TransportMeansIdentification] =
+    formProvider[TransportMeansIdentification](
+      "houseConsignment.index.departureTransportMeans.identification",
+      identificationTypes,
+      houseConsignmentIndex.display
     )
 
-  def onPageLoad(departureId: String, mode: Mode, houseConsignmentIndex: Index, departureTransportMeansIndex: Index): Action[AnyContent] = actions
+  def onPageLoad(
+      departureId: String,
+      mode: Mode,
+      houseConsignmentIndex: Index,
+      departureTransportMeansIndex: Index
+  ): Action[AnyContent] = actions
     .requireData(departureId)
-    .async {
-      implicit request =>
-        service.getMeansOfTransportIdentificationTypes(departureTransportMeansIndex, request.userAnswers.get(InlandModePage)).flatMap {
-          identifiers =>
-            val preparedForm = request.userAnswers.get(IdentificationPage(houseConsignmentIndex, departureTransportMeansIndex)) match {
+    .async { implicit request =>
+      service
+        .getMeansOfTransportIdentificationTypes(departureTransportMeansIndex, request.userAnswers.get(InlandModePage))
+        .flatMap { identifiers =>
+          val preparedForm =
+            request.userAnswers.get(IdentificationPage(houseConsignmentIndex, departureTransportMeansIndex)) match {
               case None        => form(identifiers, houseConsignmentIndex)
               case Some(value) => form(identifiers, houseConsignmentIndex).fill(value)
             }
 
-            Future.successful(Ok(view(preparedForm, departureId, identifiers, mode, houseConsignmentIndex, departureTransportMeansIndex)))
+          Future.successful(
+            Ok(view(preparedForm, departureId, identifiers, mode, houseConsignmentIndex, departureTransportMeansIndex))
+          )
         }
     }
 
-  def onSubmit(departureId: String, mode: Mode, houseConsignmentIndex: Index, departureTransportMeansIndex: Index): Action[AnyContent] = actions
+  def onSubmit(
+      departureId: String,
+      mode: Mode,
+      houseConsignmentIndex: Index,
+      departureTransportMeansIndex: Index
+  ): Action[AnyContent] = actions
     .requireData(departureId)
-    .async {
-      implicit request =>
-        service.getMeansOfTransportIdentificationTypes(departureTransportMeansIndex, request.userAnswers.get(InlandModePage)).flatMap {
-          identificationTypeList =>
-            form(identificationTypeList, houseConsignmentIndex)
-              .bindFromRequest()
-              .fold(
-                formWithErrors =>
-                  Future.successful(
-                    BadRequest(view(formWithErrors, departureId, identificationTypeList, mode, houseConsignmentIndex, departureTransportMeansIndex))
-                  ),
-                value => redirect(mode, IdentificationPage.apply, value, departureId, houseConsignmentIndex, departureTransportMeansIndex)
-              )
+    .async { implicit request =>
+      service
+        .getMeansOfTransportIdentificationTypes(departureTransportMeansIndex, request.userAnswers.get(InlandModePage))
+        .flatMap { identificationTypeList =>
+          form(identificationTypeList, houseConsignmentIndex)
+            .bindFromRequest()
+            .fold(
+              formWithErrors =>
+                Future.successful(
+                  BadRequest(
+                    view(
+                      formWithErrors,
+                      departureId,
+                      identificationTypeList,
+                      mode,
+                      houseConsignmentIndex,
+                      departureTransportMeansIndex
+                    )
+                  )
+                ),
+              value =>
+                redirect(
+                  mode,
+                  IdentificationPage.apply,
+                  value,
+                  departureId,
+                  houseConsignmentIndex,
+                  departureTransportMeansIndex
+                )
+            )
         }
     }
 
   private def redirect(
-    mode: Mode,
-    page: (Index, Index) => QuestionPage[TransportMeansIdentification],
-    value: TransportMeansIdentification,
-    departureId: String,
-    houseConsignmentIndex: Index,
-    departureTransportMeansIndex: Index
+      mode: Mode,
+      page: (Index, Index) => QuestionPage[TransportMeansIdentification],
+      value: TransportMeansIdentification,
+      departureId: String,
+      houseConsignmentIndex: Index,
+      departureTransportMeansIndex: Index
   )(implicit request: MandatoryDataRequest[?]): Future[Result] =
     for {
-      updatedAnswers <- Future.fromTry(request.userAnswers.set(page(houseConsignmentIndex, departureTransportMeansIndex), value))
-      _              <- sessionRepository.set(updatedAnswers)
-    } yield Redirect(navigator.nextPage(page(houseConsignmentIndex, departureTransportMeansIndex), updatedAnswers, departureId, mode))
+      updatedAnswers <- Future.fromTry(
+        request.userAnswers.set(page(houseConsignmentIndex, departureTransportMeansIndex), value)
+      )
+      _ <- sessionRepository.set(updatedAnswers)
+    } yield Redirect(
+      navigator.nextPage(page(houseConsignmentIndex, departureTransportMeansIndex), updatedAnswers, departureId, mode)
+    )
+
 }

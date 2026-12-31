@@ -38,4 +38,5 @@ case class AddSealYesNoPage(equipmentIndex: Index) extends QuestionPage[Boolean]
     case Some(false) => userAnswers.remove(SealsSection(equipmentIndex))
     case _           => super.cleanup(value, userAnswers)
   }
+
 }

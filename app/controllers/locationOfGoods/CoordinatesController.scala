@@ -33,48 +33,46 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class CoordinatesController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  navigator: LocationOfGoodsNavigator,
-  actions: Actions,
-  formProvider: CoordinatesFormProvider,
-  val controllerComponents: MessagesControllerComponents,
-  view: CoordinatesView
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    navigator: LocationOfGoodsNavigator,
+    actions: Actions,
+    formProvider: CoordinatesFormProvider,
+    val controllerComponents: MessagesControllerComponents,
+    view: CoordinatesView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
 
   def onPageLoad(departureId: String, mode: Mode): Action[AnyContent] = actions
-    .requireData(departureId) {
-      implicit request =>
-        val form = formProvider("locationOfGoods.coordinates")
-        val preparedForm = request.userAnswers
-          .get(CoordinatesPage) match {
-          case None        => form
-          case Some(value) => form.fill(value)
-        }
-        Ok(view(preparedForm, departureId, mode))
+    .requireData(departureId) { implicit request =>
+      val form = formProvider("locationOfGoods.coordinates")
+      val preparedForm = request.userAnswers
+        .get(CoordinatesPage) match {
+        case None        => form
+        case Some(value) => form.fill(value)
+      }
+      Ok(view(preparedForm, departureId, mode))
     }
 
   def onSubmit(departureId: String, mode: Mode): Action[AnyContent] = actions
     .requireData(departureId)
-    .async {
-      implicit request =>
-        val form = formProvider("locationOfGoods.coordinates")
-        form
-          .bindFromRequest()
-          .fold(
-            formWithErrors => Future.successful(BadRequest(view(formWithErrors, departureId, mode))),
-            value => redirect(mode, CoordinatesPage, value, departureId)
-          )
+    .async { implicit request =>
+      val form = formProvider("locationOfGoods.coordinates")
+      form
+        .bindFromRequest()
+        .fold(
+          formWithErrors => Future.successful(BadRequest(view(formWithErrors, departureId, mode))),
+          value => redirect(mode, CoordinatesPage, value, departureId)
+        )
 
     }
 
   private def redirect(
-    mode: Mode,
-    page: QuestionPage[Coordinates],
-    value: Coordinates,
-    departureId: String
+      mode: Mode,
+      page: QuestionPage[Coordinates],
+      value: Coordinates,
+      departureId: String
   )(implicit request: MandatoryDataRequest[?]): Future[Result] =
     for {
       updatedAnswers <- Future.fromTry(request.userAnswers.set(page, value))

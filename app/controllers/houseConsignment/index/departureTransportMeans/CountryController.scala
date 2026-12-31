@@ -35,62 +35,99 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class CountryController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  navigator: Navigator,
-  actions: Actions,
-  formProvider: CountryFormProvider,
-  service: NationalitiesService,
-  val controllerComponents: MessagesControllerComponents,
-  view: CountryView
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    navigator: Navigator,
+    actions: Actions,
+    formProvider: CountryFormProvider,
+    service: NationalitiesService,
+    val controllerComponents: MessagesControllerComponents,
+    view: CountryView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
 
   private val prefix: String = "houseConsignment.index.departureTransportMeans.country"
 
-  def onPageLoad(departureId: String, mode: Mode, houseConsignmentIndex: Index, departureTransportMeansIndex: Index): Action[AnyContent] = actions
+  def onPageLoad(
+      departureId: String,
+      mode: Mode,
+      houseConsignmentIndex: Index,
+      departureTransportMeansIndex: Index
+  ): Action[AnyContent] = actions
     .requireData(departureId)
-    .async {
-      implicit request =>
-        service.getNationalities().map {
-          nationalities =>
-            val form = formProvider(prefix, nationalities, houseConsignmentIndex.display)
-            val preparedForm = request.userAnswers.get(CountryPage(houseConsignmentIndex, departureTransportMeansIndex)) match {
-              case None        => form
-              case Some(value) => form.fill(value)
-            }
+    .async { implicit request =>
+      service.getNationalities().map { nationalities =>
+        val form = formProvider(prefix, nationalities, houseConsignmentIndex.display)
+        val preparedForm =
+          request.userAnswers.get(CountryPage(houseConsignmentIndex, departureTransportMeansIndex)) match {
+            case None        => form
+            case Some(value) => form.fill(value)
+          }
 
-            Ok(view(preparedForm, departureId, nationalities.values, mode, houseConsignmentIndex, departureTransportMeansIndex))
-        }
+        Ok(
+          view(
+            preparedForm,
+            departureId,
+            nationalities.values,
+            mode,
+            houseConsignmentIndex,
+            departureTransportMeansIndex
+          )
+        )
+      }
     }
 
-  def onSubmit(departureId: String, mode: Mode, houseConsignmentIndex: Index, departureTransportMeansIndex: Index): Action[AnyContent] =
-    actions.requireData(departureId).async {
-      implicit request =>
-        service.getNationalities().flatMap {
-          nationalities =>
-            val form = formProvider(prefix, nationalities, houseConsignmentIndex.display)
-            form
-              .bindFromRequest()
-              .fold(
-                formWithErrors =>
-                  Future
-                    .successful(BadRequest(view(formWithErrors, departureId, nationalities.values, mode, houseConsignmentIndex, departureTransportMeansIndex))),
-                value => redirect(mode, value, departureId, houseConsignmentIndex, departureTransportMeansIndex)
-              )
-        }
+  def onSubmit(
+      departureId: String,
+      mode: Mode,
+      houseConsignmentIndex: Index,
+      departureTransportMeansIndex: Index
+  ): Action[AnyContent] =
+    actions.requireData(departureId).async { implicit request =>
+      service.getNationalities().flatMap { nationalities =>
+        val form = formProvider(prefix, nationalities, houseConsignmentIndex.display)
+        form
+          .bindFromRequest()
+          .fold(
+            formWithErrors =>
+              Future
+                .successful(
+                  BadRequest(
+                    view(
+                      formWithErrors,
+                      departureId,
+                      nationalities.values,
+                      mode,
+                      houseConsignmentIndex,
+                      departureTransportMeansIndex
+                    )
+                  )
+                ),
+            value => redirect(mode, value, departureId, houseConsignmentIndex, departureTransportMeansIndex)
+          )
+      }
     }
 
   private def redirect(
-    mode: Mode,
-    value: Nationality,
-    departureId: String,
-    houseConsignmentIndex: Index,
-    departureTransportMeansIndex: Index
+      mode: Mode,
+      value: Nationality,
+      departureId: String,
+      houseConsignmentIndex: Index,
+      departureTransportMeansIndex: Index
   )(implicit request: MandatoryDataRequest[?]): Future[Result] =
     for {
-      updatedAnswers <- Future.fromTry(request.userAnswers.set(CountryPage(houseConsignmentIndex, departureTransportMeansIndex), value))
-      _              <- sessionRepository.set(updatedAnswers)
-    } yield Redirect(navigator.nextPage(CountryPage(houseConsignmentIndex, departureTransportMeansIndex), updatedAnswers, departureId, mode))
+      updatedAnswers <- Future.fromTry(
+        request.userAnswers.set(CountryPage(houseConsignmentIndex, departureTransportMeansIndex), value)
+      )
+      _ <- sessionRepository.set(updatedAnswers)
+    } yield Redirect(
+      navigator.nextPage(
+        CountryPage(houseConsignmentIndex, departureTransportMeansIndex),
+        updatedAnswers,
+        departureId,
+        mode
+      )
+    )
+
 }

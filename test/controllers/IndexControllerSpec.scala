@@ -63,51 +63,50 @@ class IndexControllerSpec extends SpecBase with AppWithDefaultMockFixtures with 
   "Index Controller" - {
 
     "redirect" - {
-      "must redirect to onward route for a GET when there are no UserAnswers and pre-populated data" in {
-        forAll(arbitrary[CC015CType]) {
-          ie015 =>
-            beforeEach()
+      "must redirect to onward route for a GET when there are no UserAnswers and pre-populated data" in
+        forAll(arbitrary[CC015CType]) { ie015 =>
+          beforeEach()
 
-            val request = FakeRequest(GET, indexRoute)
+          val request = FakeRequest(GET, indexRoute)
 
-            setNoExistingUserAnswers()
+          setNoExistingUserAnswers()
 
-            when(mockDepartureMessageService.getLRN(any())(any()))
-              .thenReturn(Future.successful(lrn))
+          when(mockDepartureMessageService.getLRN(any())(any()))
+            .thenReturn(Future.successful(lrn))
 
-            when(mockDepartureMessageService.getDepartureData(any(), eqTo(lrn))(any(), any()))
-              .thenReturn(Future.successful(Some(ie015)))
+          when(mockDepartureMessageService.getDepartureData(any(), eqTo(lrn))(any(), any()))
+            .thenReturn(Future.successful(Some(ie015)))
 
-            when(mockDepartureMessageService.canSubmitPresentationNotification(any(), any(), any())(any(), any()))
-              .thenReturn(Future.successful(true))
+          when(mockDepartureMessageService.canSubmitPresentationNotification(any(), any(), any())(any(), any()))
+            .thenReturn(Future.successful(true))
 
-            when(departureDataTransformer.transform(any())(any(), any()))
-              .thenReturn(Future.successful(emptyUserAnswers))
+          when(departureDataTransformer.transform(any())(any(), any()))
+            .thenReturn(Future.successful(emptyUserAnswers))
 
-            when(mockSessionRepository.get(any()))
-              .thenReturn(Future.successful(None))
+          when(mockSessionRepository.get(any()))
+            .thenReturn(Future.successful(None))
 
-            when(mockSessionRepository.set(any()))
-              .thenReturn(Future.successful(true))
+          when(mockSessionRepository.set(any()))
+            .thenReturn(Future.successful(true))
 
-            val userAnswersCaptor: ArgumentCaptor[UserAnswers] = ArgumentCaptor.forClass(classOf[UserAnswers])
+          val userAnswersCaptor: ArgumentCaptor[UserAnswers] = ArgumentCaptor.forClass(classOf[UserAnswers])
 
-            val result = route(app, request).value
+          val result = route(app, request).value
 
-            status(result) mustEqual SEE_OTHER
+          status(result) mustEqual SEE_OTHER
 
-            redirectLocation(result).value mustEqual withIncompleteDataNextPage
+          redirectLocation(result).value mustEqual withIncompleteDataNextPage
 
-            verify(mockDepartureMessageService).getLRN(eqTo(departureId))(any())
-            verify(mockDepartureMessageService).getDepartureData(eqTo(departureId), eqTo(lrn))(any(), any())
-            verify(mockDepartureMessageService).canSubmitPresentationNotification(eqTo(departureId),
-                                                                                  eqTo(lrn),
-                                                                                  eqTo(ie015.TransitOperation.additionalDeclarationType)
-            )(any(), any())
-            verify(mockSessionRepository).set(userAnswersCaptor.capture())
-            userAnswersCaptor.getValue.data mustEqual emptyUserAnswers.data
+          verify(mockDepartureMessageService).getLRN(eqTo(departureId))(any())
+          verify(mockDepartureMessageService).getDepartureData(eqTo(departureId), eqTo(lrn))(any(), any())
+          verify(mockDepartureMessageService).canSubmitPresentationNotification(
+            eqTo(departureId),
+            eqTo(lrn),
+            eqTo(ie015.TransitOperation.additionalDeclarationType)
+          )(any(), any())
+          verify(mockSessionRepository).set(userAnswersCaptor.capture())
+          userAnswersCaptor.getValue.data mustEqual emptyUserAnswers.data
         }
-      }
 
       "must redirect to onward route when there are UserAnswers" - {
         "and data is complete" in {
@@ -139,9 +138,10 @@ class IndexControllerSpec extends SpecBase with AppWithDefaultMockFixtures with 
 
           verify(mockDepartureMessageService).getLRN(eqTo(departureId))(any())
           verify(mockDepartureMessageService).getDepartureData(eqTo(departureId), eqTo(lrn))(any(), any())
-          verify(mockDepartureMessageService).canSubmitPresentationNotification(eqTo(departureId),
-                                                                                eqTo(lrn),
-                                                                                eqTo(ie015.TransitOperation.additionalDeclarationType)
+          verify(mockDepartureMessageService).canSubmitPresentationNotification(
+            eqTo(departureId),
+            eqTo(lrn),
+            eqTo(ie015.TransitOperation.additionalDeclarationType)
           )(any(), any())
           verify(mockSessionRepository).set(userAnswersCaptor.capture())
 
@@ -150,47 +150,46 @@ class IndexControllerSpec extends SpecBase with AppWithDefaultMockFixtures with 
           userAnswersCaptor.getValue.data mustEqual emptyUserAnswers.data
         }
 
-        "and data is incomplete" in {
-          forAll(arbitrary[CC015CType]) {
-            ie015 =>
-              beforeEach()
-              setExistingUserAnswers(emptyUserAnswers)
+        "and data is incomplete" in
+          forAll(arbitrary[CC015CType]) { ie015 =>
+            beforeEach()
+            setExistingUserAnswers(emptyUserAnswers)
 
-              val request = FakeRequest(GET, indexRoute)
+            val request = FakeRequest(GET, indexRoute)
 
-              when(mockDepartureMessageService.getLRN(any())(any()))
-                .thenReturn(Future.successful(lrn))
+            when(mockDepartureMessageService.getLRN(any())(any()))
+              .thenReturn(Future.successful(lrn))
 
-              when(mockDepartureMessageService.getDepartureData(any(), eqTo(lrn))(any(), any()))
-                .thenReturn(Future.successful(Some(ie015)))
+            when(mockDepartureMessageService.getDepartureData(any(), eqTo(lrn))(any(), any()))
+              .thenReturn(Future.successful(Some(ie015)))
 
-              when(mockDepartureMessageService.canSubmitPresentationNotification(any(), any(), any())(any(), any()))
-                .thenReturn(Future.successful(true))
+            when(mockDepartureMessageService.canSubmitPresentationNotification(any(), any(), any())(any(), any()))
+              .thenReturn(Future.successful(true))
 
-              when(mockSessionRepository.get(any()))
-                .thenReturn(Future.successful(Some(emptyUserAnswers)))
+            when(mockSessionRepository.get(any()))
+              .thenReturn(Future.successful(Some(emptyUserAnswers)))
 
-              val result = route(app, request).value
+            val result = route(app, request).value
 
-              status(result) mustEqual SEE_OTHER
+            status(result) mustEqual SEE_OTHER
 
-              redirectLocation(result).value mustEqual withIncompleteDataNextPage
+            redirectLocation(result).value mustEqual withIncompleteDataNextPage
 
-              val userAnswersCaptor: ArgumentCaptor[UserAnswers] = ArgumentCaptor.forClass(classOf[UserAnswers])
+            val userAnswersCaptor: ArgumentCaptor[UserAnswers] = ArgumentCaptor.forClass(classOf[UserAnswers])
 
-              verify(mockDepartureMessageService).getLRN(eqTo(departureId))(any())
-              verify(mockDepartureMessageService).getDepartureData(eqTo(departureId), eqTo(lrn))(any(), any())
-              verify(mockDepartureMessageService).canSubmitPresentationNotification(eqTo(departureId),
-                                                                                    eqTo(lrn),
-                                                                                    eqTo(ie015.TransitOperation.additionalDeclarationType)
-              )(any(), any())
-              verify(mockSessionRepository).set(userAnswersCaptor.capture())
+            verify(mockDepartureMessageService).getLRN(eqTo(departureId))(any())
+            verify(mockDepartureMessageService).getDepartureData(eqTo(departureId), eqTo(lrn))(any(), any())
+            verify(mockDepartureMessageService).canSubmitPresentationNotification(
+              eqTo(departureId),
+              eqTo(lrn),
+              eqTo(ie015.TransitOperation.additionalDeclarationType)
+            )(any(), any())
+            verify(mockSessionRepository).set(userAnswersCaptor.capture())
 
-              userAnswersCaptor.getValue.lrn mustEqual lrn.value
-              userAnswersCaptor.getValue.eoriNumber mustEqual eoriNumber
-              userAnswersCaptor.getValue.data mustEqual emptyUserAnswers.data
+            userAnswersCaptor.getValue.lrn mustEqual lrn.value
+            userAnswersCaptor.getValue.eoriNumber mustEqual eoriNumber
+            userAnswersCaptor.getValue.data mustEqual emptyUserAnswers.data
           }
-        }
       }
 
       "must redirect to the technical difficulties route" - {
@@ -213,43 +212,46 @@ class IndexControllerSpec extends SpecBase with AppWithDefaultMockFixtures with 
 
           verify(mockDepartureMessageService).getLRN(eqTo(departureId))(any())
           verify(mockDepartureMessageService).getDepartureData(eqTo(departureId), eqTo(lrn))(any(), any())
-          verify(mockDepartureMessageService, never()).canSubmitPresentationNotification(any(), any(), any())(any(), any())
+          verify(mockDepartureMessageService, never()).canSubmitPresentationNotification(any(), any(), any())(
+            any(),
+            any()
+          )
           verifyNoInteractions(mockSessionRepository)
         }
 
-        "when movement is not in a state where presentation notification can be submitted" in {
-          forAll(arbitrary[CC015CType]) {
-            ie015 =>
-              beforeEach()
-              setExistingUserAnswers(emptyUserAnswers)
+        "when movement is not in a state where presentation notification can be submitted" in
+          forAll(arbitrary[CC015CType]) { ie015 =>
+            beforeEach()
+            setExistingUserAnswers(emptyUserAnswers)
 
-              val request = FakeRequest(GET, indexRoute)
+            val request = FakeRequest(GET, indexRoute)
 
-              when(mockDepartureMessageService.getLRN(any())(any()))
-                .thenReturn(Future.successful(lrn))
+            when(mockDepartureMessageService.getLRN(any())(any()))
+              .thenReturn(Future.successful(lrn))
 
-              when(mockDepartureMessageService.getDepartureData(any(), eqTo(lrn))(any(), any()))
-                .thenReturn(Future.successful(Some(ie015)))
+            when(mockDepartureMessageService.getDepartureData(any(), eqTo(lrn))(any(), any()))
+              .thenReturn(Future.successful(Some(ie015)))
 
-              when(mockDepartureMessageService.canSubmitPresentationNotification(any(), any(), any())(any(), any()))
-                .thenReturn(Future.successful(false))
+            when(mockDepartureMessageService.canSubmitPresentationNotification(any(), any(), any())(any(), any()))
+              .thenReturn(Future.successful(false))
 
-              val result = route(app, request).value
+            val result = route(app, request).value
 
-              status(result) mustEqual SEE_OTHER
+            status(result) mustEqual SEE_OTHER
 
-              redirectLocation(result).value mustEqual routes.ErrorController.technicalDifficulties().url
+            redirectLocation(result).value mustEqual routes.ErrorController.technicalDifficulties().url
 
-              verify(mockDepartureMessageService).getLRN(eqTo(departureId))(any())
-              verify(mockDepartureMessageService).getDepartureData(eqTo(departureId), eqTo(lrn))(any(), any())
-              verify(mockDepartureMessageService).canSubmitPresentationNotification(eqTo(departureId),
-                                                                                    eqTo(lrn),
-                                                                                    eqTo(ie015.TransitOperation.additionalDeclarationType)
-              )(any(), any())
-              verifyNoInteractions(mockSessionRepository)
+            verify(mockDepartureMessageService).getLRN(eqTo(departureId))(any())
+            verify(mockDepartureMessageService).getDepartureData(eqTo(departureId), eqTo(lrn))(any(), any())
+            verify(mockDepartureMessageService).canSubmitPresentationNotification(
+              eqTo(departureId),
+              eqTo(lrn),
+              eqTo(ie015.TransitOperation.additionalDeclarationType)
+            )(any(), any())
+            verifyNoInteractions(mockSessionRepository)
           }
-        }
       }
     }
   }
+
 }

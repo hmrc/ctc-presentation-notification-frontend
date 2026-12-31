@@ -37,16 +37,16 @@ case class PresentationNotificationAnswersViewModel(sections: Seq[Section])
 object PresentationNotificationAnswersViewModel {
 
   class PresentationNotificationAnswersViewModelProvider @Inject() (
-    val config: FrontendAppConfig,
-    activeBorderAnswersViewModelProvider: ActiveBorderAnswersViewModelProvider,
-    cyaRefDataService: CheckYourAnswersReferenceDataService
+      val config: FrontendAppConfig,
+      activeBorderAnswersViewModelProvider: ActiveBorderAnswersViewModelProvider,
+      cyaRefDataService: CheckYourAnswersReferenceDataService
   ) {
 
     // scalastyle:off method.length
-    def apply(userAnswers: UserAnswers, departureId: String)(implicit
-      messages: Messages,
-      ec: ExecutionContext,
-      hc: HeaderCarrier
+    def apply(userAnswers: UserAnswers, departureId: String)(
+        implicit messages: Messages,
+        ec: ExecutionContext,
+        hc: HeaderCarrier
     ): Future[PresentationNotificationAnswersViewModel] = {
       val mode = CheckMode
 
@@ -55,7 +55,7 @@ object PresentationNotificationAnswersViewModel {
       val locationOfGoodsHelper       = new LocationOfGoodsAnswersHelper(userAnswers, departureId, mode)
       val inlandModeAnswersHelper     = new InlandModeAnswersHelper(userAnswers, departureId, mode)
       val transitHolderAnswerHelper   = new TransitHolderAnswerHelper(userAnswers, departureId, cyaRefDataService, mode)
-      val activeBorderHelper          = new ActiveBorderTransportMeansAnswersHelper(userAnswers, departureId, mode, Index(0))
+      val activeBorderHelper = new ActiveBorderTransportMeansAnswersHelper(userAnswers, departureId, mode, Index(0))
 
       val representativeHelper = new RepresentativeAnswersHelper(userAnswers, departureId, mode)
 
@@ -75,8 +75,10 @@ object PresentationNotificationAnswersViewModel {
                 .getOrElse(JsArray())
                 .value
                 .zipWithIndex
-                .map {
-                  case (_, i) => Future.successful(activeBorderAnswersViewModelProvider.apply(userAnswers, departureId, mode, Index(i)).section)
+                .map { case (_, i) =>
+                  Future.successful(
+                    activeBorderAnswersViewModelProvider.apply(userAnswers, departureId, mode, Index(i)).section
+                  )
                 }
                 .toSeq
             )
@@ -91,9 +93,13 @@ object PresentationNotificationAnswersViewModel {
               .get(TransportMeansListSection)
               .map(
                 _.value.zipWithIndex
-                  .map {
-                    case (_, i) =>
-                      new DepartureTransportMeansAnswersHelper(userAnswers, departureId, mode, Index(i)).buildDepartureTransportMeansSection
+                  .map { case (_, i) =>
+                    new DepartureTransportMeansAnswersHelper(
+                      userAnswers,
+                      departureId,
+                      mode,
+                      Index(i)
+                    ).buildDepartureTransportMeansSection
                   }
                   .toSeq
               )
@@ -133,4 +139,5 @@ object PresentationNotificationAnswersViewModel {
 
     // scalastyle:on method.length
   }
+
 }

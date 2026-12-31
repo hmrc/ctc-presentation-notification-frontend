@@ -27,11 +27,20 @@ class GoodsReferenceNavigator extends Navigator {
 
   override def normalRoutes(departureId: String, mode: Mode): PartialFunction[Page, UserAnswers => Option[Call]] = {
     case ItemPage(equipmentIndex, _) =>
-      _ => Some(controllers.transport.equipment.routes.ApplyAnotherItemController.onPageLoad(departureId, mode, equipmentIndex))
+      _ =>
+        Some(
+          controllers.transport.equipment.routes.ApplyAnotherItemController
+            .onPageLoad(departureId, mode, equipmentIndex)
+        )
   }
 
   override def checkRoutes(departureId: String, mode: Mode): PartialFunction[Page, UserAnswers => Option[Call]] = {
     case ItemPage(equipmentIndex, _) =>
-      _ => Some(controllers.transport.equipment.routes.ApplyAnotherItemController.onPageLoad(departureId, mode, equipmentIndex))
+      _ =>
+        Some(
+          controllers.transport.equipment.routes.ApplyAnotherItemController
+            .onPageLoad(departureId, mode, equipmentIndex)
+        )
   }
+
 }

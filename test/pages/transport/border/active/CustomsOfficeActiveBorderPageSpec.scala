@@ -29,4 +29,5 @@ class CustomsOfficeActiveBorderPageSpec extends PageBehaviours {
 
     beRemovable[CustomsOffice](CustomsOfficeActiveBorderPage(activeIndex))
   }
+
 }

@@ -32,11 +32,13 @@ import views.html.transport.equipment.index.seals.RemoveSealYesNoView
 
 class RemoveSealYesNoControllerSpec extends SpecBase with AppWithDefaultMockFixtures with Generators {
 
-  private val sealIdNumber              = nonEmptyString.sample.value
-  private val formProvider              = new YesNoFormProvider()
-  private val form                      = formProvider("transport.equipment.index.seals.transport.equipment.removeSeal", sealIdNumber)
-  private val mode                      = NormalMode
-  private lazy val removeSealYesNoRoute = sealRoutes.RemoveSealYesNoController.onPageLoad(departureId, mode, equipmentIndex, sealIndex).url
+  private val sealIdNumber = nonEmptyString.sample.value
+  private val formProvider = new YesNoFormProvider()
+  private val form = formProvider("transport.equipment.index.seals.transport.equipment.removeSeal", sealIdNumber)
+  private val mode = NormalMode
+
+  private lazy val removeSealYesNoRoute =
+    sealRoutes.RemoveSealYesNoController.onPageLoad(departureId, mode, equipmentIndex, sealIndex).url
 
   "RemoveSealYesNo Controller" - {
 
@@ -59,7 +61,8 @@ class RemoveSealYesNoControllerSpec extends SpecBase with AppWithDefaultMockFixt
     "must redirect to the next page" - {
       "when yes is submitted" in {
 
-        val userAnswers = emptyUserAnswers.setValue(SealIdentificationNumberPage(equipmentIndex, sealIndex), sealIdNumber)
+        val userAnswers =
+          emptyUserAnswers.setValue(SealIdentificationNumberPage(equipmentIndex, sealIndex), sealIdNumber)
         setExistingUserAnswers(userAnswers)
 
         val request = FakeRequest(POST, removeSealYesNoRoute)
@@ -79,7 +82,8 @@ class RemoveSealYesNoControllerSpec extends SpecBase with AppWithDefaultMockFixt
       }
 
       "when no is submitted" in {
-        val userAnswers = emptyUserAnswers.setValue(SealIdentificationNumberPage(equipmentIndex, sealIndex), sealIdNumber)
+        val userAnswers =
+          emptyUserAnswers.setValue(SealIdentificationNumberPage(equipmentIndex, sealIndex), sealIdNumber)
         setExistingUserAnswers(userAnswers)
 
         val request = FakeRequest(POST, removeSealYesNoRoute)
@@ -175,4 +179,5 @@ class RemoveSealYesNoControllerSpec extends SpecBase with AppWithDefaultMockFixt
       }
     }
   }
+
 }

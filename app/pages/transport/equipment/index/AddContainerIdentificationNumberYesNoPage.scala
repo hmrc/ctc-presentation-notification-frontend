@@ -38,4 +38,5 @@ case class AddContainerIdentificationNumberYesNoPage(equipmentIndex: Index) exte
     case Some(false) => userAnswers.remove(ContainerIdentificationNumberPage(equipmentIndex))
     case _           => super.cleanup(value, userAnswers)
   }
+
 }

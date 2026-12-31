@@ -32,7 +32,10 @@ import views.html.transport.equipment.index.AddContainerIdentificationNumberYesN
 
 import scala.concurrent.Future
 
-class AddContainerIdentificationNumberYesNoControllerSpec extends SpecBase with AppWithDefaultMockFixtures with MockitoSugar {
+class AddContainerIdentificationNumberYesNoControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with MockitoSugar {
 
   private val formProvider = new YesNoFormProvider()
   private val form         = formProvider("transport.equipment.index.addContainerIdentificationNumberYesNo")
@@ -85,7 +88,7 @@ class AddContainerIdentificationNumberYesNoControllerSpec extends SpecBase with 
 
       setExistingUserAnswers(emptyUserAnswers)
 
-      when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+      when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
 
       val request = FakeRequest(POST, addContainerIdentificationNumberYesNoRoute)
         .withFormUrlEncodedBody(("value", "true"))
@@ -101,7 +104,7 @@ class AddContainerIdentificationNumberYesNoControllerSpec extends SpecBase with 
 
       setExistingUserAnswers(emptyUserAnswers)
 
-      val request   = FakeRequest(POST, addContainerIdentificationNumberYesNoRoute).withFormUrlEncodedBody(("value", ""))
+      val request = FakeRequest(POST, addContainerIdentificationNumberYesNoRoute).withFormUrlEncodedBody(("value", ""))
       val boundForm = form.bind(Map("value" -> ""))
 
       val result = route(app, request).value
@@ -141,4 +144,5 @@ class AddContainerIdentificationNumberYesNoControllerSpec extends SpecBase with 
       redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

@@ -35,54 +35,56 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class CustomsOfficeActiveBorderController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  navigator: BorderNavigator,
-  actions: Actions,
-  formProvider: CustomsOfficeFormProvider,
-  customsOfficesService: CustomsOfficesService,
-  val controllerComponents: MessagesControllerComponents,
-  view: CustomsOfficeActiveBorderView
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    navigator: BorderNavigator,
+    actions: Actions,
+    formProvider: CustomsOfficeFormProvider,
+    customsOfficesService: CustomsOfficesService,
+    val controllerComponents: MessagesControllerComponents,
+    view: CustomsOfficeActiveBorderView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
 
-  def onPageLoad(departureId: String, mode: Mode, activeIndex: Index): Action[AnyContent] = actions.requireData(departureId).async {
-    implicit request =>
+  def onPageLoad(departureId: String, mode: Mode, activeIndex: Index): Action[AnyContent] =
+    actions.requireData(departureId).async { implicit request =>
       val offices = request.userAnswers.departureData.customsOffices
-      customsOfficesService.getCustomsOfficesByMultipleIds(offices).map {
-        customsOfficesList =>
-          val form: Form[CustomsOffice] = formProvider("transport.border.active.customsOfficeActiveBorder", SelectableList(customsOfficesList))
-          val preparedForm = request.userAnswers.get(CustomsOfficeActiveBorderPage(activeIndex)) match {
-            case None        => form
-            case Some(value) => form.fill(value)
-          }
+      customsOfficesService.getCustomsOfficesByMultipleIds(offices).map { customsOfficesList =>
+        val form: Form[CustomsOffice] =
+          formProvider("transport.border.active.customsOfficeActiveBorder", SelectableList(customsOfficesList))
+        val preparedForm = request.userAnswers.get(CustomsOfficeActiveBorderPage(activeIndex)) match {
+          case None        => form
+          case Some(value) => form.fill(value)
+        }
 
-          Ok(view(preparedForm, departureId, customsOfficesList, mode, activeIndex))
+        Ok(view(preparedForm, departureId, customsOfficesList, mode, activeIndex))
       }
 
-  }
+    }
 
-  def onSubmit(departureId: String, mode: Mode, activeIndex: Index): Action[AnyContent] = actions.requireData(departureId).async {
-    implicit request =>
+  def onSubmit(departureId: String, mode: Mode, activeIndex: Index): Action[AnyContent] =
+    actions.requireData(departureId).async { implicit request =>
       customsOfficesService.getCustomsOfficesByMultipleIds(request.userAnswers.departureData.customsOffices).flatMap {
         customsOfficesList =>
-          val form: Form[CustomsOffice] = formProvider("transport.border.active.customsOfficeActiveBorder", SelectableList(customsOfficesList))
+          val form: Form[CustomsOffice] =
+            formProvider("transport.border.active.customsOfficeActiveBorder", SelectableList(customsOfficesList))
 
           form
             .bindFromRequest()
             .fold(
-              formWithErrors => Future.successful(BadRequest(view(formWithErrors, departureId, customsOfficesList, mode, activeIndex))),
+              formWithErrors =>
+                Future.successful(BadRequest(view(formWithErrors, departureId, customsOfficesList, mode, activeIndex))),
               value => redirect(mode, value, departureId, activeIndex)
             )
       }
-  }
+    }
 
   private def redirect(
-    mode: Mode,
-    value: CustomsOffice,
-    departureId: String,
-    activeIndex: Index
+      mode: Mode,
+      value: CustomsOffice,
+      departureId: String,
+      activeIndex: Index
   )(implicit request: MandatoryDataRequest[?]): Future[Result] =
     for {
       updatedAnswers <- Future.fromTry(request.userAnswers.set(CustomsOfficeActiveBorderPage(activeIndex), value))

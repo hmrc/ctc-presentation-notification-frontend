@@ -30,7 +30,9 @@ class TransportMeansIdentificationViewSpec extends EnumerableViewBehaviours[Tran
   override def form: Form[TransportMeansIdentification] = new EnumerableFormProvider()(prefix, values)
 
   override def applyView(form: Form[TransportMeansIdentification]): HtmlFormat.Appendable =
-    injector.instanceOf[TransportMeansIdentificationView].apply(form, departureId, values, NormalMode, transportIndex)(fakeRequest, messages)
+    injector
+      .instanceOf[TransportMeansIdentificationView]
+      .apply(form, departureId, values, NormalMode, transportIndex)(fakeRequest, messages)
 
   override val prefix: String = "consignment.departureTransportMeans.identification"
 
@@ -42,20 +44,22 @@ class TransportMeansIdentificationViewSpec extends EnumerableViewBehaviours[Tran
     TransportMeansIdentification("81", "Name of an inland waterways vehicle")
   )
 
-  behave like pageWithTitle(index.display)
+  behave.like(pageWithTitle(index.display))
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithSectionCaption("Departure means of transport")
+  behave.like(pageWithSectionCaption("Departure means of transport"))
 
-  behave like pageWithHeading(index.display)
+  behave.like(pageWithHeading(index.display))
 
-  behave like pageWithContent(
-    "p",
-    "If you are using road as your inland mode and this is your first departure means of transport, you must add the registration number of the road vehicle. From your second departure means onwards, you must add the registration number of the road trailer."
+  behave.like(
+    pageWithContent(
+      "p",
+      "If you are using road as your inland mode and this is your first departure means of transport, you must add the registration number of the road vehicle. From your second departure means onwards, you must add the registration number of the road trailer."
+    )
   )
 
-  behave like pageWithRadioItems(args = Seq(index.display))
+  behave.like(pageWithRadioItems(args = Seq(index.display)))
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

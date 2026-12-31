@@ -37,10 +37,12 @@ import scala.concurrent.Future
 
 class CustomsOfficeIdentifierControllerSpec extends SpecBase with AppWithDefaultMockFixtures with Generators {
 
-  private lazy val customsOfficeIdentifierRoute = routes.CustomsOfficeIdentifierController.onPageLoad(departureId, mode).url
-  private val customsOffice1                    = arbitraryCustomsOffice.arbitrary.sample.get
-  private val customsOffice2                    = arbitraryCustomsOffice.arbitrary.sample.get
-  private val customsOfficeList                 = SelectableList(Seq(customsOffice1, customsOffice2))
+  private lazy val customsOfficeIdentifierRoute =
+    routes.CustomsOfficeIdentifierController.onPageLoad(departureId, mode).url
+
+  private val customsOffice1    = arbitraryCustomsOffice.arbitrary.sample.get
+  private val customsOffice2    = arbitraryCustomsOffice.arbitrary.sample.get
+  private val customsOfficeList = SelectableList(Seq(customsOffice1, customsOffice2))
 
   private val formProvider = new CustomsOfficeFormProvider()
   private val form         = formProvider("locationOfGoods.customsOfficeIdentifier", customsOfficeList)
@@ -51,7 +53,10 @@ class CustomsOfficeIdentifierControllerSpec extends SpecBase with AppWithDefault
   private val mockCustomsOfficesService: CustomsOfficesService = mock[CustomsOfficesService]
 
   private val countryCode = arbitrary[CountryCode].sample.value
-  private val ie015       = arbitrary[CC015CType].sample.value.copy(CustomsOfficeOfDeparture = CustomsOfficeOfDepartureType05(s"${countryCode.code}00001"))
+
+  private val ie015 = arbitrary[CC015CType].sample.value
+    .copy(CustomsOfficeOfDeparture = CustomsOfficeOfDepartureType05(s"${countryCode.code}00001"))
+
   private val baseAnswers = emptyUserAnswers.copy(departureData = ie015)
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
@@ -70,7 +75,8 @@ class CustomsOfficeIdentifierControllerSpec extends SpecBase with AppWithDefault
 
       setExistingUserAnswers(baseAnswers)
 
-      when(mockCustomsOfficesService.getCustomsOfficesOfDepartureForCountry(any())(any())).thenReturn(Future.successful(customsOfficeList))
+      when(mockCustomsOfficesService.getCustomsOfficesOfDepartureForCountry(any())(any()))
+        .thenReturn(Future.successful(customsOfficeList))
 
       val request = FakeRequest(GET, customsOfficeIdentifierRoute)
 
@@ -89,7 +95,8 @@ class CustomsOfficeIdentifierControllerSpec extends SpecBase with AppWithDefault
 
   "must populate the view correctly on a GET when the question has previously been answered" in {
 
-    when(mockCustomsOfficesService.getCustomsOfficesOfDepartureForCountry(any())(any())).thenReturn(Future.successful(customsOfficeList))
+    when(mockCustomsOfficesService.getCustomsOfficesOfDepartureForCountry(any())(any()))
+      .thenReturn(Future.successful(customsOfficeList))
 
     val userAnswers = baseAnswers.setValue(CustomsOfficeIdentifierPage, customsOffice1)
 
@@ -113,8 +120,9 @@ class CustomsOfficeIdentifierControllerSpec extends SpecBase with AppWithDefault
 
   "must redirect to the next page when valid data is submitted" in {
 
-    when(mockCustomsOfficesService.getCustomsOfficesOfDepartureForCountry(any())(any())).thenReturn(Future.successful(customsOfficeList))
-    when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+    when(mockCustomsOfficesService.getCustomsOfficesOfDepartureForCountry(any())(any()))
+      .thenReturn(Future.successful(customsOfficeList))
+    when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
 
     setExistingUserAnswers(baseAnswers)
 
@@ -132,7 +140,8 @@ class CustomsOfficeIdentifierControllerSpec extends SpecBase with AppWithDefault
 
   "must return a Bad Request and errors when invalid data is submitted" in {
 
-    when(mockCustomsOfficesService.getCustomsOfficesOfDepartureForCountry(any())(any())).thenReturn(Future.successful(customsOfficeList))
+    when(mockCustomsOfficesService.getCustomsOfficesOfDepartureForCountry(any())(any()))
+      .thenReturn(Future.successful(customsOfficeList))
 
     setExistingUserAnswers(baseAnswers)
 

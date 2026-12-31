@@ -36,10 +36,13 @@ class MeansOfTransportIdentificationTypesServiceSpec extends SpecBase with Gener
 
   private val mockRefDataConnector: ReferenceDataConnector = mock[ReferenceDataConnector]
 
-  implicit val dataRequest: DataRequest[AnyContent] = DataRequest[AnyContent](request = FakeRequest("", ""), eoriNumber = EoriNumber("123"), emptyUserAnswers)
+  implicit val dataRequest: DataRequest[AnyContent] =
+    DataRequest[AnyContent](request = FakeRequest("", ""), eoriNumber = EoriNumber("123"), emptyUserAnswers)
+
   private val mockTransportModeCodesService: TransportModeCodesService = mock[TransportModeCodesService]
 
-  private val service = new MeansOfTransportIdentificationTypesService(mockRefDataConnector, mockTransportModeCodesService)
+  private val service =
+    new MeansOfTransportIdentificationTypesService(mockRefDataConnector, mockTransportModeCodesService)
 
   private val identification1 = TransportMeansIdentification("12", "Night Bus")
 
@@ -85,4 +88,5 @@ class MeansOfTransportIdentificationTypesServiceSpec extends SpecBase with Gener
 
     }
   }
+
 }

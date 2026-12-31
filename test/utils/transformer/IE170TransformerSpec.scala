@@ -31,7 +31,11 @@ import play.api.libs.json.{JsObject, JsPath, Json}
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 
-class IE170TransformerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class IE170TransformerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
   private val transformer                          = app.injector.instanceOf[IE170Transformer]
   private lazy val mockConsignmentTransformer      = mock[ConsignmentTransformer]
   private lazy val mockTransitOperationTransformer = mock[TransitOperationTransformer]
@@ -58,32 +62,25 @@ class IE170TransformerSpec extends SpecBase with AppWithDefaultMockFixtures with
     override def path: JsPath = JsPath \ "representative"
   }
 
-  "must transform data" in {
-    forAll(arbitrary[CC015CType]) {
-      ie015 =>
+  "must transform data" in
+    forAll(arbitrary[CC015CType]) { ie015 =>
 
-        when(mockConsignmentTransformer.transform(any())(any()))
-          .thenReturn {
-            ua => Future.successful(ua.setValue(FakeConsignmentSection, Json.obj("foo" -> "bar")))
-          }
+      when(mockConsignmentTransformer.transform(any())(any()))
+        .thenReturn(ua => Future.successful(ua.setValue(FakeConsignmentSection, Json.obj("foo" -> "bar"))))
 
-        when(mockTransitOperationTransformer.transform(any())(any()))
-          .thenReturn {
-            ua => Future.successful(ua.setValue(FakeTransitOperationSection, Json.obj("foo" -> "bar")))
-          }
+      when(mockTransitOperationTransformer.transform(any())(any()))
+        .thenReturn(ua => Future.successful(ua.setValue(FakeTransitOperationSection, Json.obj("foo" -> "bar"))))
 
-        when(mockRepresentativeTransformer.transform(any())(any()))
-          .thenReturn {
-            ua => Future.successful(ua.setValue(FakeRepresentativeSection, Json.obj("foo" -> "bar")))
-          }
+      when(mockRepresentativeTransformer.transform(any())(any()))
+        .thenReturn(ua => Future.successful(ua.setValue(FakeRepresentativeSection, Json.obj("foo" -> "bar"))))
 
-        val userAnswers = emptyUserAnswers.copy(departureData = ie015)
+      val userAnswers = emptyUserAnswers.copy(departureData = ie015)
 
-        val result = transformer.transform(userAnswers).futureValue
+      val result = transformer.transform(userAnswers).futureValue
 
-        result.getValue(FakeConsignmentSection) mustEqual Json.obj("foo" -> "bar")
-        result.getValue(FakeTransitOperationSection) mustEqual Json.obj("foo" -> "bar")
-        result.getValue(FakeRepresentativeSection) mustEqual Json.obj("foo" -> "bar")
+      result.getValue(FakeConsignmentSection) mustEqual Json.obj("foo" -> "bar")
+      result.getValue(FakeTransitOperationSection) mustEqual Json.obj("foo" -> "bar")
+      result.getValue(FakeRepresentativeSection) mustEqual Json.obj("foo" -> "bar")
     }
-  }
+
 }

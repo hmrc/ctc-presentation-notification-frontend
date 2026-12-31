@@ -32,13 +32,13 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class RemoveItemController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  actions: Actions,
-  formProvider: YesNoFormProvider,
-  val controllerComponents: MessagesControllerComponents,
-  getMandatoryPage: SpecificDataRequiredActionProvider,
-  view: RemoveItemView
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    actions: Actions,
+    formProvider: YesNoFormProvider,
+    val controllerComponents: MessagesControllerComponents,
+    getMandatoryPage: SpecificDataRequiredActionProvider,
+    view: RemoveItemView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
@@ -51,30 +51,31 @@ class RemoveItemController @Inject() (
 
   def onPageLoad(departureId: String, mode: Mode, equipmentIndex: Index, itemIndex: Index): Action[AnyContent] = actions
     .requireIndex(departureId, ItemSection(equipmentIndex, itemIndex), addAnother(departureId, mode, equipmentIndex))
-    .andThen(getMandatoryPage(ItemPage(equipmentIndex, itemIndex))) {
-      implicit request =>
-        Ok(view(form(equipmentIndex), departureId, mode, equipmentIndex, itemIndex, request.arg))
+    .andThen(getMandatoryPage(ItemPage(equipmentIndex, itemIndex))) { implicit request =>
+      Ok(view(form(equipmentIndex), departureId, mode, equipmentIndex, itemIndex, request.arg))
     }
 
   def onSubmit(departureId: String, mode: Mode, equipmentIndex: Index, itemIndex: Index): Action[AnyContent] = actions
     .requireIndex(departureId, ItemSection(equipmentIndex, itemIndex), addAnother(departureId, mode, equipmentIndex))
     .andThen(getMandatoryPage(ItemPage(equipmentIndex, itemIndex)))
-    .async {
-      implicit request =>
-        form(equipmentIndex)
-          .bindFromRequest()
-          .fold(
-            formWithErrors => Future.successful(BadRequest(view(formWithErrors, departureId, mode, equipmentIndex, itemIndex, request.arg))),
-            value =>
-              for {
-                updatedAnswers <-
-                  if (value) {
-                    Future.fromTry(request.userAnswers.remove(ItemSection(equipmentIndex, itemIndex)))
-                  } else {
-                    Future.successful(request.userAnswers)
-                  }
-                _ <- sessionRepository.set(updatedAnswers)
-              } yield Redirect(addAnother(departureId, mode, equipmentIndex))
-          )
+    .async { implicit request =>
+      form(equipmentIndex)
+        .bindFromRequest()
+        .fold(
+          formWithErrors =>
+            Future
+              .successful(BadRequest(view(formWithErrors, departureId, mode, equipmentIndex, itemIndex, request.arg))),
+          value =>
+            for {
+              updatedAnswers <-
+                if (value) {
+                  Future.fromTry(request.userAnswers.remove(ItemSection(equipmentIndex, itemIndex)))
+                } else {
+                  Future.successful(request.userAnswers)
+                }
+              _ <- sessionRepository.set(updatedAnswers)
+            } yield Redirect(addAnother(departureId, mode, equipmentIndex))
+        )
     }
+
 }

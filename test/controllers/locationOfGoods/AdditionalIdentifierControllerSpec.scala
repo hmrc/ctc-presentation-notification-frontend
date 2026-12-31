@@ -32,10 +32,12 @@ import scala.concurrent.Future
 
 class AdditionalIdentifierControllerSpec extends SpecBase with AppWithDefaultMockFixtures {
 
-  private lazy val additionalIdentifierRoute = controllers.locationOfGoods.routes.AdditionalIdentifierController.onPageLoad(departureId, mode).url
-  private val formProvider                   = new AdditionalIdentifierFormProvider()
-  private val form                           = formProvider("locationOfGoods.additionalIdentifier")
-  private val mode                           = NormalMode
+  private lazy val additionalIdentifierRoute =
+    controllers.locationOfGoods.routes.AdditionalIdentifierController.onPageLoad(departureId, mode).url
+
+  private val formProvider = new AdditionalIdentifierFormProvider()
+  private val form         = formProvider("locationOfGoods.additionalIdentifier")
+  private val mode         = NormalMode
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
     super
@@ -82,7 +84,7 @@ class AdditionalIdentifierControllerSpec extends SpecBase with AppWithDefaultMoc
 
       setExistingUserAnswers(emptyUserAnswers)
 
-      when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+      when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
 
       val request = FakeRequest(POST, additionalIdentifierRoute)
         .withFormUrlEncodedBody(("value", "ab12"))
@@ -140,4 +142,5 @@ class AdditionalIdentifierControllerSpec extends SpecBase with AppWithDefaultMoc
       redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

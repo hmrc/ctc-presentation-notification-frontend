@@ -29,19 +29,19 @@ class AddArrivalDateYesNoViewSpec extends YesNoViewBehaviours {
 
   override val prefix: String = "transitOperation.addArrivalDateYesNo"
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithSectionCaption("Estimated arrival date")
+  behave.like(pageWithSectionCaption("Estimated arrival date"))
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent("p", "This is the latest date you expect the transit to arrive.")
+  behave.like(pageWithContent("p", "This is the latest date you expect the transit to arrive."))
 
-  behave like pageWithHint("Adding an arrival date is optional.")
+  behave.like(pageWithHint("Adding an arrival date is optional."))
 
-  behave like pageWithRadioItems()
+  behave.like(pageWithRadioItems())
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

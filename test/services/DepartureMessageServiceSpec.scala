@@ -54,77 +54,72 @@ class DepartureMessageServiceSpec extends SpecBase with Generators {
 
     "getDepartureData" - {
       "must retrieve IE013 or IE015" - {
-        "when IE013 is latest" in {
-          forAll(arbitrary[CC013CType]) {
-            ie013 =>
-              beforeEach()
+        "when IE013 is latest" in
+          forAll(arbitrary[CC013CType]) { ie013 =>
+            beforeEach()
 
-              val ie015MetaData: MessageMetaData =
-                MessageMetaData(LocalDateTime.now(), DeclarationData, "id1", MessageStatus.Success)
+            val ie015MetaData: MessageMetaData =
+              MessageMetaData(LocalDateTime.now(), DeclarationData, "id1", MessageStatus.Success)
 
-              val ie013MetaData: MessageMetaData =
-                MessageMetaData(LocalDateTime.now().plusDays(1), DeclarationAmendment, "id2", MessageStatus.Success)
+            val ie013MetaData: MessageMetaData =
+              MessageMetaData(LocalDateTime.now().plusDays(1), DeclarationAmendment, "id2", MessageStatus.Success)
 
-              val departureMessages: DepartureMessages = DepartureMessages(List(ie015MetaData, ie013MetaData))
+            val departureMessages: DepartureMessages = DepartureMessages(List(ie015MetaData, ie013MetaData))
 
-              when(mockConnector.getMessages(any())(any(), any())).thenReturn(Future.successful(departureMessages))
-              when(mockConnector.getMessage[CC013CType](any(), any())(any(), any())).thenReturn(Future.successful(ie013))
+            when(mockConnector.getMessages(any())(any(), any())).thenReturn(Future.successful(departureMessages))
+            when(mockConnector.getMessage[CC013CType](any(), any())(any(), any())).thenReturn(Future.successful(ie013))
 
-              service.getDepartureData(departureId, lrn).futureValue.value mustEqual ie013.toCC015CType(lrn)
+            service.getDepartureData(departureId, lrn).futureValue.value mustEqual ie013.toCC015CType(lrn)
 
-              verify(mockConnector).getMessages(eqTo(departureId))(any(), any())
-              verify(mockConnector).getMessage(eqTo(departureId), eqTo("id2"))(any(), any())
+            verify(mockConnector).getMessages(eqTo(departureId))(any(), any())
+            verify(mockConnector).getMessage(eqTo(departureId), eqTo("id2"))(any(), any())
           }
-        }
 
-        "when IE015 is latest" in {
-          forAll(arbitrary[CC015CType]) {
-            ie015 =>
-              beforeEach()
+        "when IE015 is latest" in
+          forAll(arbitrary[CC015CType]) { ie015 =>
+            beforeEach()
 
-              val ie015MetaData: MessageMetaData =
-                MessageMetaData(LocalDateTime.now(), DeclarationData, "id1", MessageStatus.Success)
+            val ie015MetaData: MessageMetaData =
+              MessageMetaData(LocalDateTime.now(), DeclarationData, "id1", MessageStatus.Success)
 
-              val departureMessages: DepartureMessages = DepartureMessages(List(ie015MetaData))
+            val departureMessages: DepartureMessages = DepartureMessages(List(ie015MetaData))
 
-              when(mockConnector.getMessages(any())(any(), any())).thenReturn(Future.successful(departureMessages))
-              when(mockConnector.getMessage[CC015CType](any(), any())(any(), any())).thenReturn(Future.successful(ie015))
+            when(mockConnector.getMessages(any())(any(), any())).thenReturn(Future.successful(departureMessages))
+            when(mockConnector.getMessage[CC015CType](any(), any())(any(), any())).thenReturn(Future.successful(ie015))
 
-              service.getDepartureData(departureId, lrn).futureValue.value mustEqual ie015
+            service.getDepartureData(departureId, lrn).futureValue.value mustEqual ie015
 
-              verify(mockConnector).getMessages(eqTo(departureId))(any(), any())
-              verify(mockConnector).getMessage(eqTo(departureId), eqTo("id1"))(any(), any())
+            verify(mockConnector).getMessages(eqTo(departureId))(any(), any())
+            verify(mockConnector).getMessage(eqTo(departureId), eqTo("id1"))(any(), any())
           }
-        }
       }
     }
 
     "getIE170" - {
-      "must get IE170" in {
-        forAll(arbitrary[CC170CType]) {
-          ie170 =>
-            beforeEach()
+      "must get IE170" in
+        forAll(arbitrary[CC170CType]) { ie170 =>
+          beforeEach()
 
-            val ie170MetaData: MessageMetaData =
-              MessageMetaData(LocalDateTime.now(), PresentationForThePreLodgedDeclaration, "id1", MessageStatus.Success)
+          val ie170MetaData: MessageMetaData =
+            MessageMetaData(LocalDateTime.now(), PresentationForThePreLodgedDeclaration, "id1", MessageStatus.Success)
 
-            val departureMessages: DepartureMessages = DepartureMessages(List(ie170MetaData))
+          val departureMessages: DepartureMessages = DepartureMessages(List(ie170MetaData))
 
-            when(mockConnector.getMessages(any())(any(), any())).thenReturn(Future.successful(departureMessages))
-            when(mockConnector.getMessage[CC170CType](any(), any())(any(), any())).thenReturn(Future.successful(ie170))
+          when(mockConnector.getMessages(any())(any(), any())).thenReturn(Future.successful(departureMessages))
+          when(mockConnector.getMessage[CC170CType](any(), any())(any(), any())).thenReturn(Future.successful(ie170))
 
-            service.getIE170(departureId).futureValue.value mustEqual ie170
+          service.getIE170(departureId).futureValue.value mustEqual ie170
 
-            verify(mockConnector).getMessages(eqTo(departureId))(any(), any())
-            verify(mockConnector).getMessage(eqTo(departureId), eqTo("id1"))(any(), any())
+          verify(mockConnector).getMessages(eqTo(departureId))(any(), any())
+          verify(mockConnector).getMessage(eqTo(departureId), eqTo("id1"))(any(), any())
         }
-      }
     }
 
     "canSubmitPresentationNotification" - {
       "must return false" - {
         "when IE015/IE013 has a standard (A) additional declaration type" in {
-          val result = service.canSubmitPresentationNotification(departureId, lrn, AdditionalDeclarationType.Standard).futureValue
+          val result =
+            service.canSubmitPresentationNotification(departureId, lrn, AdditionalDeclarationType.Standard).futureValue
 
           result mustEqual false
 
@@ -143,7 +138,9 @@ class DepartureMessageServiceSpec extends SpecBase with Generators {
 
             when(mockConnector.getMessages(any())(any(), any())).thenReturn(Future.successful(messages))
 
-            val result = service.canSubmitPresentationNotification(departureId, lrn, AdditionalDeclarationType.PreLodged).futureValue
+            val result = service
+              .canSubmitPresentationNotification(departureId, lrn, AdditionalDeclarationType.PreLodged)
+              .futureValue
 
             result.mustEqual(false)
 
@@ -169,7 +166,8 @@ class DepartureMessageServiceSpec extends SpecBase with Generators {
 
             when(mockConnector.getMessages(any())(any(), any())).thenReturn(Future.successful(messages))
 
-            val result = service.canSubmitPresentationNotification(departureId, lrn, additionalDeclarationType).futureValue
+            val result =
+              service.canSubmitPresentationNotification(departureId, lrn, additionalDeclarationType).futureValue
 
             result.mustEqual(true)
 
@@ -190,7 +188,8 @@ class DepartureMessageServiceSpec extends SpecBase with Generators {
 
             when(mockConnector.getMessages(any())(any(), any())).thenReturn(Future.successful(messages))
 
-            val result = service.canSubmitPresentationNotification(departureId, lrn, additionalDeclarationType).futureValue
+            val result =
+              service.canSubmitPresentationNotification(departureId, lrn, additionalDeclarationType).futureValue
 
             result.mustEqual(true)
 
@@ -210,7 +209,8 @@ class DepartureMessageServiceSpec extends SpecBase with Generators {
 
             when(mockConnector.getMessages(any())(any(), any())).thenReturn(Future.successful(messages))
 
-            val result = service.canSubmitPresentationNotification(departureId, lrn, additionalDeclarationType).futureValue
+            val result =
+              service.canSubmitPresentationNotification(departureId, lrn, additionalDeclarationType).futureValue
 
             result.mustEqual(true)
 
@@ -230,7 +230,8 @@ class DepartureMessageServiceSpec extends SpecBase with Generators {
 
             when(mockConnector.getMessages(any())(any(), any())).thenReturn(Future.successful(messages))
 
-            val result = service.canSubmitPresentationNotification(departureId, lrn, additionalDeclarationType).futureValue
+            val result =
+              service.canSubmitPresentationNotification(departureId, lrn, additionalDeclarationType).futureValue
 
             result.mustEqual(true)
 
@@ -251,7 +252,8 @@ class DepartureMessageServiceSpec extends SpecBase with Generators {
 
             when(mockConnector.getMessages(any())(any(), any())).thenReturn(Future.successful(messages))
 
-            val result = service.canSubmitPresentationNotification(departureId, lrn, additionalDeclarationType).futureValue
+            val result =
+              service.canSubmitPresentationNotification(departureId, lrn, additionalDeclarationType).futureValue
 
             result.mustEqual(true)
 
@@ -261,4 +263,5 @@ class DepartureMessageServiceSpec extends SpecBase with Generators {
       }
     }
   }
+
 }

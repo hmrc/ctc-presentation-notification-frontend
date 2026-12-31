@@ -30,4 +30,5 @@ class CountryPageSpec extends PageBehaviours {
     beRemovable[Nationality](CountryPage(houseConsignmentIndex, houseConsignmentDepartureTransportMeansIndex))
 
   }
+
 }

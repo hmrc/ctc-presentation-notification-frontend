@@ -29,4 +29,5 @@ class TransportMeansNationalityPageSpec extends PageBehaviours {
 
     beRemovable[Nationality](TransportMeansNationalityPage(transportIndex))
   }
+
 }

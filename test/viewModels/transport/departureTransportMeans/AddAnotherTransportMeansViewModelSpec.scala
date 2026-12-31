@@ -33,7 +33,7 @@ class AddAnotherTransportMeansViewModelSpec extends SpecBase with AppWithDefault
 
   "must get list items" - {
 
-    "when there is one departure transport means" in {
+    "when there is one departure transport means" in
       forAll(arbitrary[Mode], arbitrary[TransportMeansIdentification], nonEmptyString) {
         (mode, identification, identificationNumber) =>
           val userAnswers = emptyUserAnswers
@@ -46,54 +46,59 @@ class AddAnotherTransportMeansViewModelSpec extends SpecBase with AppWithDefault
           result.heading mustEqual "You have added 1 departure means of transport"
           result.legend mustEqual "Do you want to add another departure means of transport?"
       }
-    }
 
     "when there are 3 or more departure transport means" - {
 
       "and inland mode is Road" in {
         val formatter = java.text.NumberFormat.getIntegerInstance
 
-        forAll(arbitrary[Mode], arbitrary[TransportMeansIdentification], nonEmptyString, Gen.choose(2, frontendAppConfig.maxTransportMeans)) {
-          (mode, identification, identificationNumber, departureTransportMeans) =>
-            val userAnswersInlandMode = emptyUserAnswers.setValue(InlandModePage, InlandMode("3", "Road"))
-            val userAnswers = (0 until departureTransportMeans).foldLeft(userAnswersInlandMode) {
-              (acc, i) =>
-                acc
-                  .setValue(TransportMeansIdentificationPage(Index(i)), identification)
-                  .setValue(TransportMeansIdentificationNumberPage(Index(i)), identificationNumber)
-            }
+        forAll(
+          arbitrary[Mode],
+          arbitrary[TransportMeansIdentification],
+          nonEmptyString,
+          Gen.choose(2, frontendAppConfig.maxTransportMeans)
+        ) { (mode, identification, identificationNumber, departureTransportMeans) =>
+          val userAnswersInlandMode = emptyUserAnswers.setValue(InlandModePage, InlandMode("3", "Road"))
+          val userAnswers = (0 until departureTransportMeans).foldLeft(userAnswersInlandMode) { (acc, i) =>
+            acc
+              .setValue(TransportMeansIdentificationPage(Index(i)), identification)
+              .setValue(TransportMeansIdentificationNumberPage(Index(i)), identificationNumber)
+          }
 
-            val result = new AddAnotherTransportMeansViewModelProvider()(userAnswers, departureId, mode)
-            result.listItems.length mustEqual departureTransportMeans
-            result.title mustEqual s"You have added ${formatter.format(departureTransportMeans)} departure means of transport"
-            result.heading mustEqual s"You have added ${formatter.format(departureTransportMeans)} departure means of transport"
-            result.legend mustEqual "Do you want to add another departure means of transport?"
+          val result = new AddAnotherTransportMeansViewModelProvider()(userAnswers, departureId, mode)
+          result.listItems.length mustEqual departureTransportMeans
+          result.title mustEqual s"You have added ${formatter.format(departureTransportMeans)} departure means of transport"
+          result.heading mustEqual s"You have added ${formatter.format(departureTransportMeans)} departure means of transport"
+          result.legend mustEqual "Do you want to add another departure means of transport?"
         }
       }
 
       "and inland mode is not Road" in {
         val formatter = java.text.NumberFormat.getIntegerInstance
 
-        forAll(arbitrary[Mode], arbitrary[TransportMeansIdentification], nonEmptyString, Gen.choose(2, frontendAppConfig.maxTransportMeans)) {
-          (mode, identification, identificationNumber, departureTransportMeans) =>
-            val userAnswers = (0 until departureTransportMeans).foldLeft(emptyUserAnswers) {
-              (acc, i) =>
-                acc
-                  .setValue(TransportMeansIdentificationPage(Index(i)), identification)
-                  .setValue(TransportMeansIdentificationNumberPage(Index(i)), identificationNumber)
-            }
+        forAll(
+          arbitrary[Mode],
+          arbitrary[TransportMeansIdentification],
+          nonEmptyString,
+          Gen.choose(2, frontendAppConfig.maxTransportMeans)
+        ) { (mode, identification, identificationNumber, departureTransportMeans) =>
+          val userAnswers = (0 until departureTransportMeans).foldLeft(emptyUserAnswers) { (acc, i) =>
+            acc
+              .setValue(TransportMeansIdentificationPage(Index(i)), identification)
+              .setValue(TransportMeansIdentificationNumberPage(Index(i)), identificationNumber)
+          }
 
-            val result = new AddAnotherTransportMeansViewModelProvider()(userAnswers, departureId, mode)
-            result.listItems.length mustEqual departureTransportMeans
-            result.title mustEqual s"You have added ${formatter.format(departureTransportMeans)} departure means of transport"
-            result.heading mustEqual s"You have added ${formatter.format(departureTransportMeans)} departure means of transport"
-            result.legend mustEqual "Do you want to add another departure means of transport?"
+          val result = new AddAnotherTransportMeansViewModelProvider()(userAnswers, departureId, mode)
+          result.listItems.length mustEqual departureTransportMeans
+          result.title mustEqual s"You have added ${formatter.format(departureTransportMeans)} departure means of transport"
+          result.heading mustEqual s"You have added ${formatter.format(departureTransportMeans)} departure means of transport"
+          result.legend mustEqual "Do you want to add another departure means of transport?"
         }
       }
     }
 
     "with change and remove links" - {
-      "when only one Departure transport mean and inland mode is Mail (5)" in {
+      "when only one Departure transport mean and inland mode is Mail (5)" in
         forAll(arbitrary[Mode], arbitrary[TransportMeansIdentification], nonEmptyString) {
           (mode, identification, identificationNumber) =>
             val userAnswers = emptyUserAnswers
@@ -106,17 +111,19 @@ class AddAnotherTransportMeansViewModelSpec extends SpecBase with AppWithDefault
             result.listItems mustEqual Seq(
               ListItem(
                 name = s"${identification.asString} - $identificationNumber",
-                changeUrl =
-                  controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationController.onPageLoad(departureId, NormalMode, Index(0)).url,
+                changeUrl = controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationController
+                  .onPageLoad(departureId, NormalMode, Index(0))
+                  .url,
                 removeUrl = Some(
-                  controllers.transport.departureTransportMeans.routes.RemoveDepartureTransportMeansYesNoController.onPageLoad(departureId, mode, Index(0)).url
+                  controllers.transport.departureTransportMeans.routes.RemoveDepartureTransportMeansYesNoController
+                    .onPageLoad(departureId, mode, Index(0))
+                    .url
                 )
               )
             )
         }
-      }
 
-      "when only one Departure transport mean and inland mode is not Mail (5)" in {
+      "when only one Departure transport mean and inland mode is not Mail (5)" in
         forAll(arbitrary[Mode], arbitrary[TransportMeansIdentification], nonEmptyString) {
           (mode, identification, identificationNumber) =>
             val userAnswers = emptyUserAnswers
@@ -129,14 +136,15 @@ class AddAnotherTransportMeansViewModelSpec extends SpecBase with AppWithDefault
             result.listItems mustEqual Seq(
               ListItem(
                 name = s"${identification.asString} - $identificationNumber",
-                changeUrl =
-                  controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationController.onPageLoad(departureId, NormalMode, Index(0)).url,
+                changeUrl = controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationController
+                  .onPageLoad(departureId, NormalMode, Index(0))
+                  .url,
                 removeUrl = None
               )
             )
         }
-      }
     }
 
   }
+
 }

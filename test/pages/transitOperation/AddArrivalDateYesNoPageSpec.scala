@@ -28,4 +28,5 @@ class AddArrivalDateYesNoPageSpec extends PageBehaviours {
 
     beRemovable[Boolean](AddArrivalDateYesNoPage)
   }
+
 }

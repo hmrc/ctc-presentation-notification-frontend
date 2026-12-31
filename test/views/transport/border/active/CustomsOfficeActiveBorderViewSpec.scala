@@ -34,23 +34,30 @@ class CustomsOfficeActiveBorderViewSpec extends InputSelectViewBehaviours[Custom
   override def form: Form[CustomsOffice] = formProvider.apply(prefix, SelectableList(values))
 
   override def applyView(form: Form[CustomsOffice]): HtmlFormat.Appendable =
-    injector.instanceOf[CustomsOfficeActiveBorderView].apply(form, departureId, values, NormalMode, activeIndex)(fakeRequest, messages)
+    injector
+      .instanceOf[CustomsOfficeActiveBorderView]
+      .apply(form, departureId, values, NormalMode, activeIndex)(fakeRequest, messages)
 
-  implicit override val arbitraryT: Arbitrary[CustomsOffice] = arbitraryCustomsOffice
+  override implicit val arbitraryT: Arbitrary[CustomsOffice] = arbitraryCustomsOffice
 
   override val prefix: String = "transport.border.active.customsOfficeActiveBorder"
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithSectionCaption("Border means of transport")
+  behave.like(pageWithSectionCaption("Border means of transport"))
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent("p", "You can only select a location from the offices of transit, exit or destination in your transit route.")
+  behave.like(
+    pageWithContent(
+      "p",
+      "You can only select a location from the offices of transit, exit or destination in your transit route."
+    )
+  )
 
-  behave like pageWithSelect()
+  behave.like(pageWithSelect())
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

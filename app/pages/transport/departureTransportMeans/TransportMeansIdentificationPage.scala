@@ -32,13 +32,19 @@ case class TransportMeansIdentificationPage(transportIndex: Index) extends Quest
   override def toString: String = "identification"
 
   override def route(userAnswers: UserAnswers, departureId: String, mode: Mode): Option[Call] =
-    Some(controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationController.onPageLoad(departureId, mode, transportIndex))
+    Some(
+      controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationController
+        .onPageLoad(departureId, mode, transportIndex)
+    )
 
   override def cleanup(value: Option[TransportMeansIdentification], userAnswers: UserAnswers): Try[UserAnswers] =
     value match {
 
       case Some(_) =>
-        userAnswers.remove(TransportMeansIdentificationNumberPage(transportIndex)).flatMap(_.remove(TransportMeansNationalityPage(transportIndex)))
+        userAnswers
+          .remove(TransportMeansIdentificationNumberPage(transportIndex))
+          .flatMap(_.remove(TransportMeansNationalityPage(transportIndex)))
       case _ => super.cleanup(value, userAnswers)
     }
+
 }

@@ -30,38 +30,35 @@ class AddExtraInformationYesNoPageSpec extends PageBehaviours {
 
     "cleanup" - {
       "when no selected" - {
-        "must remove country and location pages in 15/13/170" in {
-          forAll(arbitraryCountry.arbitrary, nonEmptyString.sample.value) {
-            (country, location) =>
-              val userAnswers = emptyUserAnswers
-                .setValue(AddExtraInformationYesNoPage, true)
-                .setValue(CountryPage, country)
-                .setValue(LocationPage, location)
+        "must remove country and location pages in 15/13/170" in
+          forAll(arbitraryCountry.arbitrary, nonEmptyString.sample.value) { (country, location) =>
+            val userAnswers = emptyUserAnswers
+              .setValue(AddExtraInformationYesNoPage, true)
+              .setValue(CountryPage, country)
+              .setValue(LocationPage, location)
 
-              val result = userAnswers.setValue(AddExtraInformationYesNoPage, false)
+            val result = userAnswers.setValue(AddExtraInformationYesNoPage, false)
 
-              result.get(CountryPage) must not be defined
-              result.get(LocationPage) must not be defined
+            result.get(CountryPage) must not be defined
+            result.get(LocationPage) must not be defined
 
           }
-        }
       }
       "when yes selected" - {
-        "must remove country and location pages in 15/13/170" in {
-          forAll(arbitraryCountry.arbitrary, nonEmptyString.sample.value) {
-            (country, location) =>
-              val userAnswers = emptyUserAnswers
-                .setValue(CountryPage, country)
-                .setValue(LocationPage, location)
+        "must remove country and location pages in 15/13/170" in
+          forAll(arbitraryCountry.arbitrary, nonEmptyString.sample.value) { (country, location) =>
+            val userAnswers = emptyUserAnswers
+              .setValue(CountryPage, country)
+              .setValue(LocationPage, location)
 
-              val result = userAnswers.setValue(AddExtraInformationYesNoPage, true)
+            val result = userAnswers.setValue(AddExtraInformationYesNoPage, true)
 
-              result.get(CountryPage) must not be defined
-              result.get(LocationPage) must not be defined
+            result.get(CountryPage) must not be defined
+            result.get(LocationPage) must not be defined
 
           }
-        }
       }
     }
   }
+
 }

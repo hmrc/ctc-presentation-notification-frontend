@@ -35,7 +35,11 @@ import views.html.CheckYourAnswersView
 
 import scala.concurrent.Future
 
-class CheckYourAnswersControllerSpec extends SpecBase with AppWithDefaultMockFixtures with JsonMatchers with PageBehaviours {
+class CheckYourAnswersControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with JsonMatchers
+    with PageBehaviours {
 
   private lazy val mockViewModelProvider = mock[PresentationNotificationAnswersViewModelProvider]
   private lazy val mockSubmissionService = mock[SubmissionService]
@@ -97,28 +101,26 @@ class CheckYourAnswersControllerSpec extends SpecBase with AppWithDefaultMockFix
       verify(mockAuditService).audit(eqTo(PresentationNotification), eqTo(userAnswers))(any())
     }
 
-    "redirect to technical difficulties page when submission unsuccessful" in {
+    "redirect to technical difficulties page when submission unsuccessful" in
+      forAll(Gen.choose(400, 599)) { errorCode =>
+        beforeEach()
 
-      forAll(Gen.choose(400, 599)) {
-        errorCode =>
-          beforeEach()
+        when(mockSubmissionService.submit(any(), any())(any())).thenReturn(response(errorCode))
 
-          when(mockSubmissionService.submit(any(), any())(any())).thenReturn(response(errorCode))
+        val userAnswers = emptyUserAnswers
+        setExistingUserAnswers(userAnswers)
 
-          val userAnswers = emptyUserAnswers
-          setExistingUserAnswers(userAnswers)
+        val request = FakeRequest(POST, routes.CheckYourAnswersController.onSubmit(departureId).url)
 
-          val request = FakeRequest(POST, routes.CheckYourAnswersController.onSubmit(departureId).url)
+        val result = route(app, request).value
 
-          val result = route(app, request).value
+        status(result) mustEqual SEE_OTHER
 
-          status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.ErrorController.technicalDifficulties().url
 
-          redirectLocation(result).value mustEqual routes.ErrorController.technicalDifficulties().url
-
-          verify(mockSubmissionService).submit(eqTo(userAnswers), eqTo(departureId))(any())
-          verifyNoInteractions(mockAuditService)
+        verify(mockSubmissionService).submit(eqTo(userAnswers), eqTo(departureId))(any())
+        verifyNoInteractions(mockAuditService)
       }
-    }
   }
+
 }

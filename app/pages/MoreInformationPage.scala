@@ -28,4 +28,5 @@ case object MoreInformationPage extends QuestionPage[String] {
 
   override def route(userAnswers: UserAnswers, departureId: String, mode: Mode): Option[Call] =
     Some(controllers.routes.MoreInformationController.onPageLoad(departureId))
+
 }

@@ -37,16 +37,22 @@ import views.html.transport.border.active.IdentificationView
 
 import scala.concurrent.Future
 
-class IdentificationControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class IdentificationControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val identificationType1 = Identification("40", "IATA flight number")
   private val identificationType2 = Identification("41", "Registration number of an aircraft")
   private val identificationTypes = Seq(identificationType1, identificationType2)
 
-  private val formProvider             = new EnumerableFormProvider()
-  private val form                     = formProvider[Identification]("transport.border.active.identification", identificationTypes)
-  private val mode                     = NormalMode
-  private lazy val identificationRoute = controllers.transport.border.active.routes.IdentificationController.onPageLoad(departureId, mode, index).url
+  private val formProvider = new EnumerableFormProvider()
+  private val form         = formProvider[Identification]("transport.border.active.identification", identificationTypes)
+  private val mode         = NormalMode
+
+  private lazy val identificationRoute =
+    controllers.transport.border.active.routes.IdentificationController.onPageLoad(departureId, mode, index).url
 
   private val mockMeansOfTransportIdentificationTypesActiveService: MeansOfTransportIdentificationTypesActiveService =
     mock[MeansOfTransportIdentificationTypesActiveService]
@@ -59,12 +65,19 @@ class IdentificationControllerSpec extends SpecBase with AppWithDefaultMockFixtu
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
     super
       .guiceApplicationBuilder()
-      .overrides(bind(classOf[MeansOfTransportIdentificationTypesActiveService]).toInstance(mockMeansOfTransportIdentificationTypesActiveService))
+      .overrides(
+        bind(classOf[MeansOfTransportIdentificationTypesActiveService])
+          .toInstance(mockMeansOfTransportIdentificationTypesActiveService)
+      )
 
   "Identification Controller" - {
 
     "must return OK and the correct view for a GET" in {
-      when(mockMeansOfTransportIdentificationTypesActiveService.getMeansOfTransportIdentificationTypesActive(any(), any())(any()))
+      when(
+        mockMeansOfTransportIdentificationTypesActiveService.getMeansOfTransportIdentificationTypesActive(any(), any())(
+          any()
+        )
+      )
         .thenReturn(Future.successful(identificationTypes))
 
       val userAnswers = emptyUserAnswers.setValue(BorderModeOfTransportPage, BorderMode("1", "Maritime"))
@@ -84,7 +97,11 @@ class IdentificationControllerSpec extends SpecBase with AppWithDefaultMockFixtu
     }
 
     "must populate the view correctly on a GET when the question has previously been answered" in {
-      when(mockMeansOfTransportIdentificationTypesActiveService.getMeansOfTransportIdentificationTypesActive(any(), any())(any()))
+      when(
+        mockMeansOfTransportIdentificationTypesActiveService.getMeansOfTransportIdentificationTypesActive(any(), any())(
+          any()
+        )
+      )
         .thenReturn(Future.successful(identificationTypes))
 
       val userAnswers = emptyUserAnswers
@@ -107,8 +124,12 @@ class IdentificationControllerSpec extends SpecBase with AppWithDefaultMockFixtu
     }
 
     "must redirect to the next page when valid data is submitted" in {
-      when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
-      when(mockMeansOfTransportIdentificationTypesActiveService.getMeansOfTransportIdentificationTypesActive(any(), any())(any()))
+      when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
+      when(
+        mockMeansOfTransportIdentificationTypesActiveService.getMeansOfTransportIdentificationTypesActive(any(), any())(
+          any()
+        )
+      )
         .thenReturn(Future.successful(identificationTypes))
 
       val userAnswers = emptyUserAnswers
@@ -127,7 +148,11 @@ class IdentificationControllerSpec extends SpecBase with AppWithDefaultMockFixtu
     }
 
     "must return a Bad Request and errors when invalid data is submitted" in {
-      when(mockMeansOfTransportIdentificationTypesActiveService.getMeansOfTransportIdentificationTypesActive(any(), any())(any()))
+      when(
+        mockMeansOfTransportIdentificationTypesActiveService.getMeansOfTransportIdentificationTypesActive(any(), any())(
+          any()
+        )
+      )
         .thenReturn(Future.successful(identificationTypes))
 
       val userAnswers = emptyUserAnswers
@@ -173,4 +198,5 @@ class IdentificationControllerSpec extends SpecBase with AppWithDefaultMockFixtu
       redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

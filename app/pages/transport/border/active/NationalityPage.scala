@@ -32,4 +32,5 @@ case class NationalityPage(activeIndex: Index) extends QuestionPage[Nationality]
 
   override def route(userAnswers: UserAnswers, departureId: String, mode: Mode): Option[Call] =
     Some(routes.NationalityController.onPageLoad(departureId, mode, activeIndex))
+
 }

@@ -39,10 +39,12 @@ import scala.concurrent.Future
 
 class LocationTypeControllerSpec extends SpecBase with AppWithDefaultMockFixtures with Generators {
 
-  private lazy val locationTypeRoute = controllers.locationOfGoods.routes.LocationTypeController.onPageLoad(departureId, mode).url
+  private lazy val locationTypeRoute =
+    controllers.locationOfGoods.routes.LocationTypeController.onPageLoad(departureId, mode).url
 
   private val lts: Seq[LocationType] =
     Gen.containerOfN[Seq, LocationType](2, arbitrary[LocationType]).sample.value
+
   private val lt                                           = lts.head
   private val formProvider                                 = new EnumerableFormProvider()
   private val form                                         = formProvider("locationOfGoods.locationType", lts)
@@ -184,4 +186,5 @@ class LocationTypeControllerSpec extends SpecBase with AppWithDefaultMockFixture
     }
 
   }
+
 }

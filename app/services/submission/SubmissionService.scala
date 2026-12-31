@@ -28,7 +28,7 @@ import pages.sections.transport.equipment.EquipmentsSection
 import pages.transport.border.BorderModeOfTransportPage
 import pages.transport.{ContainerIndicatorPage, InlandModePage, LimitDatePage}
 import play.api.libs.functional.syntax.*
-import play.api.libs.json.{__, Reads}
+import play.api.libs.json.{Reads, __}
 import scalaxb.DataRecord
 import scalaxb.`package`.toXML
 import services.DateTimeService
@@ -40,9 +40,9 @@ import scala.concurrent.Future
 import scala.xml.{NamespaceBinding, NodeSeq}
 
 class SubmissionService @Inject() (
-  dateTimeService: DateTimeService,
-  messageIdentificationService: MessageIdentificationService,
-  connector: DepartureMovementConnector
+    dateTimeService: DateTimeService,
+    messageIdentificationService: MessageIdentificationService,
+    connector: DepartureMovementConnector
 ) {
 
   private val scope: NamespaceBinding = scalaxb.toScope(Some("ncts") -> "http://ncts.dgtaxud.ec")
@@ -90,40 +90,36 @@ class SubmissionService @Inject() (
     )
 
   def transitOperationReads(userAnswers: UserAnswers): Reads[TransitOperationType23] =
-    LimitDatePage.path.readNullable[LocalDate].map {
-      limitDate => TransitOperationType23(userAnswers.lrn, limitDate)
-    }
+    LimitDatePage.path.readNullable[LocalDate].map(limitDate => TransitOperationType23(userAnswers.lrn, limitDate))
 
   def holderOfTransit(holderOfTransit: HolderOfTheTransitProcedureType23): HolderOfTheTransitProcedureType13 =
     HolderOfTheTransitProcedureType13(
       identificationNumber = holderOfTransit.identificationNumber,
       TIRHolderIdentificationNumber = holderOfTransit.TIRHolderIdentificationNumber,
       name = holderOfTransit.name,
-      Address = holderOfTransit.Address.map {
-        address =>
-          AddressType14(
-            streetAndNumber = address.streetAndNumber,
-            postcode = address.postcode,
-            city = address.city,
-            country = address.country
-          )
+      Address = holderOfTransit.Address.map { address =>
+        AddressType14(
+          streetAndNumber = address.streetAndNumber,
+          postcode = address.postcode,
+          city = address.city,
+          country = address.country
+        )
       }
     )
 
   implicit val representativeReads: Reads[RepresentativeType06] = {
     import pages.representative.*
 
-    implicit val contactPersonReads: Reads[ContactPersonType03] = (
-      NamePage.path.read[String] and
-        RepresentativePhoneNumberPage.path.read[String] and
-        None
-    )(ContactPersonType03.apply)
+    implicit val contactPersonReads: Reads[ContactPersonType03] =
+      NamePage.path
+        .read[String]
+        .and(RepresentativePhoneNumberPage.path.read[String])
+        .and(None)(ContactPersonType03.apply)
 
-    (
-      EoriPage.path.read[String] and
-        ("2": Reads[String]) and
-        __.readNullableSafe[ContactPersonType03]
-    )(RepresentativeType06.apply)
+    EoriPage.path
+      .read[String]
+      .and("2": Reads[String])
+      .and(__.readNullableSafe[ContactPersonType03])(RepresentativeType06.apply)
   }
 
   implicit val consignmentReads: Reads[ConsignmentType10] =
@@ -133,10 +129,14 @@ class SubmissionService @Inject() (
       modeOfTransportAtTheBorder <- BorderModeOfTransportPage.path.readNullable[BorderMode].map(_.map(_.code))
       transportEquipment         <- EquipmentsSection.path.readArray[TransportEquipmentType03](transportEquipmentReads)
       locationOfGoods            <- __.read[LocationOfGoodsType02]
-      departureTransportMeans    <- TransportMeansListSection.path.readArray[DepartureTransportMeansType01](departureTransportMeansReads)
-      activeBorderTransportMeans <- BorderActiveListSection.path.readArray[ActiveBorderTransportMeansType03](activeBorderTransportMeansReads)
-      placeOfLoading             <- __.readNullableSafe[PlaceOfLoadingType]
-      houseConsignments          <- HouseConsignmentListSection.path.readArray[HouseConsignmentType06](houseConsignmentReads)
+      departureTransportMeans <- TransportMeansListSection.path.readArray[DepartureTransportMeansType01](
+        departureTransportMeansReads
+      )
+      activeBorderTransportMeans <- BorderActiveListSection.path.readArray[ActiveBorderTransportMeansType03](
+        activeBorderTransportMeansReads
+      )
+      placeOfLoading    <- __.readNullableSafe[PlaceOfLoadingType]
+      houseConsignments <- HouseConsignmentListSection.path.readArray[HouseConsignmentType06](houseConsignmentReads)
     } yield ConsignmentType10(
       containerIndicator = containerIndicator,
       inlandModeOfTransport = inlandModeOfTransport,
@@ -162,46 +162,40 @@ class SubmissionService @Inject() (
       CustomsOfficeIdentifierPage.path.read[CustomsOffice].map(_.id).map(CustomsOfficeType02.apply)
 
     implicit val gnssReads: Reads[GNSSType] =
-      CoordinatesPage.path.read[Coordinates].map {
-        coordinates => GNSSType(coordinates.latitude, coordinates.longitude)
-      }
+      CoordinatesPage.path.read[Coordinates].map(coordinates => GNSSType(coordinates.latitude, coordinates.longitude))
 
     implicit val economicOperatorReads: Reads[EconomicOperatorType02] =
       EoriPage.path.read[String].map(EconomicOperatorType02.apply)
 
-    implicit val addressReads: Reads[AddressType06] = (
-      AddressPage.path.read[DynamicAddress] and
-        CountryPage.path.read[Country]
-    ).tupled.map {
-      case (address, country) =>
+    implicit val addressReads: Reads[AddressType06] =
+      AddressPage.path.read[DynamicAddress].and(CountryPage.path.read[Country]).tupled.map { case (address, country) =>
         AddressType06(
           streetAndNumber = address.numberAndStreet,
           postcode = address.postalCode,
           city = address.city,
           country = country.code.code
         )
-    }
+      }
 
     implicit val contactPersonReads: Reads[ContactPersonType01] = {
       import contact.*
-      (
-        NamePage.path.read[String] and
-          PhoneNumberPage.path.read[String] and
-          None
-      )(ContactPersonType01.apply)
+      NamePage.path.read[String].and(PhoneNumberPage.path.read[String]).and(None)(ContactPersonType01.apply)
     }
 
     for {
-      typeOfLocation            <- readInferred[LocationType](LocationTypePage, InferredLocationTypePage)
-      qualifierOfIdentification <- readInferred[LocationOfGoodsIdentification](IdentificationPage, InferredIdentificationPage)
-      authorisationNumber       <- AuthorisationNumberPage.path.readNullable[String]
-      additionalIdentifier      <- AdditionalIdentifierPage.path.readNullable[String]
-      unLocode                  <- UnLocodePage.path.readNullable[String]
-      customsOffice             <- __.readNullableSafe[CustomsOfficeType02]
-      gnss                      <- __.readNullableSafe[GNSSType]
-      economicOperator          <- __.readNullableSafe[EconomicOperatorType02]
-      address                   <- __.readNullableSafe[AddressType06]
-      contactPerson             <- __.readNullableSafe[ContactPersonType01]
+      typeOfLocation <- readInferred[LocationType](LocationTypePage, InferredLocationTypePage)
+      qualifierOfIdentification <- readInferred[LocationOfGoodsIdentification](
+        IdentificationPage,
+        InferredIdentificationPage
+      )
+      authorisationNumber  <- AuthorisationNumberPage.path.readNullable[String]
+      additionalIdentifier <- AdditionalIdentifierPage.path.readNullable[String]
+      unLocode             <- UnLocodePage.path.readNullable[String]
+      customsOffice        <- __.readNullableSafe[CustomsOfficeType02]
+      gnss                 <- __.readNullableSafe[GNSSType]
+      economicOperator     <- __.readNullableSafe[EconomicOperatorType02]
+      address              <- __.readNullableSafe[AddressType06]
+      contactPerson        <- __.readNullableSafe[ContactPersonType01]
     } yield LocationOfGoodsType02(
       typeOfLocation = typeOfLocation.code,
       qualifierOfIdentification = qualifierOfIdentification.qualifier,
@@ -266,9 +260,10 @@ class SubmissionService @Inject() (
         .map(GoodsReferenceType01(itemIndex.display, _))
 
     for {
-      containerIdNo   <- (__ \ ContainerIdentificationNumberPage(equipmentIndex).toString).readNullable[String]
-      seals           <- (__ \ SealsSection(equipmentIndex).toString).readArray[SealType01](sealReads)
-      goodsReferences <- (__ \ ItemsSection(equipmentIndex).toString).readArray[GoodsReferenceType01](goodsReferenceReads)
+      containerIdNo <- (__ \ ContainerIdentificationNumberPage(equipmentIndex).toString).readNullable[String]
+      seals         <- (__ \ SealsSection(equipmentIndex).toString).readArray[SealType01](sealReads)
+      goodsReferences <- (__ \ ItemsSection(equipmentIndex).toString)
+        .readArray[GoodsReferenceType01](goodsReferenceReads)
     } yield TransportEquipmentType03(
       sequenceNumber = equipmentIndex.display,
       containerIdentificationNumber = containerIdNo,
@@ -280,11 +275,10 @@ class SubmissionService @Inject() (
 
   implicit val placeOfLoadingReads: Reads[PlaceOfLoadingType] = {
     import pages.loading.*
-    (
-      UnLocodePage.path.readNullable[String] and
-        CountryPage.path.readNullable[Country].map(_.map(_.code.code)) and
-        LocationPage.path.readNullable[String]
-    )(PlaceOfLoadingType.apply)
+    UnLocodePage.path
+      .readNullable[String]
+      .and(CountryPage.path.readNullable[Country].map(_.map(_.code.code)))
+      .and(LocationPage.path.readNullable[String])(PlaceOfLoadingType.apply)
   }
 
   def houseConsignmentReads(hcIndex: Index): Reads[HouseConsignmentType06] = {
@@ -306,12 +300,14 @@ class SubmissionService @Inject() (
       )
     }
 
-    (__ \ DepartureTransportMeansListSection(hcIndex).toString).readArray[DepartureTransportMeansType01](departureTransportMeansReads).map {
-      departureTransportMeans =>
+    (__ \ DepartureTransportMeansListSection(hcIndex).toString)
+      .readArray[DepartureTransportMeansType01](departureTransportMeansReads)
+      .map { departureTransportMeans =>
         HouseConsignmentType06(
           sequenceNumber = hcIndex.display,
           DepartureTransportMeans = departureTransportMeans
         )
-    }
+      }
   }
+
 }

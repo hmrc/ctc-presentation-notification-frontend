@@ -33,7 +33,11 @@ import views.html.InformationSubmittedView
 
 import scala.concurrent.Future
 
-class InformationSubmittedControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class InformationSubmittedControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private lazy val declarationSubmittedRoute: String =
     routes.InformationSubmittedController.onPageLoad(departureId).url
@@ -56,7 +60,7 @@ class InformationSubmittedControllerSpec extends SpecBase with AppWithDefaultMoc
 
   "InformationSubmittedController" - {
 
-    "must return OK and the correct view for a GET" in {
+    "must return OK and the correct view for a GET" in
       forAll(arbitrary[CC170CType], nonEmptyString, arbitrary[CustomsOffice]) {
         (cc170cType, customsOfficeId, customsOffice) =>
           beforeEach()
@@ -91,7 +95,6 @@ class InformationSubmittedControllerSpec extends SpecBase with AppWithDefaultMoc
           verify(mockCustomsOfficeService).getCustomsOfficeById(eqTo(customsOfficeId))(any())
           verify(mockSessionRepository).remove(eqTo(departureId))
       }
-    }
 
     "must redirect to tech difficulties" - {
       "when IE170 not found" in {
@@ -109,4 +112,5 @@ class InformationSubmittedControllerSpec extends SpecBase with AppWithDefaultMoc
       }
     }
   }
+
 }

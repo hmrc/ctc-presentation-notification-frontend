@@ -37,21 +37,26 @@ class SelectItemsViewSpec extends InputSelectViewBehaviours[Item] {
   private val viewModel = SelectItemsViewModel(emptyUserAnswers)
 
   override def applyView(form: Form[Item]): HtmlFormat.Appendable =
-    injector.instanceOf[SelectItemsView].apply(form, Index(0), Index(0), departureId, viewModel.copy(SelectableList(values)), NormalMode)(fakeRequest, messages)
+    injector
+      .instanceOf[SelectItemsView]
+      .apply(form, Index(0), Index(0), departureId, viewModel.copy(SelectableList(values)), NormalMode)(
+        fakeRequest,
+        messages
+      )
 
-  implicit override val arbitraryT: Arbitrary[Item] = arbitraryItem
+  override implicit val arbitraryT: Arbitrary[Item] = arbitraryItem
 
   override val prefix: String = "transport.equipment.selectItems"
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithSectionCaption("Transport equipment")
+  behave.like(pageWithSectionCaption("Transport equipment"))
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithSelect()
+  behave.like(pageWithSelect())
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

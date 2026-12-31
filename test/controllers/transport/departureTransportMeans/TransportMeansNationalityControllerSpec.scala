@@ -46,7 +46,9 @@ class TransportMeansNationalityControllerSpec extends SpecBase with AppWithDefau
   private val mode = NormalMode
 
   private lazy val nationalityRoute =
-    controllers.transport.departureTransportMeans.routes.TransportMeansNationalityController.onPageLoad(departureId, mode, transportIndex).url
+    controllers.transport.departureTransportMeans.routes.TransportMeansNationalityController
+      .onPageLoad(departureId, mode, transportIndex)
+      .url
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
     super
@@ -95,7 +97,7 @@ class TransportMeansNationalityControllerSpec extends SpecBase with AppWithDefau
     "must redirect to the next page when valid data is submitted" in {
 
       when(mockNationalitiesService.getNationalities()(any())).thenReturn(Future.successful(nationalityList))
-      when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+      when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
 
       setExistingUserAnswers(emptyUserAnswers)
 
@@ -153,4 +155,5 @@ class TransportMeansNationalityControllerSpec extends SpecBase with AppWithDefau
       redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

@@ -40,4 +40,5 @@ case object InlandModePage extends QuestionPage[InlandMode] {
       case Some(_) => userAnswers.remove(TransportMeansListSection)
       case _       => super.cleanup(value, userAnswers)
     }
+
 }

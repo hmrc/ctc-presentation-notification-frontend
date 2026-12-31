@@ -32,11 +32,14 @@ import scala.concurrent.Future
 
 class NameControllerSpec extends SpecBase with AppWithDefaultMockFixtures {
 
-  private val formProvider                 = new NameFormProvider()
-  private val form                         = formProvider("representative.name")
-  private val mode                         = NormalMode
-  private lazy val representativeNameRoute = controllers.representative.routes.NameController.onPageLoad(departureId, mode).url
-  private val validAnswer: String          = "Jolly Bee"
+  private val formProvider = new NameFormProvider()
+  private val form         = formProvider("representative.name")
+  private val mode         = NormalMode
+
+  private lazy val representativeNameRoute =
+    controllers.representative.routes.NameController.onPageLoad(departureId, mode).url
+
+  private val validAnswer: String = "Jolly Bee"
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
     super
@@ -86,7 +89,7 @@ class NameControllerSpec extends SpecBase with AppWithDefaultMockFixtures {
 
       setExistingUserAnswers(emptyUserAnswers)
 
-      when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+      when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
 
       val request =
         FakeRequest(POST, representativeNameRoute)
@@ -149,4 +152,5 @@ class NameControllerSpec extends SpecBase with AppWithDefaultMockFixtures {
 
     }
   }
+
 }

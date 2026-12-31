@@ -27,12 +27,11 @@ import scala.concurrent.{ExecutionContext, Future}
 class SealsTransformer @Inject() (implicit ec: ExecutionContext) extends PageTransformer {
 
   def transform(
-    seals: Seq[SealType01],
-    equipmentIndex: Index
+      seals: Seq[SealType01],
+      equipmentIndex: Index
   ): UserAnswers => Future[UserAnswers] =
-    set(AddSealYesNoPage(equipmentIndex), seals.nonEmpty) andThen
-      seals.mapWithSets {
-        (value, sealIndex) =>
-          set(SealIdentificationNumberPage(equipmentIndex, sealIndex), value.identifier)
-      }
+    set(AddSealYesNoPage(equipmentIndex), seals.nonEmpty).andThen(seals.mapWithSets { (value, sealIndex) =>
+      set(SealIdentificationNumberPage(equipmentIndex, sealIndex), value.identifier)
+    })
+
 }

@@ -16,7 +16,7 @@
 
 package models.departure
 
-import play.api.libs.json.{__, Reads}
+import play.api.libs.json.{Reads, __}
 
 sealed trait MessageType {
 
@@ -68,4 +68,5 @@ object MessageType {
       case RejectionFromOfficeOfDeparture.value         => RejectionFromOfficeOfDeparture
       case value                                        => Other(value)
     }
+
 }

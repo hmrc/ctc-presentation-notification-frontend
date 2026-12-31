@@ -42,15 +42,15 @@ class IdentificationViewSpec extends EnumerableViewBehaviours[Identification] {
     Identification("81", "Name of an inland waterways vehicle")
   )
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithSectionCaption("Border means of transport")
+  behave.like(pageWithSectionCaption("Border means of transport"))
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithRadioItems()
+  behave.like(pageWithRadioItems())
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

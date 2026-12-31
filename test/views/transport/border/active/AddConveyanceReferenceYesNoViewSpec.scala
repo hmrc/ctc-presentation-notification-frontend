@@ -25,23 +25,27 @@ import views.html.transport.border.active.AddConveyanceReferenceYesNoView
 class AddConveyanceReferenceYesNoViewSpec extends YesNoViewBehaviours {
 
   override def applyView(form: Form[Boolean]): HtmlFormat.Appendable =
-    injector.instanceOf[AddConveyanceReferenceYesNoView].apply(form, departureId, NormalMode, index)(fakeRequest, messages)
+    injector
+      .instanceOf[AddConveyanceReferenceYesNoView]
+      .apply(form, departureId, NormalMode, index)(fakeRequest, messages)
 
   override val prefix: String = "transport.border.active.addConveyanceReference"
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithSectionCaption("Border means of transport")
+  behave.like(pageWithSectionCaption("Border means of transport"))
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent("p", "This is a unique reference provided by the carrier to identify the means of transport.")
+  behave.like(
+    pageWithContent("p", "This is a unique reference provided by the carrier to identify the means of transport.")
+  )
 
-  behave like pageWithHint("Adding a conveyance reference number is optional.")
+  behave.like(pageWithHint("Adding a conveyance reference number is optional."))
 
-  behave like pageWithRadioItems()
+  behave.like(pageWithRadioItems())
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

@@ -45,7 +45,8 @@ class NationalityControllerSpec extends SpecBase with AppWithDefaultMockFixtures
 
   private val mode = NormalMode
 
-  private lazy val nationalityRoute = controllers.transport.border.active.routes.NationalityController.onPageLoad(departureId, mode, index).url
+  private lazy val nationalityRoute =
+    controllers.transport.border.active.routes.NationalityController.onPageLoad(departureId, mode, index).url
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
     super
@@ -94,7 +95,7 @@ class NationalityControllerSpec extends SpecBase with AppWithDefaultMockFixtures
     "must redirect to the next page when valid data is submitted" in {
 
       when(mockNationalitiesService.getNationalities()(any())).thenReturn(Future.successful(nationalityList))
-      when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+      when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
 
       setExistingUserAnswers(emptyUserAnswers)
 
@@ -152,4 +153,5 @@ class NationalityControllerSpec extends SpecBase with AppWithDefaultMockFixtures
       redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

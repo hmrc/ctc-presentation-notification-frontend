@@ -26,49 +26,43 @@ class LocationTypeSpec extends SpecBase {
   "TypeOfLocation" - {
 
     "must deserialise" - {
-      "when reading from mongo" in {
-        forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-          (code, description) =>
-            val value = LocationType(code, description)
-            Json
-              .parse(s"""
-                        |{
-                        |  "type": "$code",
-                        |  "description": "$description"
-                        |}
-                        |""".stripMargin)
-              .as[LocationType] mustEqual value
+      "when reading from mongo" in
+        forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, description) =>
+          val value = LocationType(code, description)
+          Json
+            .parse(s"""
+                      |{
+                      |  "type": "$code",
+                      |  "description": "$description"
+                      |}
+                      |""".stripMargin)
+            .as[LocationType] mustEqual value
         }
-      }
 
-      "when reading from reference data" in {
-        forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-          (code, description) =>
-            val value = LocationType(code, description)
-            Json
-              .parse(s"""
-                          |{
-                          |  "key": "$code",
-                          |  "value": "$description"
-                          |}
-                          |""".stripMargin)
-              .as[LocationType](LocationType.reads) mustEqual value
+      "when reading from reference data" in
+        forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, description) =>
+          val value = LocationType(code, description)
+          Json
+            .parse(s"""
+                      |{
+                      |  "key": "$code",
+                      |  "value": "$description"
+                      |}
+                      |""".stripMargin)
+            .as[LocationType](LocationType.reads) mustEqual value
         }
-      }
     }
 
-    "must serialise" in {
-
-      forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-        (code, description) =>
-          val typeOfLocation = LocationType(code, description)
-          Json.toJson(typeOfLocation) mustEqual Json.parse(s"""
-                                                              |{
-                                                              |  "type": "$code",
-                                                              |  "description": "$description"
-                                                              |}
-                                                              |""".stripMargin)
+    "must serialise" in
+      forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, description) =>
+        val typeOfLocation = LocationType(code, description)
+        Json.toJson(typeOfLocation) mustEqual Json.parse(s"""
+                                                            |{
+                                                            |  "type": "$code",
+                                                            |  "description": "$description"
+                                                            |}
+                                                            |""".stripMargin)
       }
-    }
   }
+
 }

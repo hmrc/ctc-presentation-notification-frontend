@@ -32,54 +32,54 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class CustomsOfficeIdentifierController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  navigator: LocationOfGoodsNavigator,
-  actions: Actions,
-  formProvider: CustomsOfficeFormProvider,
-  customsOfficesService: CustomsOfficesService,
-  val controllerComponents: MessagesControllerComponents,
-  view: CustomsOfficeIdentifierView
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    navigator: LocationOfGoodsNavigator,
+    actions: Actions,
+    formProvider: CustomsOfficeFormProvider,
+    customsOfficesService: CustomsOfficesService,
+    val controllerComponents: MessagesControllerComponents,
+    view: CustomsOfficeIdentifierView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
 
   def onPageLoad(departureId: String, mode: Mode): Action[AnyContent] = actions
     .requireData(departureId)
-    .async {
-      implicit request =>
-        val ie170CustomsOffice = request.userAnswers.get(CustomsOfficeIdentifierPage)
-        customsOfficesService.getCustomsOfficesOfDepartureForCountry(request.userAnswers.departureData.countryOfDeparture).map {
-          customsOfficeList =>
-            val form = formProvider("locationOfGoods.customsOfficeIdentifier", customsOfficeList)
-            val preparedForm = ie170CustomsOffice match {
-              case None        => form
-              case Some(value) => form.fill(value)
-            }
+    .async { implicit request =>
+      val ie170CustomsOffice = request.userAnswers.get(CustomsOfficeIdentifierPage)
+      customsOfficesService
+        .getCustomsOfficesOfDepartureForCountry(request.userAnswers.departureData.countryOfDeparture)
+        .map { customsOfficeList =>
+          val form = formProvider("locationOfGoods.customsOfficeIdentifier", customsOfficeList)
+          val preparedForm = ie170CustomsOffice match {
+            case None        => form
+            case Some(value) => form.fill(value)
+          }
 
-            Ok(view(preparedForm, departureId, customsOfficeList.values, mode))
+          Ok(view(preparedForm, departureId, customsOfficeList.values, mode))
         }
     }
 
   def onSubmit(departureId: String, mode: Mode): Action[AnyContent] = actions
     .requireData(departureId)
-    .async {
-      implicit request =>
-        customsOfficesService
-          .getCustomsOfficesOfDepartureForCountry(request.userAnswers.departureData.countryOfDeparture)
-          .flatMap {
-            customsOfficeList =>
-              val form = formProvider("locationOfGoods.customsOfficeIdentifier", customsOfficeList)
-              form
-                .bindFromRequest()
-                .fold(
-                  formWithErrors => Future.successful(BadRequest(view(formWithErrors, departureId, customsOfficeList.values, mode))),
-                  value =>
-                    for {
-                      updatedAnswers <- Future.fromTry(request.userAnswers.set(CustomsOfficeIdentifierPage, value))
-                      _              <- sessionRepository.set(updatedAnswers)
-                    } yield Redirect(navigator.nextPage(CustomsOfficeIdentifierPage, updatedAnswers, departureId, mode))
-                )
-          }
+    .async { implicit request =>
+      customsOfficesService
+        .getCustomsOfficesOfDepartureForCountry(request.userAnswers.departureData.countryOfDeparture)
+        .flatMap { customsOfficeList =>
+          val form = formProvider("locationOfGoods.customsOfficeIdentifier", customsOfficeList)
+          form
+            .bindFromRequest()
+            .fold(
+              formWithErrors =>
+                Future.successful(BadRequest(view(formWithErrors, departureId, customsOfficeList.values, mode))),
+              value =>
+                for {
+                  updatedAnswers <- Future.fromTry(request.userAnswers.set(CustomsOfficeIdentifierPage, value))
+                  _              <- sessionRepository.set(updatedAnswers)
+                } yield Redirect(navigator.nextPage(CustomsOfficeIdentifierPage, updatedAnswers, departureId, mode))
+            )
+        }
     }
+
 }

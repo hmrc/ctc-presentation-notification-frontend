@@ -25,62 +25,55 @@ class IdentificationSpec extends SpecBase {
 
   "Identification" - {
 
-    "must serialise" in {
-      forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-        (code, description) =>
-          val identification = Identification(code, description)
-          Json.toJson(identification) mustEqual Json.parse(s"""
-               |{
-               |  "code": "$code",
-               |  "description": "$description"
-               |}
-               |""".stripMargin)
+    "must serialise" in
+      forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, description) =>
+        val identification = Identification(code, description)
+        Json.toJson(identification) mustEqual Json.parse(s"""
+                                                            |{
+                                                            |  "code": "$code",
+                                                            |  "description": "$description"
+                                                            |}
+                                                            |""".stripMargin)
       }
-    }
 
     "must deserialise" - {
-      "when reading from mongo" in {
-        forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-          (code, description) =>
-            val identification = Identification(code, description)
-            Json
-              .parse(s"""
-                   |{
-                   |  "code": "$code",
-                   |  "description": "$description"
-                   |}
-                   |""".stripMargin)
-              .as[Identification] mustEqual identification
-        }
-      }
-
-      "when reading from reference data" in {
-        forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-          (code, description) =>
-            val value = Identification(code, description)
-            Json
-              .parse(s"""
-                     |{
-                     |  "key": "$code",
-                     |  "value": "$description"
-                     |}
-                     |""".stripMargin)
-              .as[Identification](Identification.reads) mustEqual value
-        }
-      }
-    }
-
-    "must format as string" in {
-      forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-        (code, description) =>
+      "when reading from mongo" in
+        forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, description) =>
           val identification = Identification(code, description)
-          identification.toString mustEqual s"$description"
-      }
+          Json
+            .parse(s"""
+                      |{
+                      |  "code": "$code",
+                      |  "description": "$description"
+                      |}
+                      |""".stripMargin)
+            .as[Identification] mustEqual identification
+        }
+
+      "when reading from reference data" in
+        forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, description) =>
+          val value = Identification(code, description)
+          Json
+            .parse(s"""
+                      |{
+                      |  "key": "$code",
+                      |  "value": "$description"
+                      |}
+                      |""".stripMargin)
+            .as[Identification](Identification.reads) mustEqual value
+        }
     }
+
+    "must format as string" in
+      forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, description) =>
+        val identification = Identification(code, description)
+        identification.toString mustEqual s"$description"
+      }
 
     "when description contains raw HTML" in {
       val identification = Identification("test", "one &amp; two")
       identification.toString mustEqual "one & two"
     }
   }
+
 }

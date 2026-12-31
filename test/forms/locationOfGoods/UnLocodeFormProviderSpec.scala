@@ -39,38 +39,48 @@ class UnLocodeFormProviderSpec extends StringFieldBehaviours with Generators {
 
     val fieldName = "value"
 
-    behave like fieldThatBindsValidData(
-      form,
-      fieldName,
-      nonEmptyString
+    behave.like(
+      fieldThatBindsValidData(
+        form,
+        fieldName,
+        nonEmptyString
+      )
     )
 
-    behave like mandatoryField(
-      form,
-      fieldName,
-      requiredError = FormError(fieldName, requiredKey)
+    behave.like(
+      mandatoryField(
+        form,
+        fieldName,
+        requiredError = FormError(fieldName, requiredKey)
+      )
     )
 
-    behave like fieldWithMaxLength(
-      form = form,
-      fieldName = fieldName,
-      maxLength = exactUnLocodeLength,
-      lengthError = FormError(fieldName, lengthKey, Seq(exactUnLocodeLength)),
-      gen = invalidUnLocodeOverLength
+    behave.like(
+      fieldWithMaxLength(
+        form = form,
+        fieldName = fieldName,
+        maxLength = exactUnLocodeLength,
+        lengthError = FormError(fieldName, lengthKey, Seq(exactUnLocodeLength)),
+        gen = invalidUnLocodeOverLength
+      )
     )
 
-    behave like fieldWithMinLength(
-      form = form,
-      fieldName = fieldName,
-      minLength = exactUnLocodeLength,
-      lengthError = FormError(fieldName, lengthKey, Seq(exactUnLocodeLength))
+    behave.like(
+      fieldWithMinLength(
+        form = form,
+        fieldName = fieldName,
+        minLength = exactUnLocodeLength,
+        lengthError = FormError(fieldName, lengthKey, Seq(exactUnLocodeLength))
+      )
     )
 
-    behave like fieldWithInvalidCharacters(
-      form = form,
-      fieldName = fieldName,
-      error = FormError(fieldName, invalidKey, Seq(alphaNumericRegex.regex)),
-      length = exactUnLocodeLength
+    behave.like(
+      fieldWithInvalidCharacters(
+        form = form,
+        fieldName = fieldName,
+        error = FormError(fieldName, invalidKey, Seq(alphaNumericRegex.regex)),
+        length = exactUnLocodeLength
+      )
     )
 
     "must convert string to uppercase" in {
@@ -81,4 +91,5 @@ class UnLocodeFormProviderSpec extends StringFieldBehaviours with Generators {
       result.errors mustEqual Nil
     }
   }
+
 }

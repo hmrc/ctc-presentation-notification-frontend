@@ -31,7 +31,11 @@ import play.api.libs.json.{JsObject, JsPath, Json}
 
 import scala.concurrent.Future
 
-class RepresentativeTransformerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class RepresentativeTransformerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val transformer: RepresentativeTransformer = app.injector.instanceOf[RepresentativeTransformer]
 
@@ -49,25 +53,21 @@ class RepresentativeTransformerSpec extends SpecBase with AppWithDefaultMockFixt
   }
 
   "must transform data" - {
-    "when representative defined" in {
+    "when representative defined" in
       forAll(
         arbitrary[RepresentativeType06].map(
           _.copy(
             identificationNumber = "EORI"
           )
         )
-      ) {
-        representative =>
-          when(mockContactPersonTransformer.transform(any())(any()))
-            .thenReturn {
-              ua => Future.successful(ua.setValue(FakeContactPersonSection, Json.obj("foo" -> "bar")))
-            }
-          val result = transformer.transform(Some(representative))(hc).apply(emptyUserAnswers).futureValue
-          result.getValue(EoriPage) mustEqual representative.identificationNumber
-          result.getValue(ActingAsRepresentativePage) mustEqual true
-          result.getValue(FakeContactPersonSection) mustEqual Json.obj("foo" -> "bar")
+      ) { representative =>
+        when(mockContactPersonTransformer.transform(any())(any()))
+          .thenReturn(ua => Future.successful(ua.setValue(FakeContactPersonSection, Json.obj("foo" -> "bar"))))
+        val result = transformer.transform(Some(representative))(hc).apply(emptyUserAnswers).futureValue
+        result.getValue(EoriPage) mustEqual representative.identificationNumber
+        result.getValue(ActingAsRepresentativePage) mustEqual true
+        result.getValue(FakeContactPersonSection) mustEqual Json.obj("foo" -> "bar")
       }
-    }
 
     "when representative undefined" in {
       val result = transformer.transform(None)(hc).apply(emptyUserAnswers).futureValue
@@ -75,4 +75,5 @@ class RepresentativeTransformerSpec extends SpecBase with AppWithDefaultMockFixt
       result.getValue(ActingAsRepresentativePage) mustEqual false
     }
   }
+
 }

@@ -28,10 +28,10 @@ import uk.gov.hmrc.govukfrontend.views.html.components.implicits._
 import viewModels.{Link, Section}
 
 class ActiveBorderTransportMeansAnswersHelper(
-  userAnswers: UserAnswers,
-  departureId: String,
-  mode: Mode,
-  activeIndex: Index
+    userAnswers: UserAnswers,
+    departureId: String,
+    mode: Mode,
+    activeIndex: Index
 )(implicit messages: Messages)
     extends AnswersHelper(userAnswers, departureId, mode) {
 
@@ -98,7 +98,9 @@ class ActiveBorderTransportMeansAnswersHelper(
       Link(
         id = "add-or-remove-border-means-of-transport",
         text = messages("checkYourAnswers.transportMeans.addOrRemove"),
-        href = controllers.transport.border.active.routes.AddAnotherBorderMeansOfTransportYesNoController.onPageLoad(departureId, mode).url
+        href = controllers.transport.border.active.routes.AddAnotherBorderMeansOfTransportYesNoController
+          .onPageLoad(departureId, mode)
+          .url
       )
     }
 
@@ -116,11 +118,13 @@ class ActiveBorderTransportMeansAnswersHelper(
     Section(
       sectionTitle = messages("checkYourAnswers.transportMeans.active.withIndex", activeIndex.display),
       rows = rows,
-      addAnotherLink = if (userAnswers.departureData.CustomsOfficeOfTransitDeclared.nonEmpty && lastIndex == activeIndex) {
-        addOrRemoveActiveBorderTransportsMeans()
-      } else {
-        None
-      }
+      addAnotherLink =
+        if (userAnswers.departureData.CustomsOfficeOfTransitDeclared.nonEmpty && lastIndex == activeIndex) {
+          addOrRemoveActiveBorderTransportsMeans()
+        } else {
+          None
+        }
     )
   }
+
 }

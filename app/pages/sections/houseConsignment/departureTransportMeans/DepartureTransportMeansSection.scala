@@ -20,9 +20,11 @@ import models.Index
 import pages.sections.Section
 import play.api.libs.json.{JsObject, JsPath}
 
-case class DepartureTransportMeansSection(houseConsignmentIndex: Index, departureTransportMeansIndex: Index) extends Section[JsObject] {
+case class DepartureTransportMeansSection(houseConsignmentIndex: Index, departureTransportMeansIndex: Index)
+    extends Section[JsObject] {
 
-  override def path: JsPath = DepartureTransportMeansListSection(houseConsignmentIndex).path \ departureTransportMeansIndex.position
+  override def path: JsPath =
+    DepartureTransportMeansListSection(houseConsignmentIndex).path \ departureTransportMeansIndex.position
 
   override def toString: String = "departureTransportMeans"
 }

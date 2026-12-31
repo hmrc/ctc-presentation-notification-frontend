@@ -39,4 +39,5 @@ case object AddExtraInformationYesNoPage extends QuestionPage[Boolean] {
       case Some(_) => userAnswers.remove(CountryPage).flatMap(_.remove(LocationPage))
       case _       => super.cleanup(value, userAnswers)
     }
+
 }

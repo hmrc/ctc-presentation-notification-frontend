@@ -20,7 +20,11 @@ import models.reference.Nationality
 import models.reference.TransportMode.InlandMode
 import pages.behaviours.PageBehaviours
 import pages.sections.transport.departureTransportMeans.TransportMeansListSection
-import pages.transport.departureTransportMeans.{TransportMeansIdentificationNumberPage, TransportMeansIdentificationPage, TransportMeansNationalityPage}
+import pages.transport.departureTransportMeans.{
+  TransportMeansIdentificationNumberPage,
+  TransportMeansIdentificationPage,
+  TransportMeansNationalityPage
+}
 
 class InlandModePageSpec extends PageBehaviours {
 
@@ -35,39 +39,41 @@ class InlandModePageSpec extends PageBehaviours {
 
   "cleanup" - {
     "when InlandMode with code ='5' entered" - {
-      "must remove departure means of transport section in 15/13/170" in {
-        forAll(arbitraryInlandModeOfTransport.arbitrary.suchThat(_.code != "5"), arbitraryTransportMeansIdentification.arbitrary) {
-          (inlandMode, identification) =>
-            val userAnswers = emptyUserAnswers
-              .setValue(AddInlandModeOfTransportYesNoPage, true)
-              .setValue(InlandModePage, inlandMode)
-              .setValue(TransportMeansIdentificationPage(transportIndex), identification)
-              .setValue(TransportMeansIdentificationNumberPage(transportIndex), "1234")
-              .setValue(TransportMeansNationalityPage(transportIndex), Nationality("FR", "France"))
+      "must remove departure means of transport section in 15/13/170" in
+        forAll(
+          arbitraryInlandModeOfTransport.arbitrary.suchThat(_.code != "5"),
+          arbitraryTransportMeansIdentification.arbitrary
+        ) { (inlandMode, identification) =>
+          val userAnswers = emptyUserAnswers
+            .setValue(AddInlandModeOfTransportYesNoPage, true)
+            .setValue(InlandModePage, inlandMode)
+            .setValue(TransportMeansIdentificationPage(transportIndex), identification)
+            .setValue(TransportMeansIdentificationNumberPage(transportIndex), "1234")
+            .setValue(TransportMeansNationalityPage(transportIndex), Nationality("FR", "France"))
 
-            val result = userAnswers.setValue(InlandModePage, InlandMode("5", "test"))
+          val result = userAnswers.setValue(InlandModePage, InlandMode("5", "test"))
 
-            result.get(TransportMeansListSection) mustNot be(defined)
+          result.get(TransportMeansListSection) mustNot be(defined)
         }
-      }
     }
 
     "when InlandMode with code not equal to '5' entered" - {
-      "must remove departure means of transport section in 170" in {
-        forAll(arbitraryInlandModeOfTransport.arbitrary.suchThat(_.code != "5"), arbitraryTransportMeansIdentification.arbitrary) {
-          (inlandMode, identification) =>
-            val userAnswers = emptyUserAnswers
-              .setValue(AddInlandModeOfTransportYesNoPage, true)
-              .setValue(InlandModePage, inlandMode)
-              .setValue(TransportMeansIdentificationPage(transportIndex), identification)
-              .setValue(TransportMeansIdentificationNumberPage(transportIndex), "1234")
-              .setValue(TransportMeansNationalityPage(transportIndex), Nationality("FR", "France"))
+      "must remove departure means of transport section in 170" in
+        forAll(
+          arbitraryInlandModeOfTransport.arbitrary.suchThat(_.code != "5"),
+          arbitraryTransportMeansIdentification.arbitrary
+        ) { (inlandMode, identification) =>
+          val userAnswers = emptyUserAnswers
+            .setValue(AddInlandModeOfTransportYesNoPage, true)
+            .setValue(InlandModePage, inlandMode)
+            .setValue(TransportMeansIdentificationPage(transportIndex), identification)
+            .setValue(TransportMeansIdentificationNumberPage(transportIndex), "1234")
+            .setValue(TransportMeansNationalityPage(transportIndex), Nationality("FR", "France"))
 
-            val result = userAnswers.setValue(InlandModePage, InlandMode(inlandMode.code, "test"))
+          val result = userAnswers.setValue(InlandModePage, InlandMode(inlandMode.code, "test"))
 
-            result.get(TransportMeansListSection) mustNot be(defined)
+          result.get(TransportMeansListSection) mustNot be(defined)
         }
-      }
     }
   }
 

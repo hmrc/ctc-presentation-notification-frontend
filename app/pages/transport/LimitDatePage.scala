@@ -33,4 +33,5 @@ case object LimitDatePage extends QuestionPage[LocalDate] {
 
   override def route(userAnswers: UserAnswers, departureId: String, mode: Mode): Option[Call] =
     Some(routes.LimitDateController.onPageLoad(departureId, mode))
+
 }

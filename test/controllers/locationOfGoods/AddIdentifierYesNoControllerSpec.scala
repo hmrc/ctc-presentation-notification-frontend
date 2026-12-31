@@ -34,10 +34,12 @@ import scala.concurrent.Future
 
 class AddIdentifierYesNoControllerSpec extends SpecBase with AppWithDefaultMockFixtures with MockitoSugar {
 
-  private lazy val addIdentifierYesNoRoute = locationOfGoodsRoutes.AddIdentifierYesNoController.onPageLoad(departureId, mode).url
-  private val formProvider                 = new YesNoFormProvider()
-  private val form                         = formProvider("locationOfGoods.addIdentifierYesNo")
-  private val mode                         = NormalMode
+  private lazy val addIdentifierYesNoRoute =
+    locationOfGoodsRoutes.AddIdentifierYesNoController.onPageLoad(departureId, mode).url
+
+  private val formProvider = new YesNoFormProvider()
+  private val form         = formProvider("locationOfGoods.addIdentifierYesNo")
+  private val mode         = NormalMode
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
     super
@@ -81,7 +83,7 @@ class AddIdentifierYesNoControllerSpec extends SpecBase with AppWithDefaultMockF
 
     "must redirect to the next page when valid data is submitted" in {
 
-      when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+      when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
 
       setExistingUserAnswers(emptyUserAnswers)
 
@@ -139,4 +141,5 @@ class AddIdentifierYesNoControllerSpec extends SpecBase with AppWithDefaultMockF
       redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

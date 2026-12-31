@@ -32,7 +32,7 @@ class UnLocodeServiceSpec extends SpecBase {
 
   private val mockRefDataConnector: ReferenceDataConnector = mock[ReferenceDataConnector]
   private val mockFrontendAppConfig: FrontendAppConfig     = mock[FrontendAppConfig]
-  private val service                                      = new UnLocodeService(mockFrontendAppConfig, mockRefDataConnector)
+  private val service = new UnLocodeService(mockFrontendAppConfig, mockRefDataConnector)
 
   override def beforeEach(): Unit = {
     reset(mockRefDataConnector)
@@ -81,4 +81,5 @@ class UnLocodeServiceSpec extends SpecBase {
       verify(mockRefDataConnector).getUnLocode(ArgumentMatchers.eq(unLocode))(any(), any())
     }
   }
+
 }

@@ -27,17 +27,20 @@ class MoreInformationViewSpec extends ViewBehaviours {
 
   override val prefix: String = "moreInformation"
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent(
-    "p",
-    s"When you pre-lodged this declaration, you left out some key information about the movement. Customs now need this information before they can release the goods for transit."
+  behave.like(
+    pageWithContent(
+      "p",
+      s"When you pre-lodged this declaration, you left out some key information about the movement. Customs now need this information before they can release the goods for transit."
+    )
   )
-  behave like pageWithContent("p", "Answer the following questions to complete the declaration.")
 
-  behave like pageWithLinkAsButton("Continue", "")
+  behave.like(pageWithContent("p", "Answer the following questions to complete the declaration."))
+
+  behave.like(pageWithLinkAsButton("Continue", ""))
 }

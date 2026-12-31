@@ -90,28 +90,48 @@ trait Lenses {
     departureDataLens.andThen(consignmentLens).andThen(placeOfLoadingConsignmentLens)
 
   val setRepresentativeOnUserAnswersLens: Lens[UserAnswers, Option[RepresentativeType06]] =
-    departureDataLens andThen representativeLens
+    departureDataLens.andThen(representativeLens)
 
   val setAddressOnUserAnswersLens: Optional[UserAnswers, AddressType06] =
-    departureDataLens andThen consignmentLens andThen locationOfGoodsConsignmentLens andThen some andThen addressLocationLens andThen some
+    departureDataLens
+      .andThen(consignmentLens)
+      .andThen(locationOfGoodsConsignmentLens)
+      .andThen(some)
+      .andThen(addressLocationLens)
+      .andThen(some)
 
   val setPostAddressOnUserAnswersLens: Optional[UserAnswers, PostcodeAddressType] =
-    departureDataLens andThen consignmentLens andThen locationOfGoodsConsignmentLens andThen some andThen postAddressLocationLens andThen some
+    departureDataLens
+      .andThen(consignmentLens)
+      .andThen(locationOfGoodsConsignmentLens)
+      .andThen(some)
+      .andThen(postAddressLocationLens)
+      .andThen(some)
 
   val setContactPersonOnUserAnswersLens: Optional[UserAnswers, ContactPersonType01] =
-    departureDataLens andThen consignmentLens andThen locationOfGoodsConsignmentLens andThen some andThen lensContactPerson andThen some
+    departureDataLens
+      .andThen(consignmentLens)
+      .andThen(locationOfGoodsConsignmentLens)
+      .andThen(some)
+      .andThen(lensContactPerson)
+      .andThen(some)
 
   val setRepresentativeContactPersonDetailsOnUserAnswersLens: Optional[UserAnswers, ContactPersonType03] =
-    departureDataLens andThen representativeLens andThen some andThen lensRepresentativeContactPerson andThen some
+    departureDataLens.andThen(representativeLens).andThen(some).andThen(lensRepresentativeContactPerson).andThen(some)
 
   val setAdditionalIdentifierOnUserAnswersLens: Optional[UserAnswers, String] =
-    departureDataLens andThen consignmentLens andThen locationOfGoodsConsignmentLens andThen some andThen lensAdditionalIdentifier andThen some
+    departureDataLens
+      .andThen(consignmentLens)
+      .andThen(locationOfGoodsConsignmentLens)
+      .andThen(some)
+      .andThen(lensAdditionalIdentifier)
+      .andThen(some)
 
   private val customsOfficeReferenceLens: Lens[CC015CType, String] =
     GenLens[CC015CType](_.CustomsOfficeOfDeparture.referenceNumber)
 
   val setCustomsOfficeDepartureReferenceLens: Lens[UserAnswers, String] =
-    departureDataLens andThen customsOfficeReferenceLens
+    departureDataLens.andThen(customsOfficeReferenceLens)
 
   private val transitHolderLens: Lens[CC015CType, HolderOfTheTransitProcedureType23] =
     GenLens[CC015CType](_.HolderOfTheTransitProcedure)
@@ -138,22 +158,22 @@ trait Lenses {
     GenLens[HolderOfTheTransitProcedureType23](_.Address)
 
   val setTransitHolderEoriLens: Lens[UserAnswers, Option[String]] =
-    departureDataLens andThen transitHolderLens andThen transitHolderEoriLens
+    departureDataLens.andThen(transitHolderLens).andThen(transitHolderEoriLens)
 
   val setLimitDateLens: Lens[UserAnswers, Option[XMLGregorianCalendar]] =
-    departureDataLens andThen transitOperationLens andThen limitDateLens
+    departureDataLens.andThen(transitOperationLens).andThen(limitDateLens)
 
   val setTransitHolderNameLens: Lens[UserAnswers, Option[String]] =
-    departureDataLens andThen transitHolderLens andThen transitHolderNameLens
+    departureDataLens.andThen(transitHolderLens).andThen(transitHolderNameLens)
 
   val setTransitHolderTirIdentificationLens: Lens[UserAnswers, Option[String]] =
-    departureDataLens andThen transitHolderLens andThen transitHolderTirIdentificationLens
+    departureDataLens.andThen(transitHolderLens).andThen(transitHolderTirIdentificationLens)
 
   val setTransitHolderContactPersonLens: Optional[UserAnswers, ContactPersonType03] =
-    departureDataLens andThen transitHolderLens andThen transitHolderContactPersonLens andThen some
+    departureDataLens.andThen(transitHolderLens).andThen(transitHolderContactPersonLens).andThen(some)
 
   val setTransitHolderAddressLens: Lens[UserAnswers, Option[AddressType14]] =
-    departureDataLens andThen transitHolderLens andThen transitHolderAddressLens
+    departureDataLens.andThen(transitHolderLens).andThen(transitHolderAddressLens)
 
   val setBorderMeansAnswersLens: Lens[UserAnswers, Seq[ActiveBorderTransportMeansType03]] =
     departureDataLens.andThen(consignmentLens).andThen(borderMeansConsignmentLens)
@@ -163,4 +183,5 @@ trait Lenses {
 
   val setDepartureTransportMeansAnswersLens: Lens[UserAnswers, Seq[DepartureTransportMeansType01]] =
     departureDataLens.andThen(consignmentLens).andThen(departureTransportMeansConsignmentLens)
+
 }

@@ -35,18 +35,30 @@ class SealGroupNavigator(nextIndex: Index) extends Navigator {
     case AddAnotherSealPage(equipmentIndex) => ua => addAnotherSealRoute(ua, departureId, mode, equipmentIndex)
   }
 
-  private def addAnotherSealRoute(ua: UserAnswers, departureId: String, mode: Mode, equipmentIndex: Index): Option[Call] =
-    ua.get(AddAnotherSealPage(equipmentIndex)) flatMap {
-      case true                  => SealIdentificationNumberPage(equipmentIndex, nextIndex).route(ua, departureId, mode)
-      case false if mode.isCheck => addAnotherSealCheckRoute(ua: UserAnswers, departureId: String, mode: Mode, equipmentIndex: Index)
-      case false                 => ItemPage(equipmentIndex, Index(0)).route(ua, departureId, mode)
+  private def addAnotherSealRoute(
+      ua: UserAnswers,
+      departureId: String,
+      mode: Mode,
+      equipmentIndex: Index
+  ): Option[Call] =
+    ua.get(AddAnotherSealPage(equipmentIndex)).flatMap {
+      case true => SealIdentificationNumberPage(equipmentIndex, nextIndex).route(ua, departureId, mode)
+      case false if mode.isCheck =>
+        addAnotherSealCheckRoute(ua: UserAnswers, departureId: String, mode: Mode, equipmentIndex: Index)
+      case false => ItemPage(equipmentIndex, Index(0)).route(ua, departureId, mode)
     }
 
-  private def addAnotherSealCheckRoute(ua: UserAnswers, departureId: String, mode: Mode, equipmentIndex: Index): Option[Call] =
+  private def addAnotherSealCheckRoute(
+      ua: UserAnswers,
+      departureId: String,
+      mode: Mode,
+      equipmentIndex: Index
+  ): Option[Call] =
     ua.get(ItemPage(equipmentIndex, Index(0))) match {
       case Some(_) => Some(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
       case None    => ItemPage(equipmentIndex, Index(0)).route(ua, departureId, mode)
     }
+
 }
 
 object SealGroupNavigator {
@@ -55,4 +67,5 @@ object SealGroupNavigator {
 
     def apply(nextIndex: Index): SealGroupNavigator = new SealGroupNavigator(nextIndex)
   }
+
 }

@@ -36,23 +36,29 @@ class LoadingLocationFormProviderSpec extends StringFieldBehaviours with SpecBas
 
     val fieldName = "value"
 
-    behave like fieldThatBindsValidData(
-      form,
-      fieldName,
-      stringsWithMaxLength(loadingLocationMaxLength)
+    behave.like(
+      fieldThatBindsValidData(
+        form,
+        fieldName,
+        stringsWithMaxLength(loadingLocationMaxLength)
+      )
     )
 
-    behave like mandatoryField(
-      form,
-      fieldName,
-      requiredError = FormError(fieldName, requiredKey)
+    behave.like(
+      mandatoryField(
+        form,
+        fieldName,
+        requiredError = FormError(fieldName, requiredKey)
+      )
     )
 
-    behave like fieldWithInvalidCharacters(
-      form,
-      fieldName,
-      error = FormError(fieldName, invalidKey, Seq(stringFieldRegex.regex)),
-      loadingLocationMaxLength
+    behave.like(
+      fieldWithInvalidCharacters(
+        form,
+        fieldName,
+        error = FormError(fieldName, invalidKey, Seq(stringFieldRegex.regex)),
+        loadingLocationMaxLength
+      )
     )
 
     "must not bind valid strings over max length" in {
@@ -62,12 +68,12 @@ class LoadingLocationFormProviderSpec extends StringFieldBehaviours with SpecBas
         str <- stringsLongerThan(loadingLocationMaxLength, Gen.alphaNumChar)
       } yield str
 
-      forAll(gen) {
-        invalidString =>
-          val result: Field = form.bind(Map(fieldName -> invalidString)).apply(fieldName)
-          result.errors must contain(expectedError)
+      forAll(gen) { invalidString =>
+        val result: Field = form.bind(Map(fieldName -> invalidString)).apply(fieldName)
+        result.errors must contain(expectedError)
       }
     }
 
   }
+
 }

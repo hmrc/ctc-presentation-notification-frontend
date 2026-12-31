@@ -36,7 +36,10 @@ class BorderGroupNavigatorSpec extends SpecBase with Generators {
           val userAnswers = emptyUserAnswers.setValue(AddAnotherBorderMeansOfTransportYesNoPage, true)
           navigator
             .nextPage(AddAnotherBorderMeansOfTransportYesNoPage, userAnswers, departureId, mode)
-            .mustEqual(controllers.transport.border.active.routes.IdentificationController.onPageLoad(departureId, mode, activeIndex))
+            .mustEqual(
+              controllers.transport.border.active.routes.IdentificationController
+                .onPageLoad(departureId, mode, activeIndex)
+            )
         }
 
         "to CheckYourAnswersController when no" in {
@@ -46,11 +49,10 @@ class BorderGroupNavigatorSpec extends SpecBase with Generators {
             .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
         }
 
-        "to tech difficulties when AddAnotherBorderMeansOfTransportYesNoPage does not exist" in {
+        "to tech difficulties when AddAnotherBorderMeansOfTransportYesNoPage does not exist" in
           navigator
             .nextPage(AddAnotherBorderMeansOfTransportYesNoPage, emptyUserAnswers, departureId, mode)
             .mustEqual(controllers.routes.ErrorController.technicalDifficulties())
-        }
       }
     }
 
@@ -67,4 +69,5 @@ class BorderGroupNavigatorSpec extends SpecBase with Generators {
       }
     }
   }
+
 }

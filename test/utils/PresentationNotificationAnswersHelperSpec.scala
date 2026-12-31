@@ -36,141 +36,135 @@ class PresentationNotificationAnswersHelperSpec extends SpecBase with AppWithDef
 
     "customs office departure reference" - {
 
-      "must return Some(Row)" in {
-        forAll(arbitrary[Mode], nonEmptyString) {
-          (mode, departureCustomsOfficeRefNumber) =>
-            val userAnswers = setCustomsOfficeDepartureReferenceLens.replace(departureCustomsOfficeRefNumber)(emptyUserAnswers)
-            val helper      = new PresentationNotificationAnswersHelper(userAnswers, departureId, mode)
-            val result      = helper.customsOfficeDeparture.get
+      "must return Some(Row)" in
+        forAll(arbitrary[Mode], nonEmptyString) { (mode, departureCustomsOfficeRefNumber) =>
+          val userAnswers =
+            setCustomsOfficeDepartureReferenceLens.replace(departureCustomsOfficeRefNumber)(emptyUserAnswers)
+          val helper = new PresentationNotificationAnswersHelper(userAnswers, departureId, mode)
+          val result = helper.customsOfficeDeparture.get
 
-            result.key.value mustEqual s"Office of departure"
-            result.value.value mustEqual departureCustomsOfficeRefNumber
-            val actions = result.actions
-            actions.size mustEqual 0
+          result.key.value mustEqual s"Office of departure"
+          result.value.value mustEqual departureCustomsOfficeRefNumber
+          val actions = result.actions
+          actions.size mustEqual 0
         }
-      }
     }
 
     "limitDate" - {
       "must return None when no limit date in ie15/170" - {
-        s"when $LimitDatePage undefined" in {
-          forAll(arbitrary[Mode]) {
-            mode =>
-              val helper = new PresentationNotificationAnswersHelper(emptyUserAnswers, departureId, mode)
-              val result = helper.limitDate
-              result must not be defined
+        s"when $LimitDatePage undefined" in
+          forAll(arbitrary[Mode]) { mode =>
+            val helper = new PresentationNotificationAnswersHelper(emptyUserAnswers, departureId, mode)
+            val result = helper.limitDate
+            result must not be defined
           }
-        }
       }
 
       "must return Some(Row)" - {
-        s"when $LimitDatePage defined in the ie170" in {
-          forAll(arbitrary[Mode], arbitrary[CustomsOffice]) {
-            (mode, customsOffice) =>
-              when(mockCustomsOfficeService.getCustomsOfficeById(any())(any())).thenReturn(Future.successful(customsOffice))
-              val limitDate = LocalDate.of(2000: Int, 1: Int, 8: Int)
-              val answers = emptyUserAnswers
-                .setValue(LimitDatePage, limitDate)
-              val helper = new PresentationNotificationAnswersHelper(answers, departureId, mode)
-              val result = helper.limitDate.get
+        s"when $LimitDatePage defined in the ie170" in
+          forAll(arbitrary[Mode], arbitrary[CustomsOffice]) { (mode, customsOffice) =>
+            when(mockCustomsOfficeService.getCustomsOfficeById(any())(any()))
+              .thenReturn(Future.successful(customsOffice))
+            val limitDate = LocalDate.of(2000: Int, 1: Int, 8: Int)
+            val answers = emptyUserAnswers
+              .setValue(LimitDatePage, limitDate)
+            val helper = new PresentationNotificationAnswersHelper(answers, departureId, mode)
+            val result = helper.limitDate.get
 
-              result.key.value mustEqual s"Estimated arrival date at the office of destination"
-              result.value.value mustEqual "8 January 2000"
-              val actions = result.actions.get.items
-              actions.size mustEqual 1
-              val action = actions.head
-              action.content.value mustEqual "Change"
-              action.href mustEqual controllers.transport.routes.LimitDateController.onPageLoad(departureId, mode).url
-              action.visuallyHiddenText.get mustEqual "estimated arrival date at the office of destination"
-              action.id mustEqual "change-limit-date"
+            result.key.value mustEqual s"Estimated arrival date at the office of destination"
+            result.value.value mustEqual "8 January 2000"
+            val actions = result.actions.get.items
+            actions.size mustEqual 1
+            val action = actions.head
+            action.content.value mustEqual "Change"
+            action.href mustEqual controllers.transport.routes.LimitDateController.onPageLoad(departureId, mode).url
+            action.visuallyHiddenText.get mustEqual "estimated arrival date at the office of destination"
+            action.id mustEqual "change-limit-date"
           }
-        }
       }
     }
 
     "containerIndicator" - {
       "must return None when no container indicator in ie15/170" - {
-        s"when $ContainerIndicatorPage undefined" in {
-          forAll(arbitrary[Mode]) {
-            mode =>
-              val helper = new PresentationNotificationAnswersHelper(emptyUserAnswers, departureId, mode)
-              val result = helper.containerIndicator
-              result must not be defined
+        s"when $ContainerIndicatorPage undefined" in
+          forAll(arbitrary[Mode]) { mode =>
+            val helper = new PresentationNotificationAnswersHelper(emptyUserAnswers, departureId, mode)
+            val result = helper.containerIndicator
+            result must not be defined
           }
-        }
       }
 
       "must return Some(Row)" - {
-        s"when $ContainerIndicatorPage defined in the ie170" in {
-          forAll(arbitrary[Mode]) {
-            mode =>
-              val answers = emptyUserAnswers
-                .setValue(ContainerIndicatorPage, true)
-              val helper = new PresentationNotificationAnswersHelper(answers, departureId, mode)
-              val result = helper.containerIndicator.get
+        s"when $ContainerIndicatorPage defined in the ie170" in
+          forAll(arbitrary[Mode]) { mode =>
+            val answers = emptyUserAnswers
+              .setValue(ContainerIndicatorPage, true)
+            val helper = new PresentationNotificationAnswersHelper(answers, departureId, mode)
+            val result = helper.containerIndicator.get
 
-              result.key.value mustEqual s"Are you using any shipping containers to transport the goods?"
-              result.value.value mustEqual "Yes"
-              val actions = result.actions.get.items
-              actions.size mustEqual 1
-              val action = actions.head
-              action.content.value mustEqual "Change"
-              action.href mustEqual controllers.transport.routes.ContainerIndicatorController.onPageLoad(departureId, mode).url
-              action.visuallyHiddenText.get mustEqual "if you are using any shipping containers to transport the goods"
-              action.id mustEqual "change-container-indicator"
+            result.key.value mustEqual s"Are you using any shipping containers to transport the goods?"
+            result.value.value mustEqual "Yes"
+            val actions = result.actions.get.items
+            actions.size mustEqual 1
+            val action = actions.head
+            action.content.value mustEqual "Change"
+            action.href mustEqual controllers.transport.routes.ContainerIndicatorController
+              .onPageLoad(departureId, mode)
+              .url
+            action.visuallyHiddenText.get mustEqual "if you are using any shipping containers to transport the goods"
+            action.id mustEqual "change-container-indicator"
           }
-        }
       }
     }
 
     "addBorderModeOfTransportYesNo" - {
       "must return No" - {
-        "when transport mode is undefined" in {
-          forAll(arbitrary[Mode]) {
-            mode =>
-              val answers = emptyUserAnswers
-                .setValue(AddBorderModeOfTransportYesNoPage, false)
-              val helper = new PresentationNotificationAnswersHelper(answers, departureId, mode)
-              val result = helper.borderModeOfTransportYesNo
-              result.get.key.value mustEqual s"Do you want to add a border mode of transport?"
-              result.get.value.value mustEqual "No"
-              val actions = result.get.actions.get.items
-              actions.size mustEqual 1
-              val action = actions.head
-              action.content.value mustEqual "Change"
-              action.href mustEqual controllers.transport.border.routes.AddBorderModeOfTransportYesNoController.onPageLoad(departureId, mode).url
-              action.visuallyHiddenText.get mustEqual "if you want to add a border mode of transport"
-              action.id mustEqual "change-add-border-mode"
+        "when transport mode is undefined" in
+          forAll(arbitrary[Mode]) { mode =>
+            val answers = emptyUserAnswers
+              .setValue(AddBorderModeOfTransportYesNoPage, false)
+            val helper = new PresentationNotificationAnswersHelper(answers, departureId, mode)
+            val result = helper.borderModeOfTransportYesNo
+            result.get.key.value mustEqual s"Do you want to add a border mode of transport?"
+            result.get.value.value mustEqual "No"
+            val actions = result.get.actions.get.items
+            actions.size mustEqual 1
+            val action = actions.head
+            action.content.value mustEqual "Change"
+            action.href mustEqual controllers.transport.border.routes.AddBorderModeOfTransportYesNoController
+              .onPageLoad(departureId, mode)
+              .url
+            action.visuallyHiddenText.get mustEqual "if you want to add a border mode of transport"
+            action.id mustEqual "change-add-border-mode"
           }
-        }
       }
     }
 
     "borderModeOfTransport" - {
       "must return Some(Row)" - {
-        s"when ModeCrossingBorderPage defined in the ie170" in {
+        s"when ModeCrossingBorderPage defined in the ie170" in
+          forAll(arbitrary[Mode], arbitrary[BorderMode]) { (mode, borderModeOfTransport) =>
+            val answers = emptyUserAnswers
+              .setValue(BorderModeOfTransportPage, borderModeOfTransport)
+            val helper = new PresentationNotificationAnswersHelper(answers, departureId, mode)
+            val result = helper.borderModeOfTransportRow.get
 
-          forAll(arbitrary[Mode], arbitrary[BorderMode]) {
-            (mode, borderModeOfTransport) =>
-              val answers = emptyUserAnswers
-                .setValue(BorderModeOfTransportPage, borderModeOfTransport)
-              val helper = new PresentationNotificationAnswersHelper(answers, departureId, mode)
-              val result = helper.borderModeOfTransportRow.get
-
-              result.key.value mustEqual s"Mode"
-              result.value.value mustEqual borderModeOfTransport.description
-              val actions = result.actions.get.items
-              actions.size mustEqual 1
-              val action = actions.head
-              action.content.value mustEqual "Change"
-              action.href mustEqual controllers.transport.border.routes.BorderModeOfTransportController.onPageLoad(departureId, mode).url
-              action.visuallyHiddenText.get mustEqual "border mode of transport"
-              action.id mustEqual "change-border-mode-of-transport"
+            result.key.value mustEqual s"Mode"
+            result.value.value mustEqual borderModeOfTransport.description
+            val actions = result.actions.get.items
+            actions.size mustEqual 1
+            val action = actions.head
+            action.content.value mustEqual "Change"
+            action.href mustEqual controllers.transport.border.routes.BorderModeOfTransportController
+              .onPageLoad(departureId, mode)
+              .url
+            action.visuallyHiddenText.get mustEqual "border mode of transport"
+            action.id mustEqual "change-border-mode-of-transport"
           }
-        }
       }
 
     }
 
   }
+
 }

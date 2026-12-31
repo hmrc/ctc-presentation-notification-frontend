@@ -26,10 +26,10 @@ import viewModels.Section
 import scala.concurrent.{ExecutionContext, Future}
 
 class TransitHolderAnswerHelper(
-  userAnswers: UserAnswers,
-  departureId: String,
-  cyaRefDataService: CheckYourAnswersReferenceDataService,
-  mode: Mode
+    userAnswers: UserAnswers,
+    departureId: String,
+    cyaRefDataService: CheckYourAnswersReferenceDataService,
+    mode: Mode
 )(implicit messages: Messages, ec: ExecutionContext, hc: HeaderCarrier)
     extends AnswersHelper(userAnswers, departureId, mode) {
 
@@ -39,50 +39,47 @@ class TransitHolderAnswerHelper(
       answer = formatAsYesOrNo(userAnswers.departureData.HolderOfTheTransitProcedure.identificationNumber.isDefined)
     )
 
-  def eoriRow: Option[SummaryListRow] = userAnswers.departureData.HolderOfTheTransitProcedure.identificationNumber.map {
-    eori =>
+  def eoriRow: Option[SummaryListRow] =
+    userAnswers.departureData.HolderOfTheTransitProcedure.identificationNumber.map { eori =>
       buildRowWithNoChangeLink(
         prefix = "transitHolder.eori",
         answer = formatAsText(eori)
       )
+    }
+
+  def nameRow: Option[SummaryListRow] = userAnswers.departureData.HolderOfTheTransitProcedure.name.map { name =>
+    buildRowWithNoChangeLink(
+      prefix = "transitHolder.name",
+      answer = formatAsText(name)
+    )
   }
 
-  def nameRow: Option[SummaryListRow] = userAnswers.departureData.HolderOfTheTransitProcedure.name.map {
-    name =>
-      buildRowWithNoChangeLink(
-        prefix = "transitHolder.name",
-        answer = formatAsText(name)
-      )
-  }
-
-  def countryRow: Option[Future[SummaryListRow]] = userAnswers.departureData.HolderOfTheTransitProcedure.Address.map {
-    address =>
+  def countryRow: Option[Future[SummaryListRow]] =
+    userAnswers.departureData.HolderOfTheTransitProcedure.Address.map { address =>
       cyaRefDataService
         .getCountry(address.country)
-        .map(
-          country =>
-            buildRowWithNoChangeLink(
-              prefix = "transitHolder.country",
-              answer = formatAsCountry(country)
-            )
+        .map(country =>
+          buildRowWithNoChangeLink(
+            prefix = "transitHolder.country",
+            answer = formatAsCountry(country)
+          )
         )
+    }
+
+  def addressRow: Option[SummaryListRow] = userAnswers.departureData.HolderOfTheTransitProcedure.Address.map { address =>
+    buildRowWithNoChangeLink(
+      prefix = "transitHolder.address",
+      answer = formatAsDynamicAddress(address.toDynamicAddress)
+    )
   }
 
-  def addressRow: Option[SummaryListRow] = userAnswers.departureData.HolderOfTheTransitProcedure.Address.map {
-    address =>
-      buildRowWithNoChangeLink(
-        prefix = "transitHolder.address",
-        answer = formatAsDynamicAddress(address.toDynamicAddress)
-      )
-  }
-
-  def tirIdentificationRow: Option[SummaryListRow] = userAnswers.departureData.HolderOfTheTransitProcedure.TIRHolderIdentificationNumber.map {
-    tirIdentification =>
+  def tirIdentificationRow: Option[SummaryListRow] =
+    userAnswers.departureData.HolderOfTheTransitProcedure.TIRHolderIdentificationNumber.map { tirIdentification =>
       buildRowWithNoChangeLink(
         prefix = "transitHolder.tirIdentification",
         answer = formatAsText(tirIdentification)
       )
-  }
+    }
 
   def transitHolderSection: Future[Section] =
     for {
@@ -96,4 +93,5 @@ class TransitHolderAnswerHelper(
       sectionTitle = messages("checkYourAnswers.transitHolder"),
       Seq(eoriYesNoRow, eoriRow, nameRow, countryRow, addressRow, tirIdentificationRow).flatten
     )
+
 }

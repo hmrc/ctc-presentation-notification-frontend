@@ -24,7 +24,12 @@ import navigation.RepresentativeNavigator
 import org.scalacheck.Arbitrary.arbitrary
 import org.scalacheck.Gen
 import pages.ActingAsRepresentativePage
-import pages.representative.{AddRepresentativeContactDetailsYesNoPage, EoriPage, NamePage, RepresentativePhoneNumberPage}
+import pages.representative.{
+  AddRepresentativeContactDetailsYesNoPage,
+  EoriPage,
+  NamePage,
+  RepresentativePhoneNumberPage
+}
 
 class RepresentativeNavigatorSpec extends SpecBase with Generators {
 
@@ -43,11 +48,10 @@ class RepresentativeNavigatorSpec extends SpecBase with Generators {
           RepresentativePhoneNumberPage
         )
 
-        forAll(pagesGen) {
-          page =>
-            navigator
-              .nextPage(page, emptyUserAnswers, departureId, mode)
-              .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
+        forAll(pagesGen) { page =>
+          navigator
+            .nextPage(page, emptyUserAnswers, departureId, mode)
+            .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
         }
       }
     }

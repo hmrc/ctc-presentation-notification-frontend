@@ -27,9 +27,6 @@ object LocalReferenceNumber {
   implicit val reads: Reads[LocalReferenceNumber] =
     (__ \ "localReferenceNumber").read[String].map(LocalReferenceNumber(_))
 
-  implicit val writes: Writes[LocalReferenceNumber] = Writes {
-    lrn =>
-      JsString(lrn.value)
-  }
+  implicit val writes: Writes[LocalReferenceNumber] = Writes(lrn => JsString(lrn.value))
 
 }

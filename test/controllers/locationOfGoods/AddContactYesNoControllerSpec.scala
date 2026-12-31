@@ -32,10 +32,12 @@ import scala.concurrent.Future
 
 class AddContactYesNoControllerSpec extends SpecBase with AppWithDefaultMockFixtures {
 
-  private lazy val addContactYesNoRoute = controllers.locationOfGoods.routes.AddContactYesNoController.onPageLoad(departureId, mode).url
-  private val formProvider              = new YesNoFormProvider()
-  private val form                      = formProvider("locationOfGoods.addContact")
-  private val mode                      = NormalMode
+  private lazy val addContactYesNoRoute =
+    controllers.locationOfGoods.routes.AddContactYesNoController.onPageLoad(departureId, mode).url
+
+  private val formProvider = new YesNoFormProvider()
+  private val form         = formProvider("locationOfGoods.addContact")
+  private val mode         = NormalMode
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
     super
@@ -82,7 +84,7 @@ class AddContactYesNoControllerSpec extends SpecBase with AppWithDefaultMockFixt
 
       setExistingUserAnswers(emptyUserAnswers)
 
-      when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+      when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
 
       val request = FakeRequest(POST, addContactYesNoRoute)
         .withFormUrlEncodedBody(("value", "true"))
@@ -140,4 +142,5 @@ class AddContactYesNoControllerSpec extends SpecBase with AppWithDefaultMockFixt
       redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

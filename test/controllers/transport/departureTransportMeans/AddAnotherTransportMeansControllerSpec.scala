@@ -38,7 +38,11 @@ import viewModels.transport.departureTransportMeans.AddAnotherTransportMeansView
 import viewModels.transport.departureTransportMeans.AddAnotherTransportMeansViewModel.AddAnotherTransportMeansViewModelProvider
 import views.html.transport.departureTransportMeans.AddAnotherTransportMeansView
 
-class AddAnotherTransportMeansControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class AddAnotherTransportMeansControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val formProvider = new AddAnotherFormProvider()
 
@@ -60,8 +64,8 @@ class AddAnotherTransportMeansControllerSpec extends SpecBase with AppWithDefaul
     reset(mockViewModelProvider)
   }
 
-  private val listItem          = arbitrary[ListItem].sample.value
-  private val listItems         = Seq.fill(Gen.choose(1, frontendAppConfig.maxTransportMeans - 1).sample.value)(listItem)
+  private val listItem  = arbitrary[ListItem].sample.value
+  private val listItems = Seq.fill(Gen.choose(1, frontendAppConfig.maxTransportMeans - 1).sample.value)(listItem)
   private val maxedOutListItems = Seq.fill(frontendAppConfig.maxTransportMeans)(listItem)
 
   private val viewModel      = arbitrary[AddAnotherTransportMeansViewModel].sample.value
@@ -86,7 +90,9 @@ class AddAnotherTransportMeansControllerSpec extends SpecBase with AppWithDefaul
         status(result) mustEqual SEE_OTHER
 
         redirectLocation(result).value mustEqual
-          controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationController.onPageLoad(departureId, NormalMode, Index(0)).url
+          controllers.transport.departureTransportMeans.routes.TransportMeansIdentificationController
+            .onPageLoad(departureId, NormalMode, Index(0))
+            .url
       }
 
       "when max limit not reached" in {
@@ -238,4 +244,5 @@ class AddAnotherTransportMeansControllerSpec extends SpecBase with AppWithDefaul
       userAnswersCaptor.getValue.getValue(AddAnotherTransportMeansPage) mustEqual true
     }
   }
+
 }

@@ -31,35 +31,38 @@ class SealNavigatorSpec extends SpecBase with Generators {
     "in Normal mode" - {
       val mode = NormalMode
 
-      "must go from the seal identification number page to add another seal page" in {
-        forAll(arbitrary[UserAnswers]) {
-          answers =>
-            val updatedAnswers =
-              answers
-                .setValue(SealIdentificationNumberPage(equipmentIndex, sealIndex), "67YU988")
+      "must go from the seal identification number page to add another seal page" in
+        forAll(arbitrary[UserAnswers]) { answers =>
+          val updatedAnswers =
+            answers
+              .setValue(SealIdentificationNumberPage(equipmentIndex, sealIndex), "67YU988")
 
-            navigator
-              .nextPage(SealIdentificationNumberPage(equipmentIndex, sealIndex), updatedAnswers, departureId, mode)
-              .mustEqual(controllers.transport.equipment.index.routes.AddAnotherSealController.onPageLoad(departureId, mode, equipmentIndex))
+          navigator
+            .nextPage(SealIdentificationNumberPage(equipmentIndex, sealIndex), updatedAnswers, departureId, mode)
+            .mustEqual(
+              controllers.transport.equipment.index.routes.AddAnotherSealController
+                .onPageLoad(departureId, mode, equipmentIndex)
+            )
         }
-      }
     }
 
     "in Check mode" - {
       val mode = CheckMode
 
-      "must go from the seal identification number page to add another seal page" in {
-        forAll(arbitrary[UserAnswers]) {
-          answers =>
-            val updatedAnswers =
-              answers
-                .setValue(SealIdentificationNumberPage(equipmentIndex, sealIndex), "67YU988")
+      "must go from the seal identification number page to add another seal page" in
+        forAll(arbitrary[UserAnswers]) { answers =>
+          val updatedAnswers =
+            answers
+              .setValue(SealIdentificationNumberPage(equipmentIndex, sealIndex), "67YU988")
 
-            navigator
-              .nextPage(SealIdentificationNumberPage(equipmentIndex, sealIndex), updatedAnswers, departureId, mode)
-              .mustEqual(controllers.transport.equipment.index.routes.AddAnotherSealController.onPageLoad(departureId, mode, equipmentIndex))
+          navigator
+            .nextPage(SealIdentificationNumberPage(equipmentIndex, sealIndex), updatedAnswers, departureId, mode)
+            .mustEqual(
+              controllers.transport.equipment.index.routes.AddAnotherSealController
+                .onPageLoad(departureId, mode, equipmentIndex)
+            )
         }
-      }
     }
   }
+
 }

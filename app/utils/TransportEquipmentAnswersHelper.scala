@@ -20,17 +20,21 @@ import models.reference.Item
 import models.{Index, Mode, UserAnswers}
 import pages.sections.transport.equipment.{EquipmentsSection, ItemsSection, SealsSection}
 import pages.transport.equipment.index.seals.SealIdentificationNumberPage
-import pages.transport.equipment.index.{AddContainerIdentificationNumberYesNoPage, AddSealYesNoPage, ContainerIdentificationNumberPage}
+import pages.transport.equipment.index.{
+  AddContainerIdentificationNumberYesNoPage,
+  AddSealYesNoPage,
+  ContainerIdentificationNumberPage
+}
 import pages.transport.equipment.{AddTransportEquipmentYesNoPage, ItemPage}
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewModels.{Link, RichSection, Section}
 
 class TransportEquipmentAnswersHelper(
-  userAnswers: UserAnswers,
-  departureId: String,
-  mode: Mode,
-  equipmentIndex: Index
+    userAnswers: UserAnswers,
+    departureId: String,
+    mode: Mode,
+    equipmentIndex: Index
 )(implicit messages: Messages)
     extends AnswersHelper(userAnswers, departureId, mode) {
 
@@ -81,13 +85,16 @@ class TransportEquipmentAnswersHelper(
 
   def seals: Seq[SummaryListRow] = getAnswersAndBuildSectionRows(SealsSection(equipmentIndex))(seal)
 
-  def addOrRemoveSeals(): Option[Link] = buildLink(SealsSection(equipmentIndex), doesSectionExistInDepartureData = false) {
-    Link(
-      id = "add-or-remove-seals",
-      text = messages("transport.equipment.index.checkYourAnswers.seals.addOrRemove"),
-      href = controllers.transport.equipment.index.routes.AddAnotherSealController.onPageLoad(departureId, mode, equipmentIndex).url
-    )
-  }
+  def addOrRemoveSeals(): Option[Link] =
+    buildLink(SealsSection(equipmentIndex), doesSectionExistInDepartureData = false) {
+      Link(
+        id = "add-or-remove-seals",
+        text = messages("transport.equipment.index.checkYourAnswers.seals.addOrRemove"),
+        href = controllers.transport.equipment.index.routes.AddAnotherSealController
+          .onPageLoad(departureId, mode, equipmentIndex)
+          .url
+      )
+    }
 
   def addOrRemoveEquipments(): Option[Link] = buildLink(EquipmentsSection, doesSectionExistInDepartureData = false) {
     Link(
@@ -108,13 +115,16 @@ class TransportEquipmentAnswersHelper(
 
   def items: Seq[SummaryListRow] = getAnswersAndBuildSectionRows(ItemsSection(equipmentIndex))(item)
 
-  def addOrRemoveItems(): Option[Link] = buildLink(ItemsSection(equipmentIndex), doesSectionExistInDepartureData = false) {
-    Link(
-      id = "add-or-remove-items",
-      text = messages("transport.equipment.index.checkYourAnswers.items.addOrRemove"),
-      href = controllers.transport.equipment.routes.ApplyAnotherItemController.onPageLoad(departureId, mode, equipmentIndex).url
-    )
-  }
+  def addOrRemoveItems(): Option[Link] =
+    buildLink(ItemsSection(equipmentIndex), doesSectionExistInDepartureData = false) {
+      Link(
+        id = "add-or-remove-items",
+        text = messages("transport.equipment.index.checkYourAnswers.items.addOrRemove"),
+        href = controllers.transport.equipment.routes.ApplyAnotherItemController
+          .onPageLoad(departureId, mode, equipmentIndex)
+          .url
+      )
+    }
 
   private val preSection: Section = Section(
     rows = Seq(addAnyTransportEquipmentYesNo()).flatten
@@ -146,7 +156,9 @@ class TransportEquipmentAnswersHelper(
 
 object TransportEquipmentAnswersHelper {
 
-  def apply(userAnswers: UserAnswers, departureId: String, mode: Mode, activeIndex: Index)(implicit messages: Messages) =
+  def apply(userAnswers: UserAnswers, departureId: String, mode: Mode, activeIndex: Index)(
+      implicit messages: Messages
+  ) =
     new TransportEquipmentAnswersHelper(userAnswers, departureId, mode, activeIndex)
 
   def sections(userAnswers: UserAnswers, departureId: String, mode: Mode)(implicit messages: Messages): Seq[Section] = {
@@ -159,9 +171,8 @@ object TransportEquipmentAnswersHelper {
     userAnswers
       .get(EquipmentsSection) match {
       case Some(jsArray) =>
-        val transportSec: Seq[Section] = jsArray.value.zipWithIndex.flatMap {
-          case (_, i) =>
-            transportEquipmentHelper(i).sealAndItemsSections
+        val transportSec: Seq[Section] = jsArray.value.zipWithIndex.flatMap { case (_, i) =>
+          transportEquipmentHelper(i).sealAndItemsSections
 
         }.toSeq
         pre +: transportSec
@@ -175,4 +186,5 @@ object TransportEquipmentAnswersHelper {
     }
 
   }
+
 }

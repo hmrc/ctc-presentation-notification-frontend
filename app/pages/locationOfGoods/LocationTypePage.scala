@@ -44,6 +44,7 @@ abstract class BaseLocationTypePage extends QuestionPage[LocationType] {
       case None =>
         super.cleanup(value, userAnswers)
     }
+
 }
 
 case object LocationTypePage extends BaseLocationTypePage {
@@ -51,6 +52,7 @@ case object LocationTypePage extends BaseLocationTypePage {
 
   override def cleanup(userAnswers: UserAnswers): Try[UserAnswers] =
     userAnswers.remove(InferredLocationTypePage)
+
 }
 
 case object InferredLocationTypePage extends BaseLocationTypePage {
@@ -58,4 +60,5 @@ case object InferredLocationTypePage extends BaseLocationTypePage {
 
   override def cleanup(userAnswers: UserAnswers): Try[UserAnswers] =
     userAnswers.remove(LocationTypePage)
+
 }

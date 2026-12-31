@@ -35,23 +35,29 @@ class AdditionalIdentifierFormProviderSpec extends StringFieldBehaviours {
 
     val fieldName = "value"
 
-    behave like fieldThatBindsValidData(
-      form,
-      fieldName,
-      stringsWithMaxLength(maxAdditionalIdentifierLength)
+    behave.like(
+      fieldThatBindsValidData(
+        form,
+        fieldName,
+        stringsWithMaxLength(maxAdditionalIdentifierLength)
+      )
     )
 
-    behave like fieldWithInvalidCharacters(
-      form,
-      fieldName,
-      error = FormError(fieldName, invalidCharactersKey, Seq(alphaNumericRegex.regex)),
-      maxAdditionalIdentifierLength
+    behave.like(
+      fieldWithInvalidCharacters(
+        form,
+        fieldName,
+        error = FormError(fieldName, invalidCharactersKey, Seq(alphaNumericRegex.regex)),
+        maxAdditionalIdentifierLength
+      )
     )
 
-    behave like mandatoryField(
-      form,
-      fieldName,
-      requiredError = FormError(fieldName, requiredKey)
+    behave.like(
+      mandatoryField(
+        form,
+        fieldName,
+        requiredError = FormError(fieldName, requiredKey)
+      )
     )
 
     "must not bind valid strings over max length" in {
@@ -61,11 +67,11 @@ class AdditionalIdentifierFormProviderSpec extends StringFieldBehaviours {
         str <- stringsLongerThan(maxAdditionalIdentifierLength, Gen.alphaNumChar)
       } yield str
 
-      forAll(gen) {
-        invalidString =>
-          val result: Field = form.bind(Map(fieldName -> invalidString)).apply(fieldName)
-          result.errors must contain(expectedError)
+      forAll(gen) { invalidString =>
+        val result: Field = form.bind(Map(fieldName -> invalidString)).apply(fieldName)
+        result.errors must contain(expectedError)
       }
     }
   }
+
 }

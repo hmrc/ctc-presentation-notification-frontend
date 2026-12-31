@@ -41,6 +41,7 @@ class UserAnswersSpec extends SpecBase with AppWithDefaultMockFixtures {
         case Some(_) => userAnswers.remove(TestCleanupPage)
         case _       => super.cleanup(value, userAnswers)
       }
+
   }
 
   case object TestCleanupPage extends QuestionPage[String] {
@@ -127,19 +128,19 @@ class UserAnswersSpec extends SpecBase with AppWithDefaultMockFixtures {
           implicit val format: Format[UserAnswers] = UserAnswers.format(sensitiveFormats)
 
           val json: JsValue = Json.parse(s"""
-               |{
-               |  "_id" : "$departureId",
-               |  "eoriNumber" : "${eoriNumber.value}",
-               |  "lrn" : "$lrn",
-               |  "data" : ${Json.toJson(Json.obj())(sensitiveFormats.jsObjectWrites)},
-               |  "lastUpdated" : {
-               |    "$$date" : {
-               |      "$$numberLong" : "1662546803472"
-               |    }
-               |  },
-               |  "departureData" : "$encryptedIe015"
-               |}
-               |""".stripMargin)
+                                            |{
+                                            |  "_id" : "$departureId",
+                                            |  "eoriNumber" : "${eoriNumber.value}",
+                                            |  "lrn" : "$lrn",
+                                            |  "data" : ${Json.toJson(Json.obj())(sensitiveFormats.jsObjectWrites)},
+                                            |  "lastUpdated" : {
+                                            |    "$$date" : {
+                                            |      "$$numberLong" : "1662546803472"
+                                            |    }
+                                            |  },
+                                            |  "departureData" : "$encryptedIe015"
+                                            |}
+                                            |""".stripMargin)
 
           "read correctly" in {
             val result = json.as[UserAnswers]
@@ -163,19 +164,19 @@ class UserAnswersSpec extends SpecBase with AppWithDefaultMockFixtures {
           implicit val format: Format[UserAnswers] = UserAnswers.format(sensitiveFormats)
 
           val json: JsValue = Json.parse(s"""
-               |{
-               |  "_id" : "$departureId",
-               |  "eoriNumber" : "${eoriNumber.value}",
-               |  "lrn" : "$lrn",
-               |  "data" : ${Json.toJson(Json.obj())(sensitiveFormats.jsObjectWrites)},
-               |  "lastUpdated" : {
-               |    "$$date" : {
-               |      "$$numberLong" : "1662546803472"
-               |    }
-               |  },
-               |  "departureData" : "${basicIe015.toXML.toString()}"
-               |}
-               |""".stripMargin)
+                                            |{
+                                            |  "_id" : "$departureId",
+                                            |  "eoriNumber" : "${eoriNumber.value}",
+                                            |  "lrn" : "$lrn",
+                                            |  "data" : ${Json.toJson(Json.obj())(sensitiveFormats.jsObjectWrites)},
+                                            |  "lastUpdated" : {
+                                            |    "$$date" : {
+                                            |      "$$numberLong" : "1662546803472"
+                                            |    }
+                                            |  },
+                                            |  "departureData" : "${basicIe015.toXML.toString()}"
+                                            |}
+                                            |""".stripMargin)
 
           "must read correctly" in {
             val result = json.as[UserAnswers]
@@ -190,4 +191,5 @@ class UserAnswersSpec extends SpecBase with AppWithDefaultMockFixtures {
       }
     }
   }
+
 }

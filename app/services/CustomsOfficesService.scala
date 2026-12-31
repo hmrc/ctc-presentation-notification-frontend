@@ -25,11 +25,11 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class CustomsOfficesService @Inject() (
-  referenceDataConnector: ReferenceDataConnector
+    referenceDataConnector: ReferenceDataConnector
 )(implicit ec: ExecutionContext) {
 
   def getCustomsOfficesOfTransitForCountry(
-    countryCode: CountryCode
+      countryCode: CountryCode
   )(implicit hc: HeaderCarrier): Future[SelectableList[CustomsOffice]] =
     referenceDataConnector
       .getCustomsOfficesOfTransitForCountry(countryCode)
@@ -48,7 +48,7 @@ class CustomsOfficesService @Inject() (
       .map(_.toSeq)
 
   def getCustomsOfficesOfDestinationForCountry(
-    countryCode: CountryCode
+      countryCode: CountryCode
   )(implicit hc: HeaderCarrier): Future[SelectableList[CustomsOffice]] =
     referenceDataConnector
       .getCustomsOfficesOfDestinationForCountry(countryCode)
@@ -56,7 +56,7 @@ class CustomsOfficesService @Inject() (
       .map(_.toSelectableList)
 
   def getCustomsOfficesOfExitForCountry(
-    countryCode: CountryCode
+      countryCode: CountryCode
   )(implicit hc: HeaderCarrier): Future[SelectableList[CustomsOffice]] =
     referenceDataConnector
       .getCustomsOfficesOfExitForCountry(countryCode)
@@ -64,10 +64,11 @@ class CustomsOfficesService @Inject() (
       .map(_.toSelectableList)
 
   def getCustomsOfficesOfDepartureForCountry(
-    countryCode: String
+      countryCode: String
   )(implicit hc: HeaderCarrier): Future[SelectableList[CustomsOffice]] =
     referenceDataConnector
       .getCustomsOfficesOfDepartureForCountry(countryCode)
       .map(_.resolve())
       .map(_.toSelectableList)
+
 }

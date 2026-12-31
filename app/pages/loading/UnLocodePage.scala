@@ -31,4 +31,5 @@ case object UnLocodePage extends QuestionPage[String] {
 
   override def route(userAnswers: UserAnswers, departureId: String, mode: Mode): Option[Call] =
     Some(routes.UnLocodeController.onPageLoad(departureId, mode))
+
 }

@@ -67,4 +67,5 @@ class ConstraintsSpec extends AnyFreeSpec with Matchers with ScalaCheckPropertyC
   }
 
 }
+
 // scalastyle:on magic.number

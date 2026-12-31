@@ -30,4 +30,5 @@ case object NamePage extends QuestionPage[String] {
 
   override def route(userAnswers: UserAnswers, departureId: String, mode: Mode): Option[Call] =
     Some(controllers.representative.routes.NameController.onPageLoad(departureId, mode))
+
 }

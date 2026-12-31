@@ -33,7 +33,9 @@ import scala.concurrent.{ExecutionContext, Future}
 
 class DepartureMessageService @Inject() (departureMovementConnector: DepartureMovementConnector) extends Logging {
 
-  private def getMessages(departureId: String)(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[List[MessageMetaData]] = {
+  private def getMessages(
+      departureId: String
+  )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[List[MessageMetaData]] = {
     implicit val ordering: Ordering[MessageMetaData] = Ordering.by[MessageMetaData, LocalDateTime](_.received).reverse
     departureMovementConnector
       .getMessages(departureId)
@@ -45,13 +47,11 @@ class DepartureMessageService @Inject() (departureMovementConnector: DepartureMo
   }
 
   private def getMessageMetaData(
-    departureId: String,
-    messageTypes: MessageType*
+      departureId: String,
+      messageTypes: MessageType*
   )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Option[MessageMetaData]] =
     getMessages(departureId).map {
-      _.find {
-        message => messageTypes.contains(message.messageType)
-      }
+      _.find(message => messageTypes.contains(message.messageType))
     }
 
   def getIE170(departureId: String)(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Option[CC170CType]] =
@@ -61,8 +61,8 @@ class DepartureMessageService @Inject() (departureMovementConnector: DepartureMo
     } yield message).value
 
   def getDepartureData(
-    departureId: String,
-    lrn: LocalReferenceNumber
+      departureId: String,
+      lrn: LocalReferenceNumber
   )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Option[CC015CType]] =
     (for {
       messageMetaData <- OptionT(getMessageMetaData(departureId, DeclarationData, DeclarationAmendment))
@@ -79,15 +79,18 @@ class DepartureMessageService @Inject() (departureMovementConnector: DepartureMo
   def getLRN(departureId: String)(implicit hc: HeaderCarrier): Future[LocalReferenceNumber] =
     departureMovementConnector.getLRN(departureId)
 
-  private def getMessage[T](departureId: String, messageId: String)(implicit hc: HeaderCarrier, format: XMLFormat[T]): Future[T] =
+  private def getMessage[T](departureId: String, messageId: String)(
+      implicit hc: HeaderCarrier,
+      format: XMLFormat[T]
+  ): Future[T] =
     departureMovementConnector.getMessage(departureId, messageId)
 
   // To reduce the overhead we call this once in the IndexController rather than repeatedly through an action
   // Otherwise we would have to fetch the LRN and IE013/IE015 each time
   def canSubmitPresentationNotification(
-    departureId: String,
-    lrn: LocalReferenceNumber,
-    additionalDeclarationType: String
+      departureId: String,
+      lrn: LocalReferenceNumber,
+      additionalDeclarationType: String
   )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Boolean] =
     additionalDeclarationType match
       case PreLodged =>
@@ -105,4 +108,5 @@ class DepartureMessageService @Inject() (departureMovementConnector: DepartureMo
       case _ =>
         logger.warn(s"[$departureId] Cannot continue with additional declaration type: $additionalDeclarationType")
         Future.successful(false)
+
 }

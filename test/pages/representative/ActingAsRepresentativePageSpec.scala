@@ -32,35 +32,32 @@ class ActingAsRepresentativePageSpec extends PageBehaviours {
 
     "cleanup" - {
       "when NO selected" - {
-        "must clean up Representative pages" in {
-          forAll(arbitrary[String], arbitrary[String], arbitrary[String]) {
-            (eori, name, telephone) =>
-              val preChange = emptyUserAnswers
-                .setValue(ActingAsRepresentativePage, true)
-                .setValue(EoriPage, eori)
-                .setValue(AddRepresentativeContactDetailsYesNoPage, true)
-                .setValue(NamePage, name)
-                .setValue(RepresentativePhoneNumberPage, telephone)
-              val postChange = preChange.setValue(ActingAsRepresentativePage, false)
+        "must clean up Representative pages" in
+          forAll(arbitrary[String], arbitrary[String], arbitrary[String]) { (eori, name, telephone) =>
+            val preChange = emptyUserAnswers
+              .setValue(ActingAsRepresentativePage, true)
+              .setValue(EoriPage, eori)
+              .setValue(AddRepresentativeContactDetailsYesNoPage, true)
+              .setValue(NamePage, name)
+              .setValue(RepresentativePhoneNumberPage, telephone)
+            val postChange = preChange.setValue(ActingAsRepresentativePage, false)
 
-              postChange.get(EoriPage) mustNot be(defined)
-              postChange.get(NamePage) mustNot be(defined)
-              postChange.get(RepresentativePhoneNumberPage) mustNot be(defined)
+            postChange.get(EoriPage) mustNot be(defined)
+            postChange.get(NamePage) mustNot be(defined)
+            postChange.get(RepresentativePhoneNumberPage) mustNot be(defined)
           }
-        }
       }
 
       "when YES selected" - {
-        "must do nothing" in {
-          forAll(arbitrary[String]) {
-            eori =>
-              val preChange  = emptyUserAnswers.setValue(EoriPage, eori)
-              val postChange = preChange.setValue(ActingAsRepresentativePage, true)
+        "must do nothing" in
+          forAll(arbitrary[String]) { eori =>
+            val preChange  = emptyUserAnswers.setValue(EoriPage, eori)
+            val postChange = preChange.setValue(ActingAsRepresentativePage, true)
 
-              postChange.get(EoriPage) must be(defined)
+            postChange.get(EoriPage) must be(defined)
           }
-        }
       }
     }
   }
+
 }

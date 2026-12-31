@@ -26,20 +26,19 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class PlaceOfLoadingTransformer @Inject() (
-  countryService: CountriesService
+    countryService: CountriesService
 )(implicit ec: ExecutionContext)
     extends PageTransformer {
 
   def transform(
-    placeOfLoading: Option[PlaceOfLoadingType]
+      placeOfLoading: Option[PlaceOfLoadingType]
   )(implicit headerCarrier: HeaderCarrier): UserAnswers => Future[UserAnswers] =
-    placeOfLoading.mapWithSets {
-      value =>
-        set(AddUnLocodeYesNoPage, value.UNLocode.isDefined) andThen
-          set(UnLocodePage, value.UNLocode) andThen
-          setAddExtraInformationYesNoPage(value) andThen
-          set(CountryPage, value.country, countryService.getCountry) andThen
-          set(LocationPage, value.location)
+    placeOfLoading.mapWithSets { value =>
+      set(AddUnLocodeYesNoPage, value.UNLocode.isDefined)
+        .andThen(set(UnLocodePage, value.UNLocode))
+        .andThen(setAddExtraInformationYesNoPage(value))
+        .andThen(set(CountryPage, value.country, countryService.getCountry))
+        .andThen(set(LocationPage, value.location))
     }
 
   private def setAddExtraInformationYesNoPage(placeOfLoading: PlaceOfLoadingType): UserAnswers => Future[UserAnswers] =
@@ -48,4 +47,5 @@ class PlaceOfLoadingTransformer @Inject() (
     } else {
       Future.successful
     }
+
 }

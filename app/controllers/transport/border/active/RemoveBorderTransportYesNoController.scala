@@ -33,13 +33,13 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class RemoveBorderTransportYesNoController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  actions: Actions,
-  formProvider: YesNoFormProvider,
-  getMandatoryPage: SpecificDataRequiredActionProvider,
-  val controllerComponents: MessagesControllerComponents,
-  view: RemoveBorderTransportYesNoView
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    actions: Actions,
+    formProvider: YesNoFormProvider,
+    getMandatoryPage: SpecificDataRequiredActionProvider,
+    val controllerComponents: MessagesControllerComponents,
+    view: RemoveBorderTransportYesNoView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
@@ -48,39 +48,40 @@ class RemoveBorderTransportYesNoController @Inject() (
     formProvider("transport.border.active.removeBorderTransport", activeIndex.display)
 
   private def addAnother(departureId: String, mode: Mode): Call =
-    controllers.transport.border.active.routes.AddAnotherBorderMeansOfTransportYesNoController.onPageLoad(departureId, mode)
+    controllers.transport.border.active.routes.AddAnotherBorderMeansOfTransportYesNoController
+      .onPageLoad(departureId, mode)
 
   private def formatInsetText(userAnswers: UserAnswers, transportMeansIndex: Index): Option[String] =
     TransportMeans(userAnswers, transportMeansIndex).flatMap(_.forRemoveDisplay)
 
   def onPageLoad(departureId: String, mode: Mode, activeIndex: Index): Action[AnyContent] = actions
     .requireIndex(departureId, BorderActiveSection(activeIndex), addAnother(departureId, mode))
-    .andThen(getMandatoryPage(IdentificationPage(activeIndex))) {
-      implicit request =>
-        val insetText: Option[String] = formatInsetText(request.userAnswers, activeIndex)
-        Ok(view(form(activeIndex), departureId, mode, activeIndex, insetText))
+    .andThen(getMandatoryPage(IdentificationPage(activeIndex))) { implicit request =>
+      val insetText: Option[String] = formatInsetText(request.userAnswers, activeIndex)
+      Ok(view(form(activeIndex), departureId, mode, activeIndex, insetText))
     }
 
   def onSubmit(departureId: String, mode: Mode, activeIndex: Index): Action[AnyContent] = actions
     .requireIndex(departureId, BorderActiveSection(activeIndex), addAnother(departureId, mode))
     .andThen(getMandatoryPage(IdentificationPage(activeIndex)))
-    .async {
-      implicit request =>
-        val insetText: Option[String] = formatInsetText(request.userAnswers, activeIndex)
-        form(activeIndex)
-          .bindFromRequest()
-          .fold(
-            formWithErrors => Future.successful(BadRequest(view(formWithErrors, departureId, mode, activeIndex, insetText))),
-            value =>
-              for {
-                updatedAnswers <-
-                  if (value) {
-                    Future.fromTry(request.userAnswers.remove(BorderActiveSection(activeIndex)))
-                  } else {
-                    Future.successful(request.userAnswers)
-                  }
-                _ <- sessionRepository.set(updatedAnswers)
-              } yield Redirect(addAnother(departureId, mode))
-          )
+    .async { implicit request =>
+      val insetText: Option[String] = formatInsetText(request.userAnswers, activeIndex)
+      form(activeIndex)
+        .bindFromRequest()
+        .fold(
+          formWithErrors =>
+            Future.successful(BadRequest(view(formWithErrors, departureId, mode, activeIndex, insetText))),
+          value =>
+            for {
+              updatedAnswers <-
+                if (value) {
+                  Future.fromTry(request.userAnswers.remove(BorderActiveSection(activeIndex)))
+                } else {
+                  Future.successful(request.userAnswers)
+                }
+              _ <- sessionRepository.set(updatedAnswers)
+            } yield Redirect(addAnother(departureId, mode))
+        )
     }
+
 }

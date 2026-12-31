@@ -19,4 +19,5 @@ package models.requests
 import models.{EoriNumber, LocalReferenceNumber}
 import play.api.mvc.{Request, WrappedRequest}
 
-case class AuthorisedRequest[A](request: Request[A], eoriNumber: EoriNumber, lrn: LocalReferenceNumber) extends WrappedRequest[A](request)
+case class AuthorisedRequest[A](request: Request[A], eoriNumber: EoriNumber, lrn: LocalReferenceNumber)
+    extends WrappedRequest[A](request)

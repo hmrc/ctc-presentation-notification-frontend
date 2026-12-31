@@ -63,18 +63,18 @@ class LoadingNavigatorSpec extends SpecBase with Generators {
       }
 
       "must go from UnLocodePage to AddExtraInformationYesNoPage" - {
-        val userAnswers = emptyUserAnswers.setValue(UnLocodePage, arbitraryUnLocode.arbitrary.sample.value.unLocodeExtendedCode)
+        val userAnswers =
+          emptyUserAnswers.setValue(UnLocodePage, arbitraryUnLocode.arbitrary.sample.value.unLocodeExtendedCode)
         navigator
           .nextPage(UnLocodePage, userAnswers, departureId, mode)
           .mustEqual(AddExtraInformationYesNoPage.route(userAnswers, departureId, mode).value)
       }
 
       "must go from AddExtraInformationYesNoPage" - {
-        "to tech difficulties when AddExtraInformationYesNoPage does not exist" in {
+        "to tech difficulties when AddExtraInformationYesNoPage does not exist" in
           navigator
             .nextPage(AddExtraInformationYesNoPage, emptyUserAnswers, departureId, mode)
             .mustEqual(controllers.routes.ErrorController.technicalDifficulties())
-        }
 
         "to Country page when answer is Yes" in {
           val userAnswers = emptyUserAnswers.setValue(AddExtraInformationYesNoPage, true)
@@ -83,24 +83,22 @@ class LoadingNavigatorSpec extends SpecBase with Generators {
             .mustEqual(CountryPage.route(userAnswers, departureId, mode).value)
         }
 
-        "to BorderMode of transport page when answer is No" in {
-          forAll(arbitrary[UserAnswers]) {
-            answers =>
-              val updatedAnswers = answers
-                .setValue(AddExtraInformationYesNoPage, false)
-                .setValue(LimitDatePage, LocalDate.now())
-                .copy(departureData =
-                  answers.departureData.copy(
-                    TransitOperation = answers.departureData.TransitOperation.copy(security = "1"),
-                    Consignment = answers.departureData.Consignment.copy(containerIndicator = Some(Number1))
-                  )
+        "to BorderMode of transport page when answer is No" in
+          forAll(arbitrary[UserAnswers]) { answers =>
+            val updatedAnswers = answers
+              .setValue(AddExtraInformationYesNoPage, false)
+              .setValue(LimitDatePage, LocalDate.now())
+              .copy(departureData =
+                answers.departureData.copy(
+                  TransitOperation = answers.departureData.TransitOperation.copy(security = "1"),
+                  Consignment = answers.departureData.Consignment.copy(containerIndicator = Some(Number1))
                 )
+              )
 
-              navigator
-                .nextPage(AddExtraInformationYesNoPage, updatedAnswers, departureId, mode)
-                .mustEqual(BorderModeOfTransportPage.route(updatedAnswers, departureId, mode).value)
+            navigator
+              .nextPage(AddExtraInformationYesNoPage, updatedAnswers, departureId, mode)
+              .mustEqual(BorderModeOfTransportPage.route(updatedAnswers, departureId, mode).value)
           }
-        }
 
         "must go from CountryPage to LocationPage when limitDate exists" - {
           val userAnswers = emptyUserAnswers.setValue(CountryPage, arbitraryCountry.arbitrary.sample.value)
@@ -288,15 +286,13 @@ class LoadingNavigatorSpec extends SpecBase with Generators {
       }
 
       "must go from Country page" - {
-        "to Location Page" in {
-          forAll(Arbitrary.arbitrary[Country].sample.value) {
-            country =>
-              val userAnswers = emptyUserAnswers.setValue(CountryPage, country)
-              navigator
-                .nextPage(CountryPage, userAnswers, departureId, mode)
-                .mustEqual(LocationPage.route(userAnswers, departureId, mode).value)
+        "to Location Page" in
+          forAll(Arbitrary.arbitrary[Country].sample.value) { country =>
+            val userAnswers = emptyUserAnswers.setValue(CountryPage, country)
+            navigator
+              .nextPage(CountryPage, userAnswers, departureId, mode)
+              .mustEqual(LocationPage.route(userAnswers, departureId, mode).value)
           }
-        }
       }
 
       "must go from Unlocode page" - {
@@ -306,7 +302,9 @@ class LoadingNavigatorSpec extends SpecBase with Generators {
             .setValue(UnLocodePage, arbitraryUnLocode.arbitrary.sample.value.unLocodeExtendedCode)
           navigator
             .nextPage(UnLocodePage, ie015WithNoExtraInformationUserAnswers, departureId, mode)
-            .mustEqual(AddExtraInformationYesNoPage.route(ie015WithNoExtraInformationUserAnswers, departureId, mode).value)
+            .mustEqual(
+              AddExtraInformationYesNoPage.route(ie015WithNoExtraInformationUserAnswers, departureId, mode).value
+            )
         }
 
         "to CYAPage when the addExtraInformationPage does exist in either the 13/15/170" in {
@@ -314,7 +312,9 @@ class LoadingNavigatorSpec extends SpecBase with Generators {
             .setValue(UnLocodePage, arbitraryUnLocode.arbitrary.sample.value.unLocodeExtendedCode)
           navigator
             .nextPage(UnLocodePage, withAddExtraInformationUserAnswers, departureId, mode)
-            .mustEqual(AddExtraInformationYesNoPage.route(withAddExtraInformationUserAnswers, departureId, CheckMode).value)
+            .mustEqual(
+              AddExtraInformationYesNoPage.route(withAddExtraInformationUserAnswers, departureId, CheckMode).value
+            )
         }
         "to CYAPage when AddExtraInformationYesNoPage exists" in {
           val withAddExtraInformationUserAnswers = emptyUserAnswers
@@ -335,4 +335,5 @@ class LoadingNavigatorSpec extends SpecBase with Generators {
     }
 
   }
+
 }

@@ -33,31 +33,29 @@ class GoodsReferenceGroupNavigatorSpec extends SpecBase with Generators {
       val mode = NormalMode
 
       "must go from ApplyAnotherItemPage" - {
-        "to Item page when user answers yes" in {
-          forAll(arbitrary[UserAnswers]) {
-            answers =>
-              val updatedAnswers =
-                answers
-                  .setValue(ApplyAnotherItemPage(equipmentIndex), true)
+        "to Item page when user answers yes" in
+          forAll(arbitrary[UserAnswers]) { answers =>
+            val updatedAnswers =
+              answers
+                .setValue(ApplyAnotherItemPage(equipmentIndex), true)
 
-              navigator
-                .nextPage(ApplyAnotherItemPage(equipmentIndex), updatedAnswers, departureId, mode)
-                .mustEqual(ItemPage(equipmentIndex, Index(0)).route(updatedAnswers, departureId, mode).value)
+            navigator
+              .nextPage(ApplyAnotherItemPage(equipmentIndex), updatedAnswers, departureId, mode)
+              .mustEqual(ItemPage(equipmentIndex, Index(0)).route(updatedAnswers, departureId, mode).value)
           }
-        }
 
-        "to AddAnotherEquipment page when user answers no" in {
-          forAll(arbitrary[UserAnswers]) {
-            answers =>
-              val updatedAnswers =
-                answers
-                  .setValue(ApplyAnotherItemPage(equipmentIndex), false)
+        "to AddAnotherEquipment page when user answers no" in
+          forAll(arbitrary[UserAnswers]) { answers =>
+            val updatedAnswers =
+              answers
+                .setValue(ApplyAnotherItemPage(equipmentIndex), false)
 
-              navigator
-                .nextPage(ApplyAnotherItemPage(equipmentIndex), updatedAnswers, departureId, mode)
-                .mustEqual(controllers.transport.equipment.routes.AddAnotherEquipmentController.onPageLoad(departureId, mode))
+            navigator
+              .nextPage(ApplyAnotherItemPage(equipmentIndex), updatedAnswers, departureId, mode)
+              .mustEqual(
+                controllers.transport.equipment.routes.AddAnotherEquipmentController.onPageLoad(departureId, mode)
+              )
           }
-        }
       }
     }
 
@@ -65,38 +63,34 @@ class GoodsReferenceGroupNavigatorSpec extends SpecBase with Generators {
       val mode = CheckMode
 
       "must go from ApplyAnotherItemPage" - {
-        "to Item page when user answers yes" in {
-          forAll(arbitrary[UserAnswers]) {
-            answers =>
-              val updatedAnswers =
-                answers
-                  .setValue(ApplyAnotherItemPage(equipmentIndex), true)
+        "to Item page when user answers yes" in
+          forAll(arbitrary[UserAnswers]) { answers =>
+            val updatedAnswers =
+              answers
+                .setValue(ApplyAnotherItemPage(equipmentIndex), true)
 
-              navigator
-                .nextPage(ApplyAnotherItemPage(equipmentIndex), updatedAnswers, departureId, mode)
-                .mustEqual(ItemPage(equipmentIndex, Index(0)).route(updatedAnswers, departureId, mode).value)
+            navigator
+              .nextPage(ApplyAnotherItemPage(equipmentIndex), updatedAnswers, departureId, mode)
+              .mustEqual(ItemPage(equipmentIndex, Index(0)).route(updatedAnswers, departureId, mode).value)
           }
-        }
 
-        "to CYA page when user answers no" in {
-          forAll(arbitrary[UserAnswers]) {
-            answers =>
-              val updatedAnswers =
-                answers
-                  .setValue(ApplyAnotherItemPage(equipmentIndex), false)
+        "to CYA page when user answers no" in
+          forAll(arbitrary[UserAnswers]) { answers =>
+            val updatedAnswers =
+              answers
+                .setValue(ApplyAnotherItemPage(equipmentIndex), false)
 
-              navigator
-                .nextPage(ApplyAnotherItemPage(equipmentIndex), updatedAnswers, departureId, mode)
-                .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
+            navigator
+              .nextPage(ApplyAnotherItemPage(equipmentIndex), updatedAnswers, departureId, mode)
+              .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
           }
-        }
 
-        "to tech difficulties when ApplyAnotherItemPage does not exist" in {
+        "to tech difficulties when ApplyAnotherItemPage does not exist" in
           navigator
             .nextPage(ApplyAnotherItemPage(equipmentIndex), emptyUserAnswers, departureId, mode)
             .mustEqual(controllers.routes.ErrorController.technicalDifficulties())
-        }
       }
     }
   }
+
 }

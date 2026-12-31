@@ -37,14 +37,14 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class IdentificationController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  navigator: BorderNavigator,
-  actions: Actions,
-  formProvider: EnumerableFormProvider,
-  val controllerComponents: MessagesControllerComponents,
-  view: IdentificationView,
-  service: MeansOfTransportIdentificationTypesActiveService
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    navigator: BorderNavigator,
+    actions: Actions,
+    formProvider: EnumerableFormProvider,
+    val controllerComponents: MessagesControllerComponents,
+    view: IdentificationView,
+    service: MeansOfTransportIdentificationTypesActiveService
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
@@ -54,46 +54,47 @@ class IdentificationController @Inject() (
 
   def onPageLoad(departureId: String, mode: Mode, index: Index): Action[AnyContent] = actions
     .requireData(departureId)
-    .async {
-      implicit request =>
-        service.getMeansOfTransportIdentificationTypesActive(index, request.userAnswers.get(BorderModeOfTransportPage)).flatMap {
-          identifiers =>
-            val preparedForm = request.userAnswers.get(IdentificationPage(index)) match {
-              case None        => form(identifiers)
-              case Some(value) => form(identifiers).fill(value)
-            }
+    .async { implicit request =>
+      service
+        .getMeansOfTransportIdentificationTypesActive(index, request.userAnswers.get(BorderModeOfTransportPage))
+        .flatMap { identifiers =>
+          val preparedForm = request.userAnswers.get(IdentificationPage(index)) match {
+            case None        => form(identifiers)
+            case Some(value) => form(identifiers).fill(value)
+          }
 
-            Future.successful(Ok(view(preparedForm, departureId, identifiers, mode, index)))
+          Future.successful(Ok(view(preparedForm, departureId, identifiers, mode, index)))
         }
     }
 
   def onSubmit(departureId: String, mode: Mode, index: Index): Action[AnyContent] = actions
     .requireData(departureId)
-    .async {
-      implicit request =>
-        service.getMeansOfTransportIdentificationTypesActive(index, request.userAnswers.get(BorderModeOfTransportPage)).flatMap {
-          identificationTypeList =>
-            form(identificationTypeList)
-              .bindFromRequest()
-              .fold(
-                formWithErrors =>
-                  Future.successful(
-                    BadRequest(view(formWithErrors, departureId, identificationTypeList, mode, index))
-                  ),
-                value => redirect(mode, IdentificationPage.apply, value, departureId, index)
-              )
+    .async { implicit request =>
+      service
+        .getMeansOfTransportIdentificationTypesActive(index, request.userAnswers.get(BorderModeOfTransportPage))
+        .flatMap { identificationTypeList =>
+          form(identificationTypeList)
+            .bindFromRequest()
+            .fold(
+              formWithErrors =>
+                Future.successful(
+                  BadRequest(view(formWithErrors, departureId, identificationTypeList, mode, index))
+                ),
+              value => redirect(mode, IdentificationPage.apply, value, departureId, index)
+            )
         }
     }
 
   private def redirect(
-    mode: Mode,
-    page: Index => QuestionPage[Identification],
-    value: Identification,
-    departureId: String,
-    index: Index
+      mode: Mode,
+      page: Index => QuestionPage[Identification],
+      value: Identification,
+      departureId: String,
+      index: Index
   )(implicit request: MandatoryDataRequest[?]): Future[Result] =
     for {
       updatedAnswers <- Future.fromTry(request.userAnswers.set(page(index), value))
       _              <- sessionRepository.set(updatedAnswers)
     } yield Redirect(navigator.nextPage(page(index), updatedAnswers, departureId, mode))
+
 }

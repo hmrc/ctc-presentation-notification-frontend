@@ -30,8 +30,7 @@ import scala.xml.XML
 class SensitiveFormats(encryptionEnabled: Boolean)(implicit crypto: Encrypter & Decrypter) {
 
   val jsObjectReads: Reads[JsObject] =
-    JsonEncryption.sensitiveDecrypter(SensitiveString.apply).map(_.decrypt) orElse
-      implicitly[Reads[JsObject]]
+    JsonEncryption.sensitiveDecrypter(SensitiveString.apply).map(_.decrypt).orElse(implicitly[Reads[JsObject]])
 
   val jsObjectWrites: Writes[JsObject] =
     if (encryptionEnabled) {
@@ -43,35 +42,32 @@ class SensitiveFormats(encryptionEnabled: Boolean)(implicit crypto: Encrypter & 
   val cc015cReads: Reads[CC015CType] = {
     def parseXml(xml: String): CC015CType = fromXML[CC015CType](XML.loadString(xml))
 
-    implicitly[Reads[String]].flatMap {
-      xml =>
-        Try(parseXml(xml)) match {
-          case Success(value) =>
-            Reads {
-              _ => JsSuccess(value)
-            }
-          case Failure(_) =>
-            JsonEncryption.sensitiveDecrypter(SensitiveString.apply).map(_.decryptedValue).map(parseXml)
-        }
+    implicitly[Reads[String]].flatMap { xml =>
+      Try(parseXml(xml)) match {
+        case Success(value) =>
+          Reads(_ => JsSuccess(value))
+        case Failure(_) =>
+          JsonEncryption.sensitiveDecrypter(SensitiveString.apply).map(_.decryptedValue).map(parseXml)
+      }
     }
   }
 
   val cc015cWrites: Writes[CC015CType] =
     if (encryptionEnabled) {
-      JsonEncryption.sensitiveEncrypter[String, SensitiveString].contramap {
-        cc015cType =>
-          SensitiveString(cc015cType.toXML.toString())
+      JsonEncryption.sensitiveEncrypter[String, SensitiveString].contramap { cc015cType =>
+        SensitiveString(cc015cType.toXML.toString())
       }
     } else {
       SensitiveFormats.nonSensitiveCc015cTypeWrites
     }
+
 }
 
 object SensitiveFormats {
 
   case class SensitiveWrites(
-    jsObjectWrites: Writes[JsObject],
-    cc015cTypeWrites: Writes[CC015CType]
+      jsObjectWrites: Writes[JsObject],
+      cc015cTypeWrites: Writes[CC015CType]
   )
 
   object SensitiveWrites {
@@ -81,12 +77,10 @@ object SensitiveFormats {
 
     def apply(sensitiveFormats: SensitiveFormats) =
       new SensitiveWrites(sensitiveFormats.jsObjectWrites, sensitiveFormats.cc015cWrites)
+
   }
 
   val nonSensitiveJsObjectWrites: Writes[JsObject] = implicitly[Writes[JsObject]]
 
-  val nonSensitiveCc015cTypeWrites: Writes[CC015CType] = Writes {
-    cc015cType =>
-      JsString(cc015cType.toXML.toString())
-  }
+  val nonSensitiveCc015cTypeWrites: Writes[CC015CType] = Writes(cc015cType => JsString(cc015cType.toXML.toString()))
 }

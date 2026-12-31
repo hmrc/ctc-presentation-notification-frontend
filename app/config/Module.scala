@@ -37,4 +37,5 @@ class Module extends AbstractModule {
     bind(classOf[SpecificDataRequiredActionProvider]).to(classOf[SpecificDataRequiredActionImpl]).asEagerSingleton()
 
   }
+
 }

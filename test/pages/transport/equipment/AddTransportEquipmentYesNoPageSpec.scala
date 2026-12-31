@@ -32,7 +32,8 @@ class AddTransportEquipmentYesNoPageSpec extends PageBehaviours {
       "when no selected" - {
         "must remove all transport equipments" in {
 
-          val userAnswers: UserAnswers = emptyUserAnswers.setValue(EquipmentsSection, JsArray(Seq(Json.obj("foo" -> "bar"))))
+          val userAnswers: UserAnswers =
+            emptyUserAnswers.setValue(EquipmentsSection, JsArray(Seq(Json.obj("foo" -> "bar"))))
 
           val result = userAnswers.setValue(AddTransportEquipmentYesNoPage, false)
 
@@ -41,4 +42,5 @@ class AddTransportEquipmentYesNoPageSpec extends PageBehaviours {
       }
     }
   }
+
 }

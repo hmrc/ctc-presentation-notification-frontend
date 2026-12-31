@@ -29,7 +29,7 @@ import javax.xml.datatype.XMLGregorianCalendar
 package object submission {
 
   def readInferred[T](page: QuestionPage[T], inferredPage: QuestionPage[T])(implicit reads: Reads[T]): Reads[T] =
-    page.path.read[T] orElse inferredPage.path.read[T]
+    page.path.read[T].orElse(inferredPage.path.read[T])
 
   implicit class RichJsPath(value: JsPath) {
 
@@ -38,14 +38,13 @@ package object submission {
         .readWithDefault(JsArray())
         .map {
           _.value.zipWithIndex
-            .flatMap {
-              case (jsValue, index) => jsValue.validate[T](reads(Index(index))).asOpt
-            }
+            .flatMap { case (jsValue, index) => jsValue.validate[T](reads(Index(index))).asOpt }
             .toSeq
         }
 
     def readNullableSafe[T](implicit reads: Reads[T]): Reads[Option[T]] =
-      value.readNullable[T] orElse None
+      value.readNullable[T].orElse(None)
+
   }
 
   implicit def boolToFlag(x: Boolean): Flag =
@@ -68,7 +67,5 @@ package object submission {
     localDateTime.format(formatterNoMillis)
   }
 
-  implicit def successfulReads[T](value: T): Reads[T] = Reads {
-    _ => JsSuccess(value)
-  }
+  implicit def successfulReads[T](value: T): Reads[T] = Reads(_ => JsSuccess(value))
 }

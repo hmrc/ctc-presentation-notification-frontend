@@ -42,15 +42,15 @@ class InlandModeViewSpec extends EnumerableViewBehaviours[InlandMode] {
     InlandMode("2", "Rail")
   )
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithSectionCaption("Inland mode of transport")
+  behave.like(pageWithSectionCaption("Inland mode of transport"))
 
-  behave like pageWithHeading("Which inland mode of transport are you using?")
+  behave.like(pageWithHeading("Which inland mode of transport are you using?"))
 
-  behave like pageWithRadioItems()
+  behave.like(pageWithRadioItems())
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

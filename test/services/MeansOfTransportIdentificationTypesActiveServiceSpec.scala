@@ -33,7 +33,7 @@ import scala.concurrent.Future
 class MeansOfTransportIdentificationTypesActiveServiceSpec extends SpecBase with Generators {
 
   private val mockRefDataConnector: ReferenceDataConnector = mock[ReferenceDataConnector]
-  private val service                                      = new MeansOfTransportIdentificationTypesActiveService(mockRefDataConnector)
+  private val service = new MeansOfTransportIdentificationTypesActiveService(mockRefDataConnector)
 
   private val borderModeOfTransport = arbitrary[BorderMode].sample.value
 
@@ -107,7 +107,17 @@ class MeansOfTransportIdentificationTypesActiveServiceSpec extends SpecBase with
           when(mockRefDataConnector.getMeansOfTransportIdentificationTypesActive()(any(), any()))
             .thenReturn(
               Future.successful(
-                Right(NonEmptySet.of(identification1, identification2, identification3, identification4, identification5, identification6, identification7))
+                Right(
+                  NonEmptySet.of(
+                    identification1,
+                    identification2,
+                    identification3,
+                    identification4,
+                    identification5,
+                    identification6,
+                    identification7
+                  )
+                )
               )
             )
 
@@ -124,11 +134,23 @@ class MeansOfTransportIdentificationTypesActiveServiceSpec extends SpecBase with
           when(mockRefDataConnector.getMeansOfTransportIdentificationTypesActive()(any(), any()))
             .thenReturn(
               Future.successful(
-                Right(NonEmptySet.of(identification1, identification2, identification3, identification4, identification5, identification6, identification7))
+                Right(
+                  NonEmptySet.of(
+                    identification1,
+                    identification2,
+                    identification3,
+                    identification4,
+                    identification5,
+                    identification6,
+                    identification7
+                  )
+                )
               )
             )
 
-          service.getMeansOfTransportIdentificationTypesActive(Index(1), Some(borderModeOfTransport)).futureValue mustEqual
+          service
+            .getMeansOfTransportIdentificationTypesActive(Index(1), Some(borderModeOfTransport))
+            .futureValue mustEqual
             Seq(identification6, identification5, identification4, identification3, identification2, identification1)
 
           verify(mockRefDataConnector).getMeansOfTransportIdentificationTypesActive()(any(), any())
@@ -140,12 +162,30 @@ class MeansOfTransportIdentificationTypesActiveServiceSpec extends SpecBase with
         when(mockRefDataConnector.getMeansOfTransportIdentificationTypesActive()(any(), any()))
           .thenReturn(
             Future.successful(
-              Right(NonEmptySet.of(identification1, identification2, identification3, identification4, identification5, identification6, identification7))
+              Right(
+                NonEmptySet.of(
+                  identification1,
+                  identification2,
+                  identification3,
+                  identification4,
+                  identification5,
+                  identification6,
+                  identification7
+                )
+              )
             )
           )
 
         service.getMeansOfTransportIdentificationTypesActive().futureValue mustEqual
-          Seq(identification6, identification5, identification4, identification3, identification2, identification1, identification7)
+          Seq(
+            identification6,
+            identification5,
+            identification4,
+            identification3,
+            identification2,
+            identification1,
+            identification7
+          )
 
         verify(mockRefDataConnector).getMeansOfTransportIdentificationTypesActive()(any(), any())
       }
@@ -162,4 +202,5 @@ class MeansOfTransportIdentificationTypesActiveServiceSpec extends SpecBase with
       verify(mockRefDataConnector).getMeansOfTransportIdentificationTypeActive(eqTo("code"))(any(), any())
     }
   }
+
 }

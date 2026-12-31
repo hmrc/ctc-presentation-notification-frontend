@@ -57,7 +57,11 @@ class PresentationNotificationAnswersViewModelSpec extends SpecBase with AppWith
 
       val activeBorderAnswersViewModelProvider = new ActiveBorderAnswersViewModelProvider()
 
-      val viewModelProvider = new PresentationNotificationAnswersViewModelProvider(mockFrontendAppConfig, activeBorderAnswersViewModelProvider, mockCyaService)
+      val viewModelProvider = new PresentationNotificationAnswersViewModelProvider(
+        mockFrontendAppConfig,
+        activeBorderAnswersViewModelProvider,
+        mockCyaService
+      )
 
       val result = viewModelProvider.apply(userAnswers, departureId).futureValue
 
@@ -78,7 +82,11 @@ class PresentationNotificationAnswersViewModelSpec extends SpecBase with AppWith
 
       val activeBorderAnswersViewModelProvider = new ActiveBorderAnswersViewModelProvider()
 
-      val viewModelProvider = new PresentationNotificationAnswersViewModelProvider(mockFrontendAppConfig, activeBorderAnswersViewModelProvider, mockCyaService)
+      val viewModelProvider = new PresentationNotificationAnswersViewModelProvider(
+        mockFrontendAppConfig,
+        activeBorderAnswersViewModelProvider,
+        mockCyaService
+      )
 
       val result = viewModelProvider.apply(userAnswers, departureId).futureValue
 
@@ -97,7 +105,11 @@ class PresentationNotificationAnswersViewModelSpec extends SpecBase with AppWith
 
       val activeBorderAnswersViewModelProvider = new ActiveBorderAnswersViewModelProvider()
 
-      val viewModelProvider = new PresentationNotificationAnswersViewModelProvider(mockFrontendAppConfig, activeBorderAnswersViewModelProvider, mockCyaService)
+      val viewModelProvider = new PresentationNotificationAnswersViewModelProvider(
+        mockFrontendAppConfig,
+        activeBorderAnswersViewModelProvider,
+        mockCyaService
+      )
 
       val result = viewModelProvider.apply(userAnswers, departureId).futureValue
 
@@ -105,4 +117,5 @@ class PresentationNotificationAnswersViewModelSpec extends SpecBase with AppWith
       result.sections(7).sectionTitle.value mustEqual "Border means of transport 1"
     }
   }
+
 }

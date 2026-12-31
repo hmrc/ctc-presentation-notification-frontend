@@ -25,23 +25,25 @@ import views.html.representative.AddRepresentativeContactDetailsYesNoView
 class AddRepresentativeContactDetailsYesNoViewSpec extends YesNoViewBehaviours {
 
   override def applyView(form: Form[Boolean]): HtmlFormat.Appendable =
-    injector.instanceOf[AddRepresentativeContactDetailsYesNoView].apply(form, departureId, NormalMode)(fakeRequest, messages)
+    injector
+      .instanceOf[AddRepresentativeContactDetailsYesNoView]
+      .apply(form, departureId, NormalMode)(fakeRequest, messages)
 
   override val prefix: String = "addRepresentativeContactDetailsYesNo"
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithSectionCaption("Representative")
+  behave.like(pageWithSectionCaption("Representative"))
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent("p", "This includes your name and phone number for if Customs have any queries.")
+  behave.like(pageWithContent("p", "This includes your name and phone number for if Customs have any queries."))
 
-  behave like pageWithHint("Adding your details is optional.")
+  behave.like(pageWithHint("Adding your details is optional."))
 
-  behave like pageWithRadioItems()
+  behave.like(pageWithRadioItems())
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

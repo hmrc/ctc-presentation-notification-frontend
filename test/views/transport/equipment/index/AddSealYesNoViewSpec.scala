@@ -29,17 +29,17 @@ class AddSealYesNoViewSpec extends YesNoViewBehaviours {
 
   override val prefix: String = "transport.equipment.index.addSealYesNo"
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithSectionCaption("Transport equipment")
+  behave.like(pageWithSectionCaption("Transport equipment"))
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent("p", "You can only add a seal if you are authorised to use customs seals.")
+  behave.like(pageWithContent("p", "You can only add a seal if you are authorised to use customs seals."))
 
-  behave like pageWithRadioItems()
+  behave.like(pageWithRadioItems())
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

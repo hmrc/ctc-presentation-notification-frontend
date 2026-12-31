@@ -27,17 +27,20 @@ class CheckInformationViewSpec extends ViewBehaviours {
 
   override val prefix: String = "checkInformation"
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent(
-    "p",
-    s"Before Customs can release the goods for transit, you need to confirm whether there have been any changes to this declaration since you pre-lodged it."
+  behave.like(
+    pageWithContent(
+      "p",
+      s"Before Customs can release the goods for transit, you need to confirm whether there have been any changes to this declaration since you pre-lodged it."
+    )
   )
-  behave like pageWithContent("p", "Check your answers and confirm if these details are still correct.")
 
-  behave like pageWithLinkAsButton("Continue", "")
+  behave.like(pageWithContent("p", "Check your answers and confirm if these details are still correct."))
+
+  behave.like(pageWithLinkAsButton("Continue", ""))
 }

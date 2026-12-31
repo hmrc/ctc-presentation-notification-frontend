@@ -28,4 +28,5 @@ class AddAnotherTransportMeansPageSpec extends PageBehaviours {
 
     beRemovable[Boolean](AddAnotherTransportMeansPage)
   }
+
 }

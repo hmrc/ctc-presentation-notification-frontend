@@ -42,4 +42,5 @@ case object AddBorderMeansOfTransportYesNoPage extends QuestionPage[Boolean] {
           .remove(BorderActiveListSection)
       case _ => super.cleanup(value, userAnswers)
     }
+
 }

@@ -43,4 +43,5 @@ class AddSealYesNoPageSpec extends PageBehaviours {
       }
     }
   }
+
 }

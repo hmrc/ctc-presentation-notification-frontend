@@ -27,12 +27,12 @@ import java.time.Instant
 import scala.util.{Failure, Success, Try}
 
 final case class UserAnswers(
-  id: String,
-  eoriNumber: EoriNumber,
-  lrn: String,
-  data: JsObject,
-  lastUpdated: Instant,
-  departureData: CC015CType
+    id: String,
+    eoriNumber: EoriNumber,
+    lrn: String,
+    data: JsObject,
+    lastUpdated: Instant,
+    departureData: CC015CType
 ) {
 
   def get[A](page: Gettable[A])(implicit rds: Reads[A]): Option[A] =
@@ -53,7 +53,7 @@ final case class UserAnswers(
 
     get(page) match {
       case Some(`value`) => Success(this)
-      case _             => updatedData flatMap cleanup
+      case _             => updatedData.flatMap(cleanup)
     }
   }
 
@@ -62,19 +62,20 @@ final case class UserAnswers(
     val updatedAnswers = copy(data = updatedData)
     page.cleanup(None, updatedAnswers)
   }
+
 }
 
 object UserAnswers {
   import play.api.libs.functional.syntax._
 
-  implicit def reads(implicit sensitiveFormats: SensitiveFormats): Reads[UserAnswers] = (
-    (__ \ "_id").read[String] and
-      (__ \ "eoriNumber").read[EoriNumber] and
-      (__ \ "lrn").read[String] and
-      (__ \ "data").read[JsObject](sensitiveFormats.jsObjectReads) and
-      (__ \ "lastUpdated").read(MongoJavatimeFormats.instantReads) and
-      (__ \ "departureData").read[CC015CType](sensitiveFormats.cc015cReads)
-  )(UserAnswers.apply)
+  implicit def reads(implicit sensitiveFormats: SensitiveFormats): Reads[UserAnswers] =
+    (__ \ "_id")
+      .read[String]
+      .and((__ \ "eoriNumber").read[EoriNumber])
+      .and((__ \ "lrn").read[String])
+      .and((__ \ "data").read[JsObject](sensitiveFormats.jsObjectReads))
+      .and((__ \ "lastUpdated").read(MongoJavatimeFormats.instantReads))
+      .and((__ \ "departureData").read[CC015CType](sensitiveFormats.cc015cReads))(UserAnswers.apply)
 
   val auditWrites: OWrites[UserAnswers] =
     writes(SensitiveWrites())
@@ -82,17 +83,16 @@ object UserAnswers {
   implicit def writes(implicit sensitiveFormats: SensitiveFormats): OWrites[UserAnswers] =
     writes(SensitiveWrites(sensitiveFormats))
 
-  private def writes(sensitiveWrites: SensitiveWrites): OWrites[UserAnswers] = (
-    (__ \ "_id").write[String] and
-      (__ \ "eoriNumber").write[EoriNumber] and
-      (__ \ "lrn").write[String] and
-      (__ \ "data").write[JsObject](sensitiveWrites.jsObjectWrites) and
-      (__ \ "lastUpdated").write(MongoJavatimeFormats.instantWrites) and
-      (__ \ "departureData").write[CC015CType](sensitiveWrites.cc015cTypeWrites)
-  )(
-    ua => Tuple.fromProductTyped(ua)
-  )
+  private def writes(sensitiveWrites: SensitiveWrites): OWrites[UserAnswers] =
+    (__ \ "_id")
+      .write[String]
+      .and((__ \ "eoriNumber").write[EoriNumber])
+      .and((__ \ "lrn").write[String])
+      .and((__ \ "data").write[JsObject](sensitiveWrites.jsObjectWrites))
+      .and((__ \ "lastUpdated").write(MongoJavatimeFormats.instantWrites))
+      .and((__ \ "departureData").write[CC015CType](sensitiveWrites.cc015cTypeWrites))(ua => Tuple.fromProductTyped(ua))
 
   implicit def format(implicit sensitiveFormats: SensitiveFormats): Format[UserAnswers] =
     Format(reads, writes)
+
 }

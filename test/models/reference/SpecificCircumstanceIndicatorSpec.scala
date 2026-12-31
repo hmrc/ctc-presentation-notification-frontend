@@ -27,63 +27,57 @@ class SpecificCircumstanceIndicatorSpec extends SpecBase with Generators {
 
   "Country" - {
 
-    "must serialise" in {
-      forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-        (code, description) =>
-          val value = SpecificCircumstanceIndicator(code, description)
-          Json.toJson(value) mustEqual
-            Json.parse(s"""
-                          |{
-                          |  "code": "$code",
-                          |  "description": "$description"
-                          |}
-                          |""".stripMargin)
-      }
-    }
-
-    "must deserialise" - {
-      "when reading from reference data" in {
-        implicit val reads: Reads[SpecificCircumstanceIndicator] = SpecificCircumstanceIndicator.reads
-        forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-          (code, description) =>
-            val value = SpecificCircumstanceIndicator(code, description)
-            Json
-              .parse(s"""
-                          |{
-                          |  "key": "$code",
-                          |  "value": "$description"
-                          |}
-                          |""".stripMargin)
-              .as[SpecificCircumstanceIndicator] mustEqual value
-        }
-      }
-
-      "when reading from mongo" in {
-        forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-          (code, description) =>
-            val value = SpecificCircumstanceIndicator(code, description)
-            Json
-              .parse(s"""
+    "must serialise" in
+      forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, description) =>
+        val value = SpecificCircumstanceIndicator(code, description)
+        Json.toJson(value) mustEqual
+          Json.parse(s"""
                         |{
                         |  "code": "$code",
                         |  "description": "$description"
                         |}
                         |""".stripMargin)
-              .as[SpecificCircumstanceIndicator] mustEqual value
+      }
+
+    "must deserialise" - {
+      "when reading from reference data" in {
+        implicit val reads: Reads[SpecificCircumstanceIndicator] = SpecificCircumstanceIndicator.reads
+        forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, description) =>
+          val value = SpecificCircumstanceIndicator(code, description)
+          Json
+            .parse(s"""
+                      |{
+                      |  "key": "$code",
+                      |  "value": "$description"
+                      |}
+                      |""".stripMargin)
+            .as[SpecificCircumstanceIndicator] mustEqual value
         }
       }
+
+      "when reading from mongo" in
+        forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, description) =>
+          val value = SpecificCircumstanceIndicator(code, description)
+          Json
+            .parse(s"""
+                      |{
+                      |  "code": "$code",
+                      |  "description": "$description"
+                      |}
+                      |""".stripMargin)
+            .as[SpecificCircumstanceIndicator] mustEqual value
+        }
     }
 
-    "must format as string" in {
-      forAll(arbitrary[SpecificCircumstanceIndicator]) {
-        value =>
-          value.toString mustEqual s"${value.code} - ${value.description}"
+    "must format as string" in
+      forAll(arbitrary[SpecificCircumstanceIndicator]) { value =>
+        value.toString mustEqual s"${value.code} - ${value.description}"
       }
-    }
 
     "must order" in {
       val value1 = SpecificCircumstanceIndicator("XXX", "Authorised economic operators")
-      val value2 = SpecificCircumstanceIndicator("A20", "Express consignments in the context of exit summary declarations")
+      val value2 =
+        SpecificCircumstanceIndicator("A20", "Express consignments in the context of exit summary declarations")
 
       val values = NonEmptySet.of(value1, value2)
 
@@ -95,4 +89,5 @@ class SpecificCircumstanceIndicatorSpec extends SpecBase with Generators {
       )
     }
   }
+
 }

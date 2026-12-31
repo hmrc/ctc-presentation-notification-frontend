@@ -33,4 +33,5 @@ class HealthEndpointIntegrationSpec extends ItSpecBase {
       response.status mustEqual 200
     }
   }
+
 }

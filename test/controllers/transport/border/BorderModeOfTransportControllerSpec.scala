@@ -41,10 +41,12 @@ class BorderModeOfTransportControllerSpec extends SpecBase with AppWithDefaultMo
 
   private val borderModes: Seq[BorderMode] = Seq(border1, border2)
 
-  private val formProvider                    = new EnumerableFormProvider()
-  private val form                            = formProvider[BorderMode]("transport.border.borderModeOfTransport", borderModes)
-  private val mode                            = NormalMode
-  private lazy val borderModeOfTransportRoute = controllers.transport.border.routes.BorderModeOfTransportController.onPageLoad(departureId, mode).url
+  private val formProvider = new EnumerableFormProvider()
+  private val form         = formProvider[BorderMode]("transport.border.borderModeOfTransport", borderModes)
+  private val mode         = NormalMode
+
+  private lazy val borderModeOfTransportRoute =
+    controllers.transport.border.routes.BorderModeOfTransportController.onPageLoad(departureId, mode).url
 
   private val mockTransportModeCodesService: TransportModeCodesService = mock[TransportModeCodesService]
 
@@ -98,7 +100,7 @@ class BorderModeOfTransportControllerSpec extends SpecBase with AppWithDefaultMo
 
     "must redirect to the next page when valid data is submitted" in {
 
-      when(mockSessionRepository.set(any())) `thenReturn` Future.successful(true)
+      when(mockSessionRepository.set(any())).`thenReturn`(Future.successful(true))
 
       setExistingUserAnswers(emptyUserAnswers)
 
@@ -155,4 +157,5 @@ class BorderModeOfTransportControllerSpec extends SpecBase with AppWithDefaultMo
       redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad().url
     }
   }
+
 }

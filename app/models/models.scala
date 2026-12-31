@@ -35,9 +35,7 @@ package object models {
 
   implicit class RichJsArray(arr: JsArray) {
 
-    def zipWithIndex: List[(JsValue, Index)] = arr.value.toList.zipWithIndex.map(
-      x => (x._1, Index(x._2))
-    )
+    def zipWithIndex: List[(JsValue, Index)] = arr.value.toList.zipWithIndex.map(x => (x._1, Index(x._2)))
 
   }
 
@@ -53,6 +51,7 @@ package object models {
       val transformer = path.json.prune
       jsObject.transform(transformer)
     }
+
   }
 
   implicit class RichOptionalJsArray(arr: Option[JsArray]) {
@@ -60,9 +59,7 @@ package object models {
     def mapWithIndex[T](f: (JsValue, Index) => Option[T]): Seq[T] =
       arr
         .map {
-          _.zipWithIndex.flatMap {
-            case (value, i) => f(value, i)
-          }
+          _.zipWithIndex.flatMap { case (value, i) => f(value, i) }
         }
         .getOrElse(Nil)
 
@@ -96,26 +93,22 @@ package object models {
           Reads
             .optionNoError(Reads.at[JsValue](JsPath(first :: Nil)))
             .reads(oldValue)
-            .flatMap {
-              opt =>
-                opt
-                  .map(JsSuccess(_))
-                  .getOrElse {
-                    second match {
-                      case _: KeyPathNode =>
-                        JsSuccess(Json.obj())
-                      case _: IdxPathNode =>
-                        JsSuccess(Json.arr())
-                      case _: RecursiveSearch =>
-                        JsError("recursive search is not supported")
-                    }
+            .flatMap { opt =>
+              opt
+                .map(JsSuccess(_))
+                .getOrElse {
+                  second match {
+                    case _: KeyPathNode =>
+                      JsSuccess(Json.obj())
+                    case _: IdxPathNode =>
+                      JsSuccess(Json.arr())
+                    case _: RecursiveSearch =>
+                      JsError("recursive search is not supported")
                   }
-                  .flatMap {
-                    _.set(JsPath(second :: rest), value).flatMap {
-                      newValue =>
-                        oldValue.set(JsPath(first :: Nil), newValue)
-                    }
-                  }
+                }
+                .flatMap {
+                  _.set(JsPath(second :: rest), value).flatMap(newValue => oldValue.set(JsPath(first :: Nil), newValue))
+                }
             }
       }
 
@@ -142,7 +135,8 @@ package object models {
 
       valueToRemoveFrom match {
         case valueToRemoveFrom: JsArray if index >= 0 && index < valueToRemoveFrom.value.length =>
-          val updatedJsArray = valueToRemoveFrom.value.slice(0, index) ++ valueToRemoveFrom.value.slice(index + 1, valueToRemoveFrom.value.size)
+          val updatedJsArray = valueToRemoveFrom.value
+            .slice(0, index) ++ valueToRemoveFrom.value.slice(index + 1, valueToRemoveFrom.value.size)
           JsSuccess(JsArray(updatedJsArray))
         case valueToRemoveFrom: JsArray => JsError(s"array index out of bounds: $index, $valueToRemoveFrom")
       }
@@ -164,47 +158,42 @@ package object models {
     // scalastyle:off cyclomatic.complexity
     def remove(path: JsPath): JsResult[JsValue] =
       (path.path, jsValue) match {
-        case (Nil, _)                                                                  => JsError("path cannot be empty")
-        case ((n: KeyPathNode) :: Nil, value: JsObject) if value.keys.contains(n.key)  => JsSuccess(value - n.key)
+        case (Nil, _)                                                                 => JsError("path cannot be empty")
+        case ((n: KeyPathNode) :: Nil, value: JsObject) if value.keys.contains(n.key) => JsSuccess(value - n.key)
         case ((n: KeyPathNode) :: Nil, value: JsObject) if !value.keys.contains(n.key) => JsSuccess(value)
         case ((n: IdxPathNode) :: Nil, value: JsArray)                                 => removeIndexNode(n, value)
-        case ((_: KeyPathNode) :: Nil, _)                                              => JsError(s"cannot remove a key on $jsValue")
+        case ((_: KeyPathNode) :: Nil, _) => JsError(s"cannot remove a key on $jsValue")
         case (first :: second :: rest, oldValue) =>
           Reads
             .optionNoError(Reads.at[JsValue](JsPath(first :: Nil)))
             .reads(oldValue)
-            .flatMap {
-              (opt: Option[JsValue]) =>
-                opt
-                  .map(JsSuccess(_))
-                  .getOrElse {
-                    second match {
-                      case _: KeyPathNode =>
-                        JsSuccess(Json.obj())
-                      case _: IdxPathNode =>
-                        JsSuccess(Json.arr())
-                      case _: RecursiveSearch =>
-                        JsError("recursive search is not supported")
-                    }
+            .flatMap { (opt: Option[JsValue]) =>
+              opt
+                .map(JsSuccess(_))
+                .getOrElse {
+                  second match {
+                    case _: KeyPathNode =>
+                      JsSuccess(Json.obj())
+                    case _: IdxPathNode =>
+                      JsSuccess(Json.arr())
+                    case _: RecursiveSearch =>
+                      JsError("recursive search is not supported")
                   }
-                  .flatMap {
-                    _.remove(JsPath(second :: rest)).flatMap {
-                      newValue =>
-                        oldValue.set(JsPath(first :: Nil), newValue)
-                    }
-                  }
+                }
+                .flatMap {
+                  _.remove(JsPath(second :: rest)).flatMap(newValue => oldValue.set(JsPath(first :: Nil), newValue))
+                }
             }
       }
     // scalastyle:on cyclomatic.complexity
+
   }
 
   implicit class RichString(string: String) {
 
     def removeSpaces(): String =
-      string.foldLeft("") {
-        (acc, c) =>
-          acc + c.toString.trim
-      }
+      string.foldLeft("")((acc, c) => acc + c.toString.trim)
+
   }
 
   implicit class RichSeqT[T](value: Seq[T]) {
@@ -213,6 +202,7 @@ package object models {
       case Nil => None
       case _   => Some(value)
     }
+
   }
 
   implicit class RichCC015CType(value: CC015CType) {
@@ -265,11 +255,11 @@ package object models {
 
     def items: Seq[Item] =
       value.Consignment.HouseConsignment
-        .flatMap(_.ConsignmentItem.map {
-          consignmentItem =>
-            Item(consignmentItem.declarationGoodsItemNumber.toInt, consignmentItem.Commodity.descriptionOfGoods)
+        .flatMap(_.ConsignmentItem.map { consignmentItem =>
+          Item(consignmentItem.declarationGoodsItemNumber.toInt, consignmentItem.Commodity.descriptionOfGoods)
         })
         .sortBy(_.declarationGoodsItemNumber)
+
   }
 
   implicit class RichCC013CType(value: CC013CType) {
@@ -288,6 +278,7 @@ package object models {
       Consignment = value.Consignment,
       attributes = value.attributes
     )
+
   }
 
   implicit class RichTransitOperationType02(value: TransitOperationType02) {
@@ -306,6 +297,7 @@ package object models {
         bindingItinerary = value.bindingItinerary,
         limitDate = value.limitDate
       )
+
   }
 
   implicit class RichGNSSType(value: GNSSType) {
@@ -314,6 +306,7 @@ package object models {
       latitude = value.latitude,
       longitude = value.longitude
     )
+
   }
 
   implicit class RichAddressType06(value: AddressType06) {
@@ -323,6 +316,7 @@ package object models {
       city = value.city,
       postalCode = value.postcode
     )
+
   }
 
   implicit class RichAddressType14(value: AddressType14) {
@@ -332,6 +326,7 @@ package object models {
       city = value.city,
       postalCode = value.postcode
     )
+
   }
 
   implicit def flagToBool(value: Flag): Boolean =
@@ -339,4 +334,5 @@ package object models {
 
   implicit def xmlGregorianCalendarToLocalDate(value: XMLGregorianCalendar): LocalDate =
     value.toGregorianCalendar.toZonedDateTime.toLocalDate
+
 }

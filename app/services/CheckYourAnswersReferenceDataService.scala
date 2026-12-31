@@ -25,12 +25,16 @@ import uk.gov.hmrc.http.HeaderCarrier
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
-class CheckYourAnswersReferenceDataService @Inject() (referenceDataConnector: ReferenceDataConnector)(implicit ec: ExecutionContext) {
+class CheckYourAnswersReferenceDataService @Inject() (referenceDataConnector: ReferenceDataConnector)(
+    implicit ec: ExecutionContext
+) {
 
   def getLocationType(code: String)(implicit hc: HeaderCarrier): Future[LocationType] =
     referenceDataConnector.getTypeOfLocation(code).map(_.resolve())
 
-  def getMeansOfTransportIdentificationType(code: String)(implicit hc: HeaderCarrier): Future[TransportMeansIdentification] =
+  def getMeansOfTransportIdentificationType(code: String)(
+      implicit hc: HeaderCarrier
+  ): Future[TransportMeansIdentification] =
     referenceDataConnector.getMeansOfTransportIdentificationType(code).map(_.resolve())
 
   def getBorderMeansIdentification(code: String)(implicit hc: HeaderCarrier): Future[Identification] =

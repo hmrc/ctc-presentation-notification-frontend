@@ -33,7 +33,11 @@ import services.{CountriesService, CustomsOfficesService, LocationOfGoodsIdentif
 
 import scala.concurrent.Future
 
-class LocationOfGoodsTransformerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class LocationOfGoodsTransformerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val transformer = app.injector.instanceOf[LocationOfGoodsTransformer]
 
@@ -88,31 +92,34 @@ class LocationOfGoodsTransformerSpec extends SpecBase with AppWithDefaultMockFix
             ContactPerson = Some(contactPerson01)
           )
         )
-      ) {
-        locationOfGoods =>
-          val ie015 = basicIe015.copy(
-            Consignment = basicIe015.Consignment.copy(
-              LocationOfGoods = Some(locationOfGoods)
-            )
+      ) { locationOfGoods =>
+        val ie015 = basicIe015.copy(
+          Consignment = basicIe015.Consignment.copy(
+            LocationOfGoods = Some(locationOfGoods)
           )
+        )
 
-          val userAnswers = emptyUserAnswers.copy(departureData = ie015)
+        val userAnswers = emptyUserAnswers.copy(departureData = ie015)
 
-          val result = transformer.transform(Some(locationOfGoods)).apply(userAnswers).futureValue
-          result.get(InferredIdentificationPage).value mustEqual locationOfGoodsIdentification
-          result.get(InferredLocationTypePage).value mustEqual locationType
-          result.get(AuthorisationNumberPage) mustEqual locationOfGoods.authorisationNumber
-          result.getValue(AddIdentifierYesNoPage) mustEqual true
-          result.get(AdditionalIdentifierPage) mustEqual locationOfGoods.additionalIdentifier
-          result.get(UnLocodePage) mustEqual locationOfGoods.UNLocode
-          result.getValue(CustomsOfficeIdentifierPage).id mustEqual customsOfficeType02.referenceNumber
-          result.get(CoordinatesPage).value mustEqual Coordinates(coordinates.latitude, coordinates.longitude)
-          result.get(EoriPage).value mustEqual eoriType02.identificationNumber
-          result.get(AddressPage).value mustEqual DynamicAddress(addressType06.streetAndNumber, addressType06.city, addressType06.postcode)
-          result.getValue(CountryPage) mustEqual country
-          result.getValue(AddContactYesNoPage) mustEqual true
-          result.getValue(NamePage) mustEqual contactPerson01.name
-          result.getValue(PhoneNumberPage) mustEqual contactPerson01.phoneNumber
+        val result = transformer.transform(Some(locationOfGoods)).apply(userAnswers).futureValue
+        result.get(InferredIdentificationPage).value mustEqual locationOfGoodsIdentification
+        result.get(InferredLocationTypePage).value mustEqual locationType
+        result.get(AuthorisationNumberPage) mustEqual locationOfGoods.authorisationNumber
+        result.getValue(AddIdentifierYesNoPage) mustEqual true
+        result.get(AdditionalIdentifierPage) mustEqual locationOfGoods.additionalIdentifier
+        result.get(UnLocodePage) mustEqual locationOfGoods.UNLocode
+        result.getValue(CustomsOfficeIdentifierPage).id mustEqual customsOfficeType02.referenceNumber
+        result.get(CoordinatesPage).value mustEqual Coordinates(coordinates.latitude, coordinates.longitude)
+        result.get(EoriPage).value mustEqual eoriType02.identificationNumber
+        result.get(AddressPage).value mustEqual DynamicAddress(
+          addressType06.streetAndNumber,
+          addressType06.city,
+          addressType06.postcode
+        )
+        result.getValue(CountryPage) mustEqual country
+        result.getValue(AddContactYesNoPage) mustEqual true
+        result.getValue(NamePage) mustEqual contactPerson01.name
+        result.getValue(PhoneNumberPage) mustEqual contactPerson01.phoneNumber
       }
     }
 
@@ -150,33 +157,37 @@ class LocationOfGoodsTransformerSpec extends SpecBase with AppWithDefaultMockFix
             ContactPerson = Some(contactPerson01)
           )
         )
-      ) {
-        locationOfGoods =>
-          val ie015 = basicIe015.copy(
-            Consignment = basicIe015.Consignment.copy(
-              LocationOfGoods = Some(locationOfGoods)
-            )
+      ) { locationOfGoods =>
+        val ie015 = basicIe015.copy(
+          Consignment = basicIe015.Consignment.copy(
+            LocationOfGoods = Some(locationOfGoods)
           )
+        )
 
-          val userAnswers = emptyUserAnswers.copy(departureData = ie015)
+        val userAnswers = emptyUserAnswers.copy(departureData = ie015)
 
-          val result = transformer.transform(Some(locationOfGoods)).apply(userAnswers).futureValue
-          result.getValue(IdentificationPage) mustEqual locationOfGoodsIdentification1
-          result.getValue(LocationTypePage) mustEqual locationType2
-          result.get(AuthorisationNumberPage) mustEqual locationOfGoods.authorisationNumber
-          result.get(AddIdentifierYesNoPage) must not be defined
-          result.get(AdditionalIdentifierPage) mustEqual locationOfGoods.additionalIdentifier
-          result.get(UnLocodePage) mustEqual locationOfGoods.UNLocode
-          result.getValue(CustomsOfficeIdentifierPage).id mustEqual customsOfficeType02.referenceNumber
-          result.get(CoordinatesPage).value mustEqual Coordinates(coordinates.latitude, coordinates.longitude)
-          result.get(EoriPage).value mustEqual eoriType02.identificationNumber
-          result.get(AddressPage).value mustEqual DynamicAddress(addressType06.streetAndNumber, addressType06.city, addressType06.postcode)
-          result.getValue(CountryPage) mustEqual country
-          result.get(AddContactYesNoPage) must not be defined
-          result.getValue(NamePage) mustEqual contactPerson01.name
-          result.getValue(PhoneNumberPage) mustEqual contactPerson01.phoneNumber
+        val result = transformer.transform(Some(locationOfGoods)).apply(userAnswers).futureValue
+        result.getValue(IdentificationPage) mustEqual locationOfGoodsIdentification1
+        result.getValue(LocationTypePage) mustEqual locationType2
+        result.get(AuthorisationNumberPage) mustEqual locationOfGoods.authorisationNumber
+        result.get(AddIdentifierYesNoPage) must not be defined
+        result.get(AdditionalIdentifierPage) mustEqual locationOfGoods.additionalIdentifier
+        result.get(UnLocodePage) mustEqual locationOfGoods.UNLocode
+        result.getValue(CustomsOfficeIdentifierPage).id mustEqual customsOfficeType02.referenceNumber
+        result.get(CoordinatesPage).value mustEqual Coordinates(coordinates.latitude, coordinates.longitude)
+        result.get(EoriPage).value mustEqual eoriType02.identificationNumber
+        result.get(AddressPage).value mustEqual DynamicAddress(
+          addressType06.streetAndNumber,
+          addressType06.city,
+          addressType06.postcode
+        )
+        result.getValue(CountryPage) mustEqual country
+        result.get(AddContactYesNoPage) must not be defined
+        result.getValue(NamePage) mustEqual contactPerson01.name
+        result.getValue(PhoneNumberPage) mustEqual contactPerson01.phoneNumber
       }
     }
 
   }
+
 }

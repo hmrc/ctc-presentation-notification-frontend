@@ -35,4 +35,5 @@ class LoadingLocationFormProvider @Inject() extends Mappings {
           )
         )
     )
+
 }

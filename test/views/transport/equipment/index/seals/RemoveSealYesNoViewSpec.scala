@@ -28,19 +28,21 @@ class RemoveSealYesNoViewSpec extends YesNoViewBehaviours with Generators {
   private val sealIdNumber = nonEmptyString.sample.value
 
   override def applyView(form: Form[Boolean]): HtmlFormat.Appendable =
-    injector.instanceOf[RemoveSealYesNoView].apply(form, departureId, NormalMode, equipmentIndex, sealIndex, sealIdNumber)(fakeRequest, messages)
+    injector
+      .instanceOf[RemoveSealYesNoView]
+      .apply(form, departureId, NormalMode, equipmentIndex, sealIndex, sealIdNumber)(fakeRequest, messages)
 
   override val prefix: String = "transport.equipment.index.seals.transport.equipment.removeSeal"
 
-  behave like pageWithTitle(sealIdNumber)
+  behave.like(pageWithTitle(sealIdNumber))
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithSectionCaption("Transport equipment")
+  behave.like(pageWithSectionCaption("Transport equipment"))
 
-  behave like pageWithHeading(sealIdNumber)
+  behave.like(pageWithHeading(sealIdNumber))
 
-  behave like pageWithRadioItems(args = Seq(sealIdNumber))
+  behave.like(pageWithRadioItems(args = Seq(sealIdNumber)))
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

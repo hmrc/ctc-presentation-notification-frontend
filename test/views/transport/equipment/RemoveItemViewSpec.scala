@@ -29,21 +29,23 @@ class RemoveItemViewSpec extends YesNoViewBehaviours {
   private val item              = Item(1234, "desc")
 
   override def applyView(form: Form[Boolean]): HtmlFormat.Appendable =
-    injector.instanceOf[RemoveItemView].apply(form, departureId, NormalMode, equipmentIndex, itemIndex, item)(fakeRequest, messages)
+    injector
+      .instanceOf[RemoveItemView]
+      .apply(form, departureId, NormalMode, equipmentIndex, itemIndex, item)(fakeRequest, messages)
 
   override val prefix: String = "transport.equipment.removeItem"
 
-  behave like pageWithTitle(equipmentIdNumber)
+  behave.like(pageWithTitle(equipmentIdNumber))
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithSectionCaption("Transport equipment")
+  behave.like(pageWithSectionCaption("Transport equipment"))
 
-  behave like pageWithHeading(equipmentIdNumber)
+  behave.like(pageWithHeading(equipmentIdNumber))
 
-  behave like pageWithInsetText(s"Item ${item.toString}")
+  behave.like(pageWithInsetText(s"Item ${item.toString}"))
 
-  behave like pageWithRadioItems(args = Seq(equipmentIdNumber))
+  behave.like(pageWithRadioItems(args = Seq(equipmentIdNumber)))
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

@@ -50,14 +50,12 @@ class LocationOfGoodsNavigatorSpec extends SpecBase with Generators {
 
       val mode = NormalMode
 
-      "must go from check information page to Check your answers page" in {
-        forAll(arbitrary[UserAnswers]) {
-          answers =>
-            navigator
-              .nextPage(CheckInformationPage, answers, departureId, NormalMode)
-              .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
+      "must go from check information page to Check your answers page" in
+        forAll(arbitrary[UserAnswers]) { answers =>
+          navigator
+            .nextPage(CheckInformationPage, answers, departureId, NormalMode)
+            .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
         }
-      }
 
       "must go from LocationTypePage to IdentificationPage" - {
 
@@ -80,15 +78,12 @@ class LocationOfGoodsNavigatorSpec extends SpecBase with Generators {
         }
       }
 
-      "must go from CountryPage to AddressPage" in {
-        forAll(arbitrary[UserAnswers]) {
-          answers =>
-            navigator
-              .nextPage(pages.locationOfGoods.CountryPage, answers, departureId, mode)
-              .mustEqual(controllers.locationOfGoods.routes.AddressController.onPageLoad(departureId, mode))
+      "must go from CountryPage to AddressPage" in
+        forAll(arbitrary[UserAnswers]) { answers =>
+          navigator
+            .nextPage(pages.locationOfGoods.CountryPage, answers, departureId, mode)
+            .mustEqual(controllers.locationOfGoods.routes.AddressController.onPageLoad(departureId, mode))
         }
-
-      }
 
       "must go from IdentificationPage to next page" - {
         "when AuthorisationNumberIdentifier" - {
@@ -114,12 +109,15 @@ class LocationOfGoodsNavigatorSpec extends SpecBase with Generators {
         }
 
         "when CustomsOfficeIdentifier" in {
-          val value: LocationOfGoodsIdentification = LocationOfGoodsIdentification(CustomsOfficeIdentifier, "identifier")
+          val value: LocationOfGoodsIdentification =
+            LocationOfGoodsIdentification(CustomsOfficeIdentifier, "identifier")
 
           val userAnswers = emptyUserAnswers.setValue(IdentificationPage, value)
           navigator
             .nextPage(IdentificationPage, userAnswers, departureId, mode)
-            .mustEqual(controllers.locationOfGoods.routes.CustomsOfficeIdentifierController.onPageLoad(departureId, mode))
+            .mustEqual(
+              controllers.locationOfGoods.routes.CustomsOfficeIdentifierController.onPageLoad(departureId, mode)
+            )
         }
 
         "when EoriNumberIdentifier" in {
@@ -159,8 +157,9 @@ class LocationOfGoodsNavigatorSpec extends SpecBase with Generators {
         }
 
         "when unknown identifier" in {
-          val UnknownIdentifier                    = "J"
-          val value: LocationOfGoodsIdentification = LocationOfGoodsIdentification(UnknownIdentifier, "unknownIdentifier")
+          val UnknownIdentifier = "J"
+          val value: LocationOfGoodsIdentification =
+            LocationOfGoodsIdentification(UnknownIdentifier, "unknownIdentifier")
 
           val userAnswers = emptyUserAnswers.setValue(IdentificationPage, value)
           navigator
@@ -196,104 +195,94 @@ class LocationOfGoodsNavigatorSpec extends SpecBase with Generators {
           .mustEqual(controllers.locationOfGoods.routes.LocationTypeController.onPageLoad(departureId, mode))
       }
 
-      "must go from EORI Page to Add Additional Identifier Yes No page" in {
-
-        forAll(arbitrary[UserAnswers]) {
-          answers =>
-            navigator
-              .nextPage(EoriPage, answers, departureId, NormalMode)
-              .mustEqual(controllers.locationOfGoods.routes.AddIdentifierYesNoController.onPageLoad(departureId, NormalMode))
+      "must go from EORI Page to Add Additional Identifier Yes No page" in
+        forAll(arbitrary[UserAnswers]) { answers =>
+          navigator
+            .nextPage(EoriPage, answers, departureId, NormalMode)
+            .mustEqual(
+              controllers.locationOfGoods.routes.AddIdentifierYesNoController.onPageLoad(departureId, NormalMode)
+            )
         }
-      }
 
-      "must go from Authorisation Number Page to Add Additional Identifier Yes No page" in {
-
-        forAll(arbitrary[UserAnswers]) {
-          answers =>
-            navigator
-              .nextPage(AuthorisationNumberPage, answers, departureId, NormalMode)
-              .mustEqual(controllers.locationOfGoods.routes.AddIdentifierYesNoController.onPageLoad(departureId, NormalMode))
+      "must go from Authorisation Number Page to Add Additional Identifier Yes No page" in
+        forAll(arbitrary[UserAnswers]) { answers =>
+          navigator
+            .nextPage(AuthorisationNumberPage, answers, departureId, NormalMode)
+            .mustEqual(
+              controllers.locationOfGoods.routes.AddIdentifierYesNoController.onPageLoad(departureId, NormalMode)
+            )
         }
-      }
 
-      "must go from Add AdditionalIdentifierYesNo page to AdditionalIdentifier page when user selects Yes" in {
-        forAll(arbitrary[UserAnswers]) {
-          answers =>
-            val updatedAnswers = answers
-              .setValue(AddIdentifierYesNoPage, true)
-            navigator
-              .nextPage(AddIdentifierYesNoPage, updatedAnswers, departureId, NormalMode)
-              .mustEqual(controllers.locationOfGoods.routes.AdditionalIdentifierController.onPageLoad(departureId, NormalMode))
+      "must go from Add AdditionalIdentifierYesNo page to AdditionalIdentifier page when user selects Yes" in
+        forAll(arbitrary[UserAnswers]) { answers =>
+          val updatedAnswers = answers
+            .setValue(AddIdentifierYesNoPage, true)
+          navigator
+            .nextPage(AddIdentifierYesNoPage, updatedAnswers, departureId, NormalMode)
+            .mustEqual(
+              controllers.locationOfGoods.routes.AdditionalIdentifierController.onPageLoad(departureId, NormalMode)
+            )
         }
-      }
 
-      "must go from AddIdentifierYesNoPage to tech difficulties when AddIdentifierYesNoPage does not exist" in {
+      "must go from AddIdentifierYesNoPage to tech difficulties when AddIdentifierYesNoPage does not exist" in
         navigator
           .nextPage(AddIdentifierYesNoPage, emptyUserAnswers, departureId, mode)
           .mustEqual(controllers.routes.ErrorController.technicalDifficulties())
-      }
 
-      "must go from Add AdditionalIdentifierYesNo page to AddContactYesNo page when user selects No" in {
-        forAll(arbitrary[UserAnswers]) {
-          answers =>
-            val updatedAnswers = answers
-              .setValue(AddIdentifierYesNoPage, false)
-            navigator
-              .nextPage(AddIdentifierYesNoPage, updatedAnswers, departureId, NormalMode)
-              .mustEqual(controllers.locationOfGoods.routes.AddContactYesNoController.onPageLoad(departureId, NormalMode))
+      "must go from Add AdditionalIdentifierYesNo page to AddContactYesNo page when user selects No" in
+        forAll(arbitrary[UserAnswers]) { answers =>
+          val updatedAnswers = answers
+            .setValue(AddIdentifierYesNoPage, false)
+          navigator
+            .nextPage(AddIdentifierYesNoPage, updatedAnswers, departureId, NormalMode)
+            .mustEqual(controllers.locationOfGoods.routes.AddContactYesNoController.onPageLoad(departureId, NormalMode))
         }
-      }
 
-      "must go to AddContact next page" - {
+      "must go to AddContact next page" -
         Seq[Page](
           AdditionalIdentifierPage,
           CoordinatesPage,
           UnLocodePage,
           AddressPage
-        ) foreach (
-          page =>
-            s"when page is $page" in {
-              forAll(arbitrary[UserAnswers]) {
-                answers =>
-                  navigator
-                    .nextPage(page, answers, departureId, NormalMode)
-                    .mustEqual(controllers.locationOfGoods.routes.AddContactYesNoController.onPageLoad(departureId, NormalMode))
-              }
+        ).foreach(page =>
+          s"when page is $page" in
+            forAll(arbitrary[UserAnswers]) { answers =>
+              navigator
+                .nextPage(page, answers, departureId, NormalMode)
+                .mustEqual(
+                  controllers.locationOfGoods.routes.AddContactYesNoController.onPageLoad(departureId, NormalMode)
+                )
             }
         )
-      }
 
-      "must go from Add AddContactYesNo page to ContactName page when user selects Yes" in {
-        forAll(arbitrary[UserAnswers]) {
-          answers =>
-            val updatedAnswers = answers
-              .setValue(AddContactYesNoPage, true)
-            navigator
-              .nextPage(AddContactYesNoPage, updatedAnswers, departureId, NormalMode)
-              .mustEqual(controllers.locationOfGoods.contact.routes.NameController.onPageLoad(departureId, NormalMode))
+      "must go from Add AddContactYesNo page to ContactName page when user selects Yes" in
+        forAll(arbitrary[UserAnswers]) { answers =>
+          val updatedAnswers = answers
+            .setValue(AddContactYesNoPage, true)
+          navigator
+            .nextPage(AddContactYesNoPage, updatedAnswers, departureId, NormalMode)
+            .mustEqual(controllers.locationOfGoods.contact.routes.NameController.onPageLoad(departureId, NormalMode))
         }
-      }
 
-      "must go from AddContactYesNoPage to tech difficulties when AddContactYesNoPage does not exist" in {
+      "must go from AddContactYesNoPage to tech difficulties when AddContactYesNoPage does not exist" in
         navigator
           .nextPage(AddContactYesNoPage, emptyUserAnswers, departureId, mode)
           .mustEqual(controllers.routes.ErrorController.technicalDifficulties())
-      }
 
-      "must go from Add AddContactYesNo page to AddUnLocode page when user selects No and POL does not exist" in {
-        forAll(arbitrary[UserAnswers]) {
-          answers =>
-            val updatedAnswers = answers
-              .setValue(AddContactYesNoPage, false)
-              .copy(departureData = answers.departureData.copy(Consignment = answers.departureData.Consignment.copy(PlaceOfLoading = None)))
+      "must go from Add AddContactYesNo page to AddUnLocode page when user selects No and POL does not exist" in
+        forAll(arbitrary[UserAnswers]) { answers =>
+          val updatedAnswers = answers
+            .setValue(AddContactYesNoPage, false)
+            .copy(departureData =
+              answers.departureData.copy(Consignment = answers.departureData.Consignment.copy(PlaceOfLoading = None))
+            )
 
-            navigator
-              .nextPage(AddContactYesNoPage, updatedAnswers, departureId, NormalMode)
-              .mustEqual(AddUnLocodePage.route(answers, departureId, mode).value)
+          navigator
+            .nextPage(AddContactYesNoPage, updatedAnswers, departureId, NormalMode)
+            .mustEqual(AddUnLocodePage.route(answers, departureId, mode).value)
         }
-      }
 
-      "must go from Add AddContactYesNo page to ContainerIndicatorPage page when user selects No and POL & limit date exists and Container Indicator does not exist" in {
+      "must go from Add AddContactYesNo page to ContainerIndicatorPage page when user selects No and POL & limit date exists and Container Indicator does not exist" in
         forAll(arbitrary[UserAnswers], arbitrary[PlaceOfLoadingType], arbitrary[XMLGregorianCalendar]) {
           (answers, placeOfLoading, limitDate) =>
             val updatedAnswers = answers
@@ -312,46 +301,50 @@ class LocationOfGoodsNavigatorSpec extends SpecBase with Generators {
               .nextPage(AddContactYesNoPage, updatedAnswers, departureId, NormalMode)
               .mustEqual(ContainerIndicatorPage.route(answers, departureId, mode).value)
         }
-      }
 
-      "must go from Add AddContactYesNo page to CYA page when user selects no, Security is NoSecurityDetails, Add contact is false, Container Indicator is true" in {
-        forAll(arbitrary[UserAnswers], arbitrary[LocationOfGoodsType04], arbitrary[PlaceOfLoadingType], arbitrary[XMLGregorianCalendar]) {
-          (answers, locationOfGoods, placeOfLoading, limitDate) =>
-            val updatedAnswers = answers
-              .setValue(AddContactYesNoPage, false)
-              .copy(departureData =
-                answers.departureData.copy(
-                  TransitOperation = answers.departureData.TransitOperation.copy(
-                    security = NoSecurityDetails,
-                    limitDate = Some(limitDate)
-                  ),
-                  Consignment = answers.departureData.Consignment.copy(
-                    LocationOfGoods = Some(locationOfGoods),
-                    PlaceOfLoading = Some(placeOfLoading),
-                    containerIndicator = Some(Number1)
-                  )
+      "must go from Add AddContactYesNo page to CYA page when user selects no, Security is NoSecurityDetails, Add contact is false, Container Indicator is true" in
+        forAll(
+          arbitrary[UserAnswers],
+          arbitrary[LocationOfGoodsType04],
+          arbitrary[PlaceOfLoadingType],
+          arbitrary[XMLGregorianCalendar]
+        ) { (answers, locationOfGoods, placeOfLoading, limitDate) =>
+          val updatedAnswers = answers
+            .setValue(AddContactYesNoPage, false)
+            .copy(departureData =
+              answers.departureData.copy(
+                TransitOperation = answers.departureData.TransitOperation.copy(
+                  security = NoSecurityDetails,
+                  limitDate = Some(limitDate)
+                ),
+                Consignment = answers.departureData.Consignment.copy(
+                  LocationOfGoods = Some(locationOfGoods),
+                  PlaceOfLoading = Some(placeOfLoading),
+                  containerIndicator = Some(Number1)
                 )
               )
+            )
 
-            navigator
-              .nextPage(AddContactYesNoPage, updatedAnswers, departureId, NormalMode)
-              .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
+          navigator
+            .nextPage(AddContactYesNoPage, updatedAnswers, departureId, NormalMode)
+            .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
         }
-      }
 
-      "must go from ContactName page to Contact phone number page" in {
-        forAll(arbitrary[UserAnswers]) {
-          answers =>
-            navigator
-              .nextPage(NamePage, answers, departureId, NormalMode)
-              .mustEqual(controllers.locationOfGoods.contact.routes.PhoneNumberController.onPageLoad(departureId, NormalMode))
+      "must go from ContactName page to Contact phone number page" in
+        forAll(arbitrary[UserAnswers]) { answers =>
+          navigator
+            .nextPage(NamePage, answers, departureId, NormalMode)
+            .mustEqual(
+              controllers.locationOfGoods.contact.routes.PhoneNumberController.onPageLoad(departureId, NormalMode)
+            )
         }
-      }
 
       "must go from CustomsOfficeIdentifierPage to AddUnLocodePage when place of loading is not present" in {
 
-        val answers     = emptyUserAnswers
-        val userAnswers = answers.copy(departureData = answers.departureData.copy(Consignment = answers.departureData.Consignment.copy(PlaceOfLoading = None)))
+        val answers = emptyUserAnswers
+        val userAnswers = answers.copy(departureData =
+          answers.departureData.copy(Consignment = answers.departureData.Consignment.copy(PlaceOfLoading = None))
+        )
 
         navigator
           .nextPage(CustomsOfficeIdentifierPage, userAnswers, departureId, mode)
@@ -361,7 +354,11 @@ class LocationOfGoodsNavigatorSpec extends SpecBase with Generators {
       "must go from AddContactYesNoPage to AddUnLocodePage when 'addContact' is false and place of loading is not present" in {
         val userAnswers = emptyUserAnswers.setValue(AddContactYesNoPage, false)
         val userAnswersEmptyPOL =
-          userAnswers.copy(departureData = userAnswers.departureData.copy(Consignment = userAnswers.departureData.Consignment.copy(PlaceOfLoading = None)))
+          userAnswers.copy(departureData =
+            userAnswers.departureData.copy(Consignment =
+              userAnswers.departureData.Consignment.copy(PlaceOfLoading = None)
+            )
+          )
 
         navigator
           .nextPage(AddContactYesNoPage, userAnswersEmptyPOL, departureId, mode)
@@ -373,14 +370,18 @@ class LocationOfGoodsNavigatorSpec extends SpecBase with Generators {
         val identifier: LocationOfGoodsIdentification = LocationOfGoodsIdentification(UnlocodeIdentifier, "identifier")
         val userAnswers                               = emptyUserAnswers.setValue(IdentificationPage, identifier)
         val userAnswersEmptyPOL =
-          userAnswers.copy(departureData = userAnswers.departureData.copy(Consignment = userAnswers.departureData.Consignment.copy(PlaceOfLoading = None)))
+          userAnswers.copy(departureData =
+            userAnswers.departureData.copy(Consignment =
+              userAnswers.departureData.Consignment.copy(PlaceOfLoading = None)
+            )
+          )
 
         navigator
           .nextPage(PhoneNumberPage, userAnswersEmptyPOL, departureId, mode)
           .mustEqual(AddUnLocodePage.route(userAnswersEmptyPOL, departureId, mode).value)
       }
 
-      "must go from Add PhoneNumberPage page to ContainerIndicatorPage page when user selects No and POL & limit date exists and Container Indicator does not exist" in {
+      "must go from Add PhoneNumberPage page to ContainerIndicatorPage page when user selects No and POL & limit date exists and Container Indicator does not exist" in
         forAll(arbitrary[UserAnswers], arbitrary[PlaceOfLoadingType], arbitrary[XMLGregorianCalendar]) {
           (answers, placeOfLoading, limitDate) =>
             val updatedAnswers = answers
@@ -400,70 +401,65 @@ class LocationOfGoodsNavigatorSpec extends SpecBase with Generators {
               .nextPage(PhoneNumberPage, updatedAnswers, departureId, NormalMode)
               .mustEqual(ContainerIndicatorPage.route(answers, departureId, mode).value)
         }
-      }
 
-      "must go from CustomsOfficeIdentifierPage to LimitDatePage when place of loading is present and limit date does not exist and is simplified" in {
-        forAll(arbitrary[UserAnswers], arbitrary[PlaceOfLoadingType]) {
-          (answers, placeOfLoading) =>
-            val updatedAnswers = answers
-              .copy(departureData =
-                answers.departureData.copy(
-                  TransitOperation = answers.departureData.TransitOperation.copy(limitDate = None),
-                  Authorisation = Seq(AuthorisationType02(1, ACR, "1234")),
-                  Consignment = answers.departureData.Consignment.copy(
-                    PlaceOfLoading = Some(placeOfLoading)
-                  )
+      "must go from CustomsOfficeIdentifierPage to LimitDatePage when place of loading is present and limit date does not exist and is simplified" in
+        forAll(arbitrary[UserAnswers], arbitrary[PlaceOfLoadingType]) { (answers, placeOfLoading) =>
+          val updatedAnswers = answers
+            .copy(departureData =
+              answers.departureData.copy(
+                TransitOperation = answers.departureData.TransitOperation.copy(limitDate = None),
+                Authorisation = Seq(AuthorisationType02(1, ACR, "1234")),
+                Consignment = answers.departureData.Consignment.copy(
+                  PlaceOfLoading = Some(placeOfLoading)
                 )
               )
-            navigator
-              .nextPage(CustomsOfficeIdentifierPage, updatedAnswers, departureId, mode)
-              .mustEqual(LimitDatePage.route(updatedAnswers, departureId, mode).value)
+            )
+          navigator
+            .nextPage(CustomsOfficeIdentifierPage, updatedAnswers, departureId, mode)
+            .mustEqual(LimitDatePage.route(updatedAnswers, departureId, mode).value)
         }
-      }
 
-      "must go from AddContactYesNoPage to LimitDatePage when 'addContact' is false and place of loading is present and limit date does not exist and is simplified" in {
-        forAll(arbitrary[UserAnswers], arbitrary[PlaceOfLoadingType]) {
-          (answers, placeOfLoading) =>
-            val updatedAnswers = answers
-              .setValue(AddContactYesNoPage, false)
-              .copy(departureData =
-                answers.departureData.copy(
-                  TransitOperation = answers.departureData.TransitOperation.copy(limitDate = None),
-                  Authorisation = Seq(AuthorisationType02(1, ACR, "1234")),
-                  Consignment = answers.departureData.Consignment.copy(
-                    PlaceOfLoading = Some(placeOfLoading)
-                  )
+      "must go from AddContactYesNoPage to LimitDatePage when 'addContact' is false and place of loading is present and limit date does not exist and is simplified" in
+        forAll(arbitrary[UserAnswers], arbitrary[PlaceOfLoadingType]) { (answers, placeOfLoading) =>
+          val updatedAnswers = answers
+            .setValue(AddContactYesNoPage, false)
+            .copy(departureData =
+              answers.departureData.copy(
+                TransitOperation = answers.departureData.TransitOperation.copy(limitDate = None),
+                Authorisation = Seq(AuthorisationType02(1, ACR, "1234")),
+                Consignment = answers.departureData.Consignment.copy(
+                  PlaceOfLoading = Some(placeOfLoading)
                 )
               )
-            navigator
-              .nextPage(AddContactYesNoPage, updatedAnswers, departureId, mode)
-              .mustEqual(LimitDatePage.route(updatedAnswers, departureId, mode).value)
+            )
+          navigator
+            .nextPage(AddContactYesNoPage, updatedAnswers, departureId, mode)
+            .mustEqual(LimitDatePage.route(updatedAnswers, departureId, mode).value)
         }
-      }
 
-      "must go from PhoneNumberPage to LimitDatePage when place of loading is present and limit date does not exist and is simplified" in {
-        forAll(arbitrary[UserAnswers], arbitrary[PlaceOfLoadingType]) {
-          (answers, placeOfLoading) =>
-            val updatedAnswers = answers
-              .copy(departureData =
-                answers.departureData.copy(
-                  TransitOperation = answers.departureData.TransitOperation.copy(limitDate = None),
-                  Authorisation = Seq(AuthorisationType02(1, ACR, "1234")),
-                  Consignment = answers.departureData.Consignment.copy(
-                    PlaceOfLoading = Some(placeOfLoading)
-                  )
+      "must go from PhoneNumberPage to LimitDatePage when place of loading is present and limit date does not exist and is simplified" in
+        forAll(arbitrary[UserAnswers], arbitrary[PlaceOfLoadingType]) { (answers, placeOfLoading) =>
+          val updatedAnswers = answers
+            .copy(departureData =
+              answers.departureData.copy(
+                TransitOperation = answers.departureData.TransitOperation.copy(limitDate = None),
+                Authorisation = Seq(AuthorisationType02(1, ACR, "1234")),
+                Consignment = answers.departureData.Consignment.copy(
+                  PlaceOfLoading = Some(placeOfLoading)
                 )
               )
-            navigator
-              .nextPage(PhoneNumberPage, updatedAnswers, departureId, mode)
-              .mustEqual(LimitDatePage.route(updatedAnswers, departureId, mode).value)
+            )
+          navigator
+            .nextPage(PhoneNumberPage, updatedAnswers, departureId, mode)
+            .mustEqual(LimitDatePage.route(updatedAnswers, departureId, mode).value)
         }
-      }
 
       "must go from LimitDatePage to ContainerIndicatorPage when container indicator is empty" in {
         val userAnswers = emptyUserAnswers.setValue(CountryPage, arbitraryCountry.arbitrary.sample.value)
         val userAnswersUpdated = userAnswers.copy(
-          departureData = userAnswers.departureData.copy(Consignment = userAnswers.departureData.Consignment.copy(containerIndicator = None))
+          departureData = userAnswers.departureData.copy(Consignment =
+            userAnswers.departureData.Consignment.copy(containerIndicator = None)
+          )
         )
 
         navigator
@@ -490,7 +486,8 @@ class LocationOfGoodsNavigatorSpec extends SpecBase with Generators {
         val userAnswers = emptyUserAnswers.setValue(CountryPage, arbitraryCountry.arbitrary.sample.value)
         val userAnswersUpdated = userAnswers
           .copy(
-            departureData = userAnswers.departureData.copy(Consignment = userAnswers.departureData.Consignment.copy(containerIndicator = Some(Number1)))
+            departureData = userAnswers.departureData
+              .copy(Consignment = userAnswers.departureData.Consignment.copy(containerIndicator = Some(Number1)))
           )
           .setValue(LimitDatePage, LocalDate.now())
           .setValue(ContainerIndicatorPage, true)
@@ -507,7 +504,8 @@ class LocationOfGoodsNavigatorSpec extends SpecBase with Generators {
           val userAnswersUpdated = userAnswers
             .copy(
               departureData = userAnswers.departureData.copy(
-                TransitOperation = userAnswers.departureData.TransitOperation.copy(limitDate = None, security = NoSecurityDetails),
+                TransitOperation =
+                  userAnswers.departureData.TransitOperation.copy(limitDate = None, security = NoSecurityDetails),
                 Consignment = userAnswers.departureData.Consignment.copy(containerIndicator = Some(Number1))
               )
             )
@@ -523,221 +521,219 @@ class LocationOfGoodsNavigatorSpec extends SpecBase with Generators {
         "when user selects No and POL & limit date exists and Container Indicator exists" +
         "and security is '0'" +
         "and active border means is present" +
-        "and container indicator is '1'" in {
-          forAll(arbitrary[UserAnswers], arbitrary[PlaceOfLoadingType], arbitrary[XMLGregorianCalendar]) {
-            (answers, placeOfLoading, limitDate) =>
-              val updatedAnswers = answers
-                .setValue(AddContactYesNoPage, false)
-                .copy(departureData =
-                  answers.departureData.copy(
-                    TransitOperation = answers.departureData.TransitOperation.copy(
-                      security = NoSecurityDetails,
-                      limitDate = Some(limitDate)
-                    ),
-                    Consignment = answers.departureData.Consignment.copy(
-                      containerIndicator = Some(Number1),
-                      PlaceOfLoading = Some(placeOfLoading)
-                    )
+        "and container indicator is '1'" in
+        forAll(arbitrary[UserAnswers], arbitrary[PlaceOfLoadingType], arbitrary[XMLGregorianCalendar]) {
+          (answers, placeOfLoading, limitDate) =>
+            val updatedAnswers = answers
+              .setValue(AddContactYesNoPage, false)
+              .copy(departureData =
+                answers.departureData.copy(
+                  TransitOperation = answers.departureData.TransitOperation.copy(
+                    security = NoSecurityDetails,
+                    limitDate = Some(limitDate)
+                  ),
+                  Consignment = answers.departureData.Consignment.copy(
+                    containerIndicator = Some(Number1),
+                    PlaceOfLoading = Some(placeOfLoading)
                   )
                 )
-              navigator
-                .nextPage(PhoneNumberPage, updatedAnswers, departureId, NormalMode)
-                .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
-          }
+              )
+            navigator
+              .nextPage(PhoneNumberPage, updatedAnswers, departureId, NormalMode)
+              .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
         }
       "must go from Add PhoneNumberPage page to AddTransportEquipmentYesNoPage " +
         "when user selects No" +
         "and POL & limit date exists" +
         "and security is '0'" +
         "and active border means is present" +
-        "and container indicator is '0'" in {
-
-          forAll(arbitrary[UserAnswers], arbitrary[PlaceOfLoadingType], arbitrary[XMLGregorianCalendar]) {
-            (answers, placeOfLoading, limitDate) =>
-              val updatedAnswers = answers
-                .setValue(AddContactYesNoPage, false)
-                .copy(departureData =
-                  answers.departureData.copy(
-                    TransitOperation = answers.departureData.TransitOperation.copy(
-                      security = NoSecurityDetails,
-                      limitDate = Some(limitDate)
-                    ),
-                    Consignment = answers.departureData.Consignment.copy(
-                      containerIndicator = Some(Number0),
-                      PlaceOfLoading = Some(placeOfLoading)
-                    )
+        "and container indicator is '0'" in
+        forAll(arbitrary[UserAnswers], arbitrary[PlaceOfLoadingType], arbitrary[XMLGregorianCalendar]) {
+          (answers, placeOfLoading, limitDate) =>
+            val updatedAnswers = answers
+              .setValue(AddContactYesNoPage, false)
+              .copy(departureData =
+                answers.departureData.copy(
+                  TransitOperation = answers.departureData.TransitOperation.copy(
+                    security = NoSecurityDetails,
+                    limitDate = Some(limitDate)
+                  ),
+                  Consignment = answers.departureData.Consignment.copy(
+                    containerIndicator = Some(Number0),
+                    PlaceOfLoading = Some(placeOfLoading)
                   )
                 )
-              navigator
-                .nextPage(PhoneNumberPage, updatedAnswers, departureId, NormalMode)
-                .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
-          }
+              )
+            navigator
+              .nextPage(PhoneNumberPage, updatedAnswers, departureId, NormalMode)
+              .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
         }
 
       "must go from MoreInformationPage to ContainerIdentificationNumberPage " +
         "when user hits 'Continue', " +
         "consignment contains LocationOfGoods, " +
         "Security is NoSecurityDetails, " +
-        "Container Indicator is true" in {
-          forAll(arbitrary[UserAnswers], arbitrary[LocationOfGoodsType04], arbitrary[PlaceOfLoadingType], arbitrary[XMLGregorianCalendar]) {
-            (answers, locationOfGoods, placeOfLoading, limitDate) =>
-              val updatedAnswers = answers
-                .copy(departureData =
-                  answers.departureData.copy(
-                    TransitOperation = answers.departureData.TransitOperation.copy(
-                      security = NoSecurityDetails,
-                      limitDate = Some(limitDate)
-                    ),
-                    Consignment = answers.departureData.Consignment.copy(
-                      LocationOfGoods = Some(locationOfGoods),
-                      containerIndicator = Some(Number1),
-                      PlaceOfLoading = Some(placeOfLoading)
-                    )
-                  )
+        "Container Indicator is true" in
+        forAll(
+          arbitrary[UserAnswers],
+          arbitrary[LocationOfGoodsType04],
+          arbitrary[PlaceOfLoadingType],
+          arbitrary[XMLGregorianCalendar]
+        ) { (answers, locationOfGoods, placeOfLoading, limitDate) =>
+          val updatedAnswers = answers
+            .copy(departureData =
+              answers.departureData.copy(
+                TransitOperation = answers.departureData.TransitOperation.copy(
+                  security = NoSecurityDetails,
+                  limitDate = Some(limitDate)
+                ),
+                Consignment = answers.departureData.Consignment.copy(
+                  LocationOfGoods = Some(locationOfGoods),
+                  containerIndicator = Some(Number1),
+                  PlaceOfLoading = Some(placeOfLoading)
                 )
+              )
+            )
 
-              navigator
-                .nextPage(MoreInformationPage, updatedAnswers, departureId, NormalMode)
-                .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
-          }
+          navigator
+            .nextPage(MoreInformationPage, updatedAnswers, departureId, NormalMode)
+            .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
         }
 
       "must go from CustomsOfficeIdentifierPage to Check Your Answers when: " +
         "Place of loading is present AND container indicator is NOT captured in IE170 AND " +
-        "is NOT C521 AND container indicator is present (in 13/15) AND security is 0 AND Mode of transport is 5" in {
-
-          forAll(arbitrary[UserAnswers], arbitrary[LocationOfGoodsType04], arbitrary[PlaceOfLoadingType]) {
-            (answers, locationOfGoods, placeOfLoading) =>
-              val updatedAnswers = answers
-                .setValue(ContainerIndicatorPage, None)
-                .setValue(BorderModeOfTransportPage, BorderMode(Mail, "description"))
-                .copy(departureData =
-                  answers.departureData.copy(
-                    Authorisation = Seq(AuthorisationType02(1, SSE, "")),
-                    TransitOperation = answers.departureData.TransitOperation.copy(security = NoSecurityDetails),
-                    Consignment = answers.departureData.Consignment.copy(
-                      LocationOfGoods = Some(locationOfGoods),
-                      PlaceOfLoading = Some(placeOfLoading),
-                      containerIndicator = Some(Number1)
-                    )
+        "is NOT C521 AND container indicator is present (in 13/15) AND security is 0 AND Mode of transport is 5" in
+        forAll(arbitrary[UserAnswers], arbitrary[LocationOfGoodsType04], arbitrary[PlaceOfLoadingType]) {
+          (answers, locationOfGoods, placeOfLoading) =>
+            val updatedAnswers = answers
+              .setValue(ContainerIndicatorPage, None)
+              .setValue(BorderModeOfTransportPage, BorderMode(Mail, "description"))
+              .copy(departureData =
+                answers.departureData.copy(
+                  Authorisation = Seq(AuthorisationType02(1, SSE, "")),
+                  TransitOperation = answers.departureData.TransitOperation.copy(security = NoSecurityDetails),
+                  Consignment = answers.departureData.Consignment.copy(
+                    LocationOfGoods = Some(locationOfGoods),
+                    PlaceOfLoading = Some(placeOfLoading),
+                    containerIndicator = Some(Number1)
                   )
                 )
+              )
 
-              navigator
-                .nextPage(CustomsOfficeIdentifierPage, updatedAnswers, departureId, NormalMode)
-                .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
-          }
+            navigator
+              .nextPage(CustomsOfficeIdentifierPage, updatedAnswers, departureId, NormalMode)
+              .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
         }
 
       "must go from CustomsOfficeIdentifierPage to Check Your Answers when: " +
         "Place of loading is present AND container indicator is NOT captured in IE170 AND " +
-        "is NOT C521 AND container indicator is present (in 13/15) AND security is 0 AND Mode of transport is 4 AND transport means is present" in {
-
-          forAll(arbitrary[UserAnswers], arbitrary[LocationOfGoodsType04], arbitrary[PlaceOfLoadingType]) {
-            (answers, locationOfGoods, placeOfLoading) =>
-              val updatedAnswers = answers
-                .setValue(ContainerIndicatorPage, None)
-                .setValue(BorderModeOfTransportPage, BorderMode(Air, "description"))
-                .copy(departureData =
-                  answers.departureData.copy(
-                    Authorisation = Seq(AuthorisationType02(1, SSE, "")),
-                    TransitOperation = answers.departureData.TransitOperation.copy(security = NoSecurityDetails),
-                    Consignment = answers.departureData.Consignment.copy(
-                      LocationOfGoods = Some(locationOfGoods),
-                      PlaceOfLoading = Some(placeOfLoading),
-                      containerIndicator = Some(Number1)
-                    )
+        "is NOT C521 AND container indicator is present (in 13/15) AND security is 0 AND Mode of transport is 4 AND transport means is present" in
+        forAll(arbitrary[UserAnswers], arbitrary[LocationOfGoodsType04], arbitrary[PlaceOfLoadingType]) {
+          (answers, locationOfGoods, placeOfLoading) =>
+            val updatedAnswers = answers
+              .setValue(ContainerIndicatorPage, None)
+              .setValue(BorderModeOfTransportPage, BorderMode(Air, "description"))
+              .copy(departureData =
+                answers.departureData.copy(
+                  Authorisation = Seq(AuthorisationType02(1, SSE, "")),
+                  TransitOperation = answers.departureData.TransitOperation.copy(security = NoSecurityDetails),
+                  Consignment = answers.departureData.Consignment.copy(
+                    LocationOfGoods = Some(locationOfGoods),
+                    PlaceOfLoading = Some(placeOfLoading),
+                    containerIndicator = Some(Number1)
                   )
                 )
+              )
 
-              navigator
-                .nextPage(CustomsOfficeIdentifierPage, updatedAnswers, departureId, NormalMode)
-                .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
-          }
+            navigator
+              .nextPage(CustomsOfficeIdentifierPage, updatedAnswers, departureId, NormalMode)
+              .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
         }
 
       "must go from CustomsOfficeIdentifierPage to Check Your Answers when: " +
         "Place of loading is present AND container indicator is NOT captured in IE170 AND " +
-        "is C521 AND limit date exists AND container indicator is present (in 13/15) AND security is 0 AND Mode of transport is 5" in {
-
-          forAll(arbitrary[UserAnswers], arbitrary[LocationOfGoodsType04], arbitrary[PlaceOfLoadingType], arbitrary[XMLGregorianCalendar]) {
-            (answers, locationOfGoods, placeOfLoading, limitDate) =>
-              val updatedAnswers = answers
-                .copy(departureData =
-                  answers.departureData.copy(
-                    Authorisation = Seq(AuthorisationType02(1, ACR, "")),
-                    TransitOperation = answers.departureData.TransitOperation.copy(
-                      security = NoSecurityDetails,
-                      limitDate = Some(limitDate)
-                    ),
-                    Consignment = answers.departureData.Consignment.copy(
-                      LocationOfGoods = Some(locationOfGoods),
-                      PlaceOfLoading = Some(placeOfLoading),
-                      containerIndicator = Some(Number1)
-                    )
-                  )
+        "is C521 AND limit date exists AND container indicator is present (in 13/15) AND security is 0 AND Mode of transport is 5" in
+        forAll(
+          arbitrary[UserAnswers],
+          arbitrary[LocationOfGoodsType04],
+          arbitrary[PlaceOfLoadingType],
+          arbitrary[XMLGregorianCalendar]
+        ) { (answers, locationOfGoods, placeOfLoading, limitDate) =>
+          val updatedAnswers = answers
+            .copy(departureData =
+              answers.departureData.copy(
+                Authorisation = Seq(AuthorisationType02(1, ACR, "")),
+                TransitOperation = answers.departureData.TransitOperation.copy(
+                  security = NoSecurityDetails,
+                  limitDate = Some(limitDate)
+                ),
+                Consignment = answers.departureData.Consignment.copy(
+                  LocationOfGoods = Some(locationOfGoods),
+                  PlaceOfLoading = Some(placeOfLoading),
+                  containerIndicator = Some(Number1)
                 )
+              )
+            )
 
-              navigator
-                .nextPage(CustomsOfficeIdentifierPage, updatedAnswers, departureId, NormalMode)
-                .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
-          }
+          navigator
+            .nextPage(CustomsOfficeIdentifierPage, updatedAnswers, departureId, NormalMode)
+            .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
         }
 
       "must go from CustomsOfficeIdentifierPage to Check Your Answers when: " +
         "Place of loading is present AND container indicator is NOT captured in IE170 AND " +
-        "is C521 AND container indicator is present (in 13/15) AND security is 0 AND Mode of transport is 4" in {
-
-          forAll(arbitrary[UserAnswers], arbitrary[LocationOfGoodsType04], arbitrary[PlaceOfLoadingType], arbitrary[XMLGregorianCalendar]) {
-            (answers, locationOfGoods, placeOfLoading, limitDate) =>
-              val updatedAnswers = answers
-                .setValue(ContainerIndicatorPage, None)
-                .copy(departureData =
-                  answers.departureData.copy(
-                    Authorisation = Seq(AuthorisationType02(1, ACR, "")),
-                    TransitOperation = answers.departureData.TransitOperation.copy(
-                      security = NoSecurityDetails,
-                      limitDate = Some(limitDate)
-                    ),
-                    Consignment = answers.departureData.Consignment.copy(
-                      LocationOfGoods = Some(locationOfGoods),
-                      PlaceOfLoading = Some(placeOfLoading),
-                      containerIndicator = Some(Number1)
-                    )
-                  )
+        "is C521 AND container indicator is present (in 13/15) AND security is 0 AND Mode of transport is 4" in
+        forAll(
+          arbitrary[UserAnswers],
+          arbitrary[LocationOfGoodsType04],
+          arbitrary[PlaceOfLoadingType],
+          arbitrary[XMLGregorianCalendar]
+        ) { (answers, locationOfGoods, placeOfLoading, limitDate) =>
+          val updatedAnswers = answers
+            .setValue(ContainerIndicatorPage, None)
+            .copy(departureData =
+              answers.departureData.copy(
+                Authorisation = Seq(AuthorisationType02(1, ACR, "")),
+                TransitOperation = answers.departureData.TransitOperation.copy(
+                  security = NoSecurityDetails,
+                  limitDate = Some(limitDate)
+                ),
+                Consignment = answers.departureData.Consignment.copy(
+                  LocationOfGoods = Some(locationOfGoods),
+                  PlaceOfLoading = Some(placeOfLoading),
+                  containerIndicator = Some(Number1)
                 )
+              )
+            )
 
-              navigator
-                .nextPage(CustomsOfficeIdentifierPage, updatedAnswers, departureId, NormalMode)
-                .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
-          }
+          navigator
+            .nextPage(CustomsOfficeIdentifierPage, updatedAnswers, departureId, NormalMode)
+            .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
         }
 
       "must go from CustomsOfficeIdentifierPage to Check Your Answers when: " +
         "Place of loading is present AND container indicator is NOT captured in IE170 AND " +
-        "is C523 AND container indicator is present (in 13/15) AND security is 0 AND Mode of transport is 4" in {
-
-          forAll(arbitrary[UserAnswers], arbitrary[LocationOfGoodsType04], arbitrary[PlaceOfLoadingType]) {
-            (answers, locationOfGoods, placeOfLoading) =>
-              val updatedAnswers = answers
-                .setValue(ContainerIndicatorPage, None)
-                .setValue(BorderModeOfTransportPage, BorderMode(Air, "description"))
-                .copy(departureData =
-                  answers.departureData.copy(
-                    Authorisation = Seq(AuthorisationType02(1, SSE, "")),
-                    TransitOperation = answers.departureData.TransitOperation.copy(security = NoSecurityDetails),
-                    Consignment = answers.departureData.Consignment.copy(
-                      LocationOfGoods = Some(locationOfGoods),
-                      PlaceOfLoading = Some(placeOfLoading),
-                      containerIndicator = Some(Number1)
-                    )
+        "is C523 AND container indicator is present (in 13/15) AND security is 0 AND Mode of transport is 4" in
+        forAll(arbitrary[UserAnswers], arbitrary[LocationOfGoodsType04], arbitrary[PlaceOfLoadingType]) {
+          (answers, locationOfGoods, placeOfLoading) =>
+            val updatedAnswers = answers
+              .setValue(ContainerIndicatorPage, None)
+              .setValue(BorderModeOfTransportPage, BorderMode(Air, "description"))
+              .copy(departureData =
+                answers.departureData.copy(
+                  Authorisation = Seq(AuthorisationType02(1, SSE, "")),
+                  TransitOperation = answers.departureData.TransitOperation.copy(security = NoSecurityDetails),
+                  Consignment = answers.departureData.Consignment.copy(
+                    LocationOfGoods = Some(locationOfGoods),
+                    PlaceOfLoading = Some(placeOfLoading),
+                    containerIndicator = Some(Number1)
                   )
                 )
+              )
 
-              navigator
-                .nextPage(CustomsOfficeIdentifierPage, updatedAnswers, departureId, NormalMode)
-                .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
-          }
+            navigator
+              .nextPage(CustomsOfficeIdentifierPage, updatedAnswers, departureId, NormalMode)
+              .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
         }
 
       "must go from Phone Number Page to Check Your Answers when: " +
@@ -745,28 +741,25 @@ class LocationOfGoodsNavigatorSpec extends SpecBase with Generators {
         "Container indicator is not captured AND " +
         "Authorisation is not C521 AND " +
         "Transit Operation Security is not in {1, 2, 3} AND " +
-        "Consignment Container Indicator is present" in {
-
-          forAll(arbitrary[UserAnswers], arbitrary[PlaceOfLoadingType]) {
-            (answers, placeOfLoading) =>
-              val updatedAnswers = answers
-                .setValue(ContainerIndicatorPage, None)
-                .setValue(BorderModeOfTransportPage, BorderMode(Air, "description"))
-                .copy(departureData =
-                  answers.departureData.copy(
-                    Authorisation = Seq(AuthorisationType02(1, SSE, "")),
-                    TransitOperation = answers.departureData.TransitOperation.copy(security = NoSecurityDetails),
-                    Consignment = answers.departureData.Consignment.copy(
-                      containerIndicator = Some(Number1),
-                      PlaceOfLoading = Some(placeOfLoading)
-                    )
-                  )
+        "Consignment Container Indicator is present" in
+        forAll(arbitrary[UserAnswers], arbitrary[PlaceOfLoadingType]) { (answers, placeOfLoading) =>
+          val updatedAnswers = answers
+            .setValue(ContainerIndicatorPage, None)
+            .setValue(BorderModeOfTransportPage, BorderMode(Air, "description"))
+            .copy(departureData =
+              answers.departureData.copy(
+                Authorisation = Seq(AuthorisationType02(1, SSE, "")),
+                TransitOperation = answers.departureData.TransitOperation.copy(security = NoSecurityDetails),
+                Consignment = answers.departureData.Consignment.copy(
+                  containerIndicator = Some(Number1),
+                  PlaceOfLoading = Some(placeOfLoading)
                 )
+              )
+            )
 
-              navigator
-                .nextPage(PhoneNumberPage, updatedAnswers, departureId, NormalMode)
-                .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
-          }
+          navigator
+            .nextPage(PhoneNumberPage, updatedAnswers, departureId, NormalMode)
+            .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
         }
 
       "must go from Phone Number Page to Check Your Answers when: " +
@@ -775,30 +768,27 @@ class LocationOfGoodsNavigatorSpec extends SpecBase with Generators {
         "Authorisation is C521 AND " +
         "Transit Operation Limit Date is present AND " +
         "Transit Operation Security is not in {1, 2, 3} AND " +
-        "Consignment Container Indicator is present" in {
-
-          forAll(arbitrary[UserAnswers], arbitrary[PlaceOfLoadingType]) {
-            (answers, placeOfLoading) =>
-              val updatedAnswers = answers
-                .setValue(ContainerIndicatorPage, None)
-                .setValue(LimitDatePage, LocalDate.now())
-                .setValue(BorderModeOfTransportPage, BorderMode(Air, "description"))
-                .copy(departureData =
-                  answers.departureData.copy(
-                    Authorisation = Seq(AuthorisationType02(1, ACR, "")),
-                    TransitOperation =
-                      answers.departureData.TransitOperation.copy(security = NoSecurityDetails, limitDate = Some(XMLCalendar("2020-01-01T09:30:00"))),
-                    Consignment = answers.departureData.Consignment.copy(
-                      containerIndicator = Some(Number1),
-                      PlaceOfLoading = Some(placeOfLoading)
-                    )
-                  )
+        "Consignment Container Indicator is present" in
+        forAll(arbitrary[UserAnswers], arbitrary[PlaceOfLoadingType]) { (answers, placeOfLoading) =>
+          val updatedAnswers = answers
+            .setValue(ContainerIndicatorPage, None)
+            .setValue(LimitDatePage, LocalDate.now())
+            .setValue(BorderModeOfTransportPage, BorderMode(Air, "description"))
+            .copy(departureData =
+              answers.departureData.copy(
+                Authorisation = Seq(AuthorisationType02(1, ACR, "")),
+                TransitOperation = answers.departureData.TransitOperation
+                  .copy(security = NoSecurityDetails, limitDate = Some(XMLCalendar("2020-01-01T09:30:00"))),
+                Consignment = answers.departureData.Consignment.copy(
+                  containerIndicator = Some(Number1),
+                  PlaceOfLoading = Some(placeOfLoading)
                 )
+              )
+            )
 
-              navigator
-                .nextPage(PhoneNumberPage, updatedAnswers, departureId, NormalMode)
-                .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
-          }
+          navigator
+            .nextPage(PhoneNumberPage, updatedAnswers, departureId, NormalMode)
+            .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
         }
 
       "must go from AddContactYesNoPage to Check Your Answers when: " +
@@ -807,29 +797,26 @@ class LocationOfGoodsNavigatorSpec extends SpecBase with Generators {
         "Container indicator is not captured AND " +
         "Authorisation is not C521 AND " +
         "Transit Operation Security is not in {1, 2, 3} AND " +
-        "Consignment Container Indicator is present" in {
-
-          forAll(arbitrary[UserAnswers], arbitrary[PlaceOfLoadingType]) {
-            (answers, placeOfLoading) =>
-              val updatedAnswers = answers
-                .setValue(AddContactYesNoPage, false)
-                .setValue(ContainerIndicatorPage, None)
-                .setValue(BorderModeOfTransportPage, BorderMode(Air, "description"))
-                .copy(departureData =
-                  answers.departureData.copy(
-                    Authorisation = Seq(AuthorisationType02(1, SSE, "")),
-                    TransitOperation = answers.departureData.TransitOperation.copy(security = NoSecurityDetails),
-                    Consignment = answers.departureData.Consignment.copy(
-                      containerIndicator = Some(Number1),
-                      PlaceOfLoading = Some(placeOfLoading)
-                    )
-                  )
+        "Consignment Container Indicator is present" in
+        forAll(arbitrary[UserAnswers], arbitrary[PlaceOfLoadingType]) { (answers, placeOfLoading) =>
+          val updatedAnswers = answers
+            .setValue(AddContactYesNoPage, false)
+            .setValue(ContainerIndicatorPage, None)
+            .setValue(BorderModeOfTransportPage, BorderMode(Air, "description"))
+            .copy(departureData =
+              answers.departureData.copy(
+                Authorisation = Seq(AuthorisationType02(1, SSE, "")),
+                TransitOperation = answers.departureData.TransitOperation.copy(security = NoSecurityDetails),
+                Consignment = answers.departureData.Consignment.copy(
+                  containerIndicator = Some(Number1),
+                  PlaceOfLoading = Some(placeOfLoading)
                 )
+              )
+            )
 
-              navigator
-                .nextPage(AddContactYesNoPage, updatedAnswers, departureId, NormalMode)
-                .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
-          }
+          navigator
+            .nextPage(AddContactYesNoPage, updatedAnswers, departureId, NormalMode)
+            .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
         }
 
       "must go from AddContactYesNoPage to Check Your Answers when: " +
@@ -839,59 +826,59 @@ class LocationOfGoodsNavigatorSpec extends SpecBase with Generators {
         "Authorisation is C521 AND " +
         "Transit Operation Limit Date is present AND " +
         "Transit Operation Security is not in {1, 2, 3} AND " +
-        "Consignment Container Indicator is presentD" in {
-
-          forAll(arbitrary[UserAnswers], arbitrary[PlaceOfLoadingType]) {
-            (answers, placeOfLoading) =>
-              val updatedAnswers = answers
-                .setValue(AddContactYesNoPage, false)
-                .setValue(ContainerIndicatorPage, None)
-                .setValue(LimitDatePage, LocalDate.now())
-                .setValue(BorderModeOfTransportPage, BorderMode(Air, "description"))
-                .copy(departureData =
-                  answers.departureData.copy(
-                    Authorisation = Seq(AuthorisationType02(1, ACR, "")),
-                    TransitOperation =
-                      answers.departureData.TransitOperation.copy(security = NoSecurityDetails, limitDate = Some(XMLCalendar("2020-01-01T09:30:00"))),
-                    Consignment = answers.departureData.Consignment.copy(
-                      containerIndicator = Some(Number1),
-                      PlaceOfLoading = Some(placeOfLoading)
-                    )
-                  )
+        "Consignment Container Indicator is presentD" in
+        forAll(arbitrary[UserAnswers], arbitrary[PlaceOfLoadingType]) { (answers, placeOfLoading) =>
+          val updatedAnswers = answers
+            .setValue(AddContactYesNoPage, false)
+            .setValue(ContainerIndicatorPage, None)
+            .setValue(LimitDatePage, LocalDate.now())
+            .setValue(BorderModeOfTransportPage, BorderMode(Air, "description"))
+            .copy(departureData =
+              answers.departureData.copy(
+                Authorisation = Seq(AuthorisationType02(1, ACR, "")),
+                TransitOperation = answers.departureData.TransitOperation
+                  .copy(security = NoSecurityDetails, limitDate = Some(XMLCalendar("2020-01-01T09:30:00"))),
+                Consignment = answers.departureData.Consignment.copy(
+                  containerIndicator = Some(Number1),
+                  PlaceOfLoading = Some(placeOfLoading)
                 )
+              )
+            )
 
-              navigator
-                .nextPage(AddContactYesNoPage, updatedAnswers, departureId, NormalMode)
-                .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
-          }
+          navigator
+            .nextPage(AddContactYesNoPage, updatedAnswers, departureId, NormalMode)
+            .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
         }
 
       "must go from CustomsOfficeIdentifierPage to ContainerIdentificationNumberPage " +
         "when user hits 'Continue', " +
         "consignment contains LocationOfGoods, " +
         "Security is NoSecurityDetails, " +
-        "Container Indicator is true" in {
-          forAll(arbitrary[UserAnswers], arbitrary[LocationOfGoodsType04], arbitrary[PlaceOfLoadingType], arbitrary[XMLGregorianCalendar]) {
-            (answers, locationOfGoods, placeOfLoading, limitDate) =>
-              val updatedAnswers = answers
-                .copy(departureData =
-                  answers.departureData.copy(
-                    TransitOperation = answers.departureData.TransitOperation.copy(
-                      security = NoSecurityDetails,
-                      limitDate = Some(limitDate)
-                    ),
-                    Consignment = answers.departureData.Consignment.copy(
-                      LocationOfGoods = Some(locationOfGoods),
-                      containerIndicator = Some(Number1),
-                      PlaceOfLoading = Some(placeOfLoading)
-                    )
-                  )
+        "Container Indicator is true" in
+        forAll(
+          arbitrary[UserAnswers],
+          arbitrary[LocationOfGoodsType04],
+          arbitrary[PlaceOfLoadingType],
+          arbitrary[XMLGregorianCalendar]
+        ) { (answers, locationOfGoods, placeOfLoading, limitDate) =>
+          val updatedAnswers = answers
+            .copy(departureData =
+              answers.departureData.copy(
+                TransitOperation = answers.departureData.TransitOperation.copy(
+                  security = NoSecurityDetails,
+                  limitDate = Some(limitDate)
+                ),
+                Consignment = answers.departureData.Consignment.copy(
+                  LocationOfGoods = Some(locationOfGoods),
+                  containerIndicator = Some(Number1),
+                  PlaceOfLoading = Some(placeOfLoading)
                 )
+              )
+            )
 
-              navigator
-                .nextPage(CustomsOfficeIdentifierPage, updatedAnswers, departureId, NormalMode)
-                .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
-          }
+          navigator
+            .nextPage(CustomsOfficeIdentifierPage, updatedAnswers, departureId, NormalMode)
+            .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
         }
 
       "must go from CustomsOfficeIdentifierPage to check your answers" +
@@ -899,54 +886,50 @@ class LocationOfGoodsNavigatorSpec extends SpecBase with Generators {
         "auth is C521/simplified, " +
         "limit date is present, " +
         "Container indicator captured in IE013/IE015 " +
-        "and no security" in {
-          forAll(arbitrary[UserAnswers], arbitrary[PlaceOfLoadingType]) {
-            (answers, placeOfLoading) =>
-              val updatedAnswers = answers
-                .copy(departureData =
-                  answers.departureData.copy(
-                    TransitOperation = answers.departureData.TransitOperation.copy(
-                      security = NoSecurityDetails,
-                      limitDate = Some(XMLCalendar("2020-01-01T09:30:00"))
-                    ),
-                    Authorisation = Seq(AuthorisationType02(1, ACR, "")),
-                    Consignment = answers.departureData.Consignment.copy(
-                      PlaceOfLoading = Some(placeOfLoading),
-                      containerIndicator = Some(Number1)
-                    )
-                  )
+        "and no security" in
+        forAll(arbitrary[UserAnswers], arbitrary[PlaceOfLoadingType]) { (answers, placeOfLoading) =>
+          val updatedAnswers = answers
+            .copy(departureData =
+              answers.departureData.copy(
+                TransitOperation = answers.departureData.TransitOperation.copy(
+                  security = NoSecurityDetails,
+                  limitDate = Some(XMLCalendar("2020-01-01T09:30:00"))
+                ),
+                Authorisation = Seq(AuthorisationType02(1, ACR, "")),
+                Consignment = answers.departureData.Consignment.copy(
+                  PlaceOfLoading = Some(placeOfLoading),
+                  containerIndicator = Some(Number1)
                 )
-                .setValue(LimitDatePage, LocalDate.now())
+              )
+            )
+            .setValue(LimitDatePage, LocalDate.now())
 
-              navigator
-                .nextPage(CustomsOfficeIdentifierPage, updatedAnswers, departureId, NormalMode)
-                .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
-          }
+          navigator
+            .nextPage(CustomsOfficeIdentifierPage, updatedAnswers, departureId, NormalMode)
+            .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
         }
 
       "must go from CustomsOfficeIdentifierPage to check your answers" +
         "when place of loading is present, " +
         "auth is not C521/simplified, " +
         "Container indicator captured in IE013/IE015 " +
-        "and no security" in {
-          forAll(arbitrary[UserAnswers], arbitrary[PlaceOfLoadingType]) {
-            (answers, placeOfLoading) =>
-              val updatedAnswers = answers
-                .copy(departureData =
-                  answers.departureData.copy(
-                    TransitOperation = answers.departureData.TransitOperation.copy(security = NoSecurityDetails),
-                    Authorisation = Seq(AuthorisationType02(1, SSE, "")),
-                    Consignment = answers.departureData.Consignment.copy(
-                      PlaceOfLoading = Some(placeOfLoading),
-                      containerIndicator = Some(Number1)
-                    )
-                  )
+        "and no security" in
+        forAll(arbitrary[UserAnswers], arbitrary[PlaceOfLoadingType]) { (answers, placeOfLoading) =>
+          val updatedAnswers = answers
+            .copy(departureData =
+              answers.departureData.copy(
+                TransitOperation = answers.departureData.TransitOperation.copy(security = NoSecurityDetails),
+                Authorisation = Seq(AuthorisationType02(1, SSE, "")),
+                Consignment = answers.departureData.Consignment.copy(
+                  PlaceOfLoading = Some(placeOfLoading),
+                  containerIndicator = Some(Number1)
                 )
+              )
+            )
 
-              navigator
-                .nextPage(CustomsOfficeIdentifierPage, updatedAnswers, departureId, NormalMode)
-                .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
-          }
+          navigator
+            .nextPage(CustomsOfficeIdentifierPage, updatedAnswers, departureId, NormalMode)
+            .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
         }
     }
 
@@ -973,208 +956,179 @@ class LocationOfGoodsNavigatorSpec extends SpecBase with Generators {
         }
       }
 
-      "must go from limit date page to Check Your Answers" in {
-        forAll(arbitrary[UserAnswers]) {
-          answers =>
-            navigator
-              .nextPage(LimitDatePage, answers, departureId, CheckMode)
-              .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
+      "must go from limit date page to Check Your Answers" in
+        forAll(arbitrary[UserAnswers]) { answers =>
+          navigator
+            .nextPage(LimitDatePage, answers, departureId, CheckMode)
+            .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
         }
 
-      }
-
-      "must go from LocationTypePage to IdentificationPage" in {
-        forAll(arbitrary[UserAnswers]) {
-          answers =>
-            navigator
-              .nextPage(LocationTypePage, answers, departureId, CheckMode)
-              .mustEqual(IdentificationPage.route(answers, departureId, CheckMode).value)
+      "must go from LocationTypePage to IdentificationPage" in
+        forAll(arbitrary[UserAnswers]) { answers =>
+          navigator
+            .nextPage(LocationTypePage, answers, departureId, CheckMode)
+            .mustEqual(IdentificationPage.route(answers, departureId, CheckMode).value)
         }
 
-      }
-
-      "must go from IdentificationPage to appropriate route page" in {
-        forAll(arbitrary[UserAnswers]) {
-          answers =>
-            val updatedAnswers = answers.setValue(IdentificationPage, LocationOfGoodsIdentification(CoordinatesIdentifier, s"$CoordinatesIdentifier - desc"))
-            navigator
-              .nextPage(IdentificationPage, updatedAnswers, departureId, CheckMode)
-              .mustEqual(controllers.locationOfGoods.routes.CoordinatesController.onPageLoad(departureId, CheckMode))
+      "must go from IdentificationPage to appropriate route page" in
+        forAll(arbitrary[UserAnswers]) { answers =>
+          val updatedAnswers = answers.setValue(
+            IdentificationPage,
+            LocationOfGoodsIdentification(CoordinatesIdentifier, s"$CoordinatesIdentifier - desc")
+          )
+          navigator
+            .nextPage(IdentificationPage, updatedAnswers, departureId, CheckMode)
+            .mustEqual(controllers.locationOfGoods.routes.CoordinatesController.onPageLoad(departureId, CheckMode))
         }
 
-      }
-
-      "must go from AuthorisationNumberPage to add identifier page" in {
-        forAll(arbitrary[UserAnswers]) {
-          answers =>
-            navigator
-              .nextPage(AuthorisationNumberPage, answers, departureId, CheckMode)
-              .mustEqual(controllers.locationOfGoods.routes.AddIdentifierYesNoController.onPageLoad(departureId, CheckMode))
+      "must go from AuthorisationNumberPage to add identifier page" in
+        forAll(arbitrary[UserAnswers]) { answers =>
+          navigator
+            .nextPage(AuthorisationNumberPage, answers, departureId, CheckMode)
+            .mustEqual(
+              controllers.locationOfGoods.routes.AddIdentifierYesNoController.onPageLoad(departureId, CheckMode)
+            )
         }
-      }
 
       "must go from AddIdentifierYesNoPage" - {
-        "to AdditionalIdentifierPage if answer is Yes and AdditionalIdentifierPage doesn't exist" in {
-          forAll(arbitrary[UserAnswers]) {
-            answers =>
-              (for {
-                updatedAnswers                         <- answers.set(AddIdentifierYesNoPage, true)
-                answersWithoutAdditionalIdentifierPage <- updatedAnswers.remove(AdditionalIdentifierPage)
-              } yield navigator
-                .nextPage(AddIdentifierYesNoPage, answersWithoutAdditionalIdentifierPage, departureId, CheckMode)
-                .mustEqual(controllers.locationOfGoods.routes.AdditionalIdentifierController.onPageLoad(departureId, CheckMode))).get
+        "to AdditionalIdentifierPage if answer is Yes and AdditionalIdentifierPage doesn't exist" in
+          forAll(arbitrary[UserAnswers]) { answers =>
+            (for {
+              updatedAnswers                         <- answers.set(AddIdentifierYesNoPage, true)
+              answersWithoutAdditionalIdentifierPage <- updatedAnswers.remove(AdditionalIdentifierPage)
+            } yield navigator
+              .nextPage(AddIdentifierYesNoPage, answersWithoutAdditionalIdentifierPage, departureId, CheckMode)
+              .mustEqual(
+                controllers.locationOfGoods.routes.AdditionalIdentifierController.onPageLoad(departureId, CheckMode)
+              )).get
           }
-        }
 
-        "to CYA page if answer is Yes but AdditionalIdentifierPage already exists" in {
-          forAll(arbitrary[UserAnswers]) {
-            answers =>
-              (for {
-                updatedAnswers                      <- answers.set(AddIdentifierYesNoPage, true)
-                answersWithAdditionalIdentifierPage <- updatedAnswers.set(AdditionalIdentifierPage, "identifier")
-              } yield navigator
-                .nextPage(AddIdentifierYesNoPage, answersWithAdditionalIdentifierPage, departureId, CheckMode)
-                .mustEqual(controllers.locationOfGoods.routes.AdditionalIdentifierController.onPageLoad(departureId, CheckMode))).get
+        "to CYA page if answer is Yes but AdditionalIdentifierPage already exists" in
+          forAll(arbitrary[UserAnswers]) { answers =>
+            (for {
+              updatedAnswers                      <- answers.set(AddIdentifierYesNoPage, true)
+              answersWithAdditionalIdentifierPage <- updatedAnswers.set(AdditionalIdentifierPage, "identifier")
+            } yield navigator
+              .nextPage(AddIdentifierYesNoPage, answersWithAdditionalIdentifierPage, departureId, CheckMode)
+              .mustEqual(
+                controllers.locationOfGoods.routes.AdditionalIdentifierController.onPageLoad(departureId, CheckMode)
+              )).get
           }
-        }
-        "to AddContactYesNoPage if answer is No" in {
-          forAll(arbitrary[UserAnswers]) {
-            answers =>
-              answers
-                .set(AddIdentifierYesNoPage, false)
-                .map {
-                  updatedAnswers =>
-                    navigator
-                      .nextPage(AddIdentifierYesNoPage, updatedAnswers, departureId, CheckMode)
-                      .mustEqual(routes.AddContactYesNoController.onPageLoad(departureId, CheckMode))
-                }
-                .get
+        "to AddContactYesNoPage if answer is No" in
+          forAll(arbitrary[UserAnswers]) { answers =>
+            answers
+              .set(AddIdentifierYesNoPage, false)
+              .map { updatedAnswers =>
+                navigator
+                  .nextPage(AddIdentifierYesNoPage, updatedAnswers, departureId, CheckMode)
+                  .mustEqual(routes.AddContactYesNoController.onPageLoad(departureId, CheckMode))
+              }
+              .get
           }
-        }
       }
 
-      "must go from AdditionalIdentifierPage to AddContactYesNoPage" in {
-        forAll(arbitrary[UserAnswers]) {
-          answers =>
-            navigator
-              .nextPage(AdditionalIdentifierPage, answers, departureId, CheckMode)
-              .mustEqual(routes.AddContactYesNoController.onPageLoad(departureId, CheckMode))
+      "must go from AdditionalIdentifierPage to AddContactYesNoPage" in
+        forAll(arbitrary[UserAnswers]) { answers =>
+          navigator
+            .nextPage(AdditionalIdentifierPage, answers, departureId, CheckMode)
+            .mustEqual(routes.AddContactYesNoController.onPageLoad(departureId, CheckMode))
         }
-      }
 
-      "must go from UnLocodePage to AddContactYesNoPage" in {
-        forAll(arbitrary[UserAnswers]) {
-          answers =>
-            navigator
-              .nextPage(UnLocodePage, answers, departureId, CheckMode)
-              .mustEqual(routes.AddContactYesNoController.onPageLoad(departureId, CheckMode))
+      "must go from UnLocodePage to AddContactYesNoPage" in
+        forAll(arbitrary[UserAnswers]) { answers =>
+          navigator
+            .nextPage(UnLocodePage, answers, departureId, CheckMode)
+            .mustEqual(routes.AddContactYesNoController.onPageLoad(departureId, CheckMode))
         }
-      }
 
-      "must go from CustomsOfficeIdentifierPage to LimitDatePage when limit date does not exist" in {
-        forAll(arbitrary[UserAnswers], arbitrary[PlaceOfLoadingType]) {
-          (answers, placeOfLoading) =>
-            val updatedAnswers = answers.copy(
-              departureData = answers.departureData.copy(
-                Consignment = answers.departureData.Consignment.copy(
-                  PlaceOfLoading = Some(placeOfLoading)
-                ),
-                Authorisation = Seq(AuthorisationType02(1, ACR, ""))
-              )
+      "must go from CustomsOfficeIdentifierPage to LimitDatePage when limit date does not exist" in
+        forAll(arbitrary[UserAnswers], arbitrary[PlaceOfLoadingType]) { (answers, placeOfLoading) =>
+          val updatedAnswers = answers.copy(
+            departureData = answers.departureData.copy(
+              Consignment = answers.departureData.Consignment.copy(
+                PlaceOfLoading = Some(placeOfLoading)
+              ),
+              Authorisation = Seq(AuthorisationType02(1, ACR, ""))
             )
-            navigator
-              .nextPage(CustomsOfficeIdentifierPage, updatedAnswers, departureId, CheckMode)
-              .mustEqual(controllers.transport.routes.LimitDateController.onPageLoad(departureId, CheckMode))
+          )
+          navigator
+            .nextPage(CustomsOfficeIdentifierPage, updatedAnswers, departureId, CheckMode)
+            .mustEqual(controllers.transport.routes.LimitDateController.onPageLoad(departureId, CheckMode))
         }
-      }
 
-      "must go from EoriPage to add identifier page" in {
-        forAll(arbitrary[UserAnswers]) {
-          answers =>
-            navigator
-              .nextPage(EoriPage, answers, departureId, CheckMode)
-              .mustEqual(controllers.locationOfGoods.routes.AddIdentifierYesNoController.onPageLoad(departureId, CheckMode))
+      "must go from EoriPage to add identifier page" in
+        forAll(arbitrary[UserAnswers]) { answers =>
+          navigator
+            .nextPage(EoriPage, answers, departureId, CheckMode)
+            .mustEqual(
+              controllers.locationOfGoods.routes.AddIdentifierYesNoController.onPageLoad(departureId, CheckMode)
+            )
         }
-      }
 
-      "must go from CoordinatesPage to AddContactYesNoPage" in {
-        forAll(arbitrary[UserAnswers]) {
-          answers =>
-            navigator
-              .nextPage(CoordinatesPage, answers, departureId, CheckMode)
-              .mustEqual(routes.AddContactYesNoController.onPageLoad(departureId, CheckMode))
+      "must go from CoordinatesPage to AddContactYesNoPage" in
+        forAll(arbitrary[UserAnswers]) { answers =>
+          navigator
+            .nextPage(CoordinatesPage, answers, departureId, CheckMode)
+            .mustEqual(routes.AddContactYesNoController.onPageLoad(departureId, CheckMode))
         }
-      }
 
       "when on AddContactYesNoPage" - {
-        "must go from AddContactYesNoPage to check your answers page when no" in {
-          forAll(arbitrary[UserAnswers]) {
-            answers =>
-              val userAnswersSet = answers.setValue(AddContactYesNoPage, false)
-              navigator
-                .nextPage(AddContactYesNoPage, userAnswersSet, departureId, CheckMode)
-                .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
-          }
-
-        }
-        "must remove from userAnswers when AddContactYesNoPage is set to no" in {
-          forAll(arbitrary[UserAnswers]) {
-            answers =>
-              val ans = answers.setValue(PhoneNumberPage, "999").setValue(NamePage, "Bob")
-              (ans.data \ "locationOfGoods" \ "contact" \ "telephoneNumber").asOpt[String].isDefined mustEqual true
-              (ans.data \ "locationOfGoods" \ "contact" \ "name").asOpt[String].isDefined mustEqual true
-              val userAnswersSet = ans.setValue(AddContactYesNoPage, false)
-
-              userAnswersSet.get(CountryPage) must not be defined
-
-              (userAnswersSet.data \ "locationOfGoods" \ "contact" \ "telephoneNumber").asOpt[String].isDefined mustEqual false
-              (userAnswersSet.data \ "locationOfGoods" \ "contact" \ "name").asOpt[String].isDefined mustEqual false
-
-          }
-        }
-
-        "must go from AddContactYesNoPage to name page when yes" in {
-          forAll(arbitrary[UserAnswers]) {
-            answers =>
-              val userAnswersSet = answers.setValue(AddContactYesNoPage, true)
-              navigator
-                .nextPage(AddContactYesNoPage, userAnswersSet, departureId, CheckMode)
-                .mustEqual(controllers.locationOfGoods.contact.routes.NameController.onPageLoad(departureId, CheckMode))
-          }
-
-        }
-      }
-
-      "must go from PhoneNumberPage to check your answers page" in {
-        forAll(arbitrary[UserAnswers]) {
-          answers =>
+        "must go from AddContactYesNoPage to check your answers page when no" in
+          forAll(arbitrary[UserAnswers]) { answers =>
+            val userAnswersSet = answers.setValue(AddContactYesNoPage, false)
             navigator
-              .nextPage(PhoneNumberPage, answers, departureId, CheckMode)
+              .nextPage(AddContactYesNoPage, userAnswersSet, departureId, CheckMode)
               .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
-        }
+          }
 
-      }
+        "must remove from userAnswers when AddContactYesNoPage is set to no" in
+          forAll(arbitrary[UserAnswers]) { answers =>
+            val ans = answers.setValue(PhoneNumberPage, "999").setValue(NamePage, "Bob")
+            (ans.data \ "locationOfGoods" \ "contact" \ "telephoneNumber").asOpt[String].isDefined mustEqual true
+            (ans.data \ "locationOfGoods" \ "contact" \ "name").asOpt[String].isDefined mustEqual true
+            val userAnswersSet = ans.setValue(AddContactYesNoPage, false)
 
-      "must go from CountryPage to AddressPage" in {
-        forAll(arbitrary[UserAnswers]) {
-          answers =>
+            userAnswersSet.get(CountryPage) must not be defined
+
+            (userAnswersSet.data \ "locationOfGoods" \ "contact" \ "telephoneNumber")
+              .asOpt[String]
+              .isDefined mustEqual false
+            (userAnswersSet.data \ "locationOfGoods" \ "contact" \ "name").asOpt[String].isDefined mustEqual false
+
+          }
+
+        "must go from AddContactYesNoPage to name page when yes" in
+          forAll(arbitrary[UserAnswers]) { answers =>
+            val userAnswersSet = answers.setValue(AddContactYesNoPage, true)
             navigator
-              .nextPage(pages.locationOfGoods.CountryPage, answers, departureId, CheckMode)
-              .mustEqual(controllers.locationOfGoods.routes.AddressController.onPageLoad(departureId, CheckMode))
-        }
+              .nextPage(AddContactYesNoPage, userAnswersSet, departureId, CheckMode)
+              .mustEqual(controllers.locationOfGoods.contact.routes.NameController.onPageLoad(departureId, CheckMode))
+          }
 
       }
 
-      "must go from AddressPage to AddContactYesNoPage" in {
-        forAll(arbitrary[UserAnswers]) {
-          answers =>
-            navigator
-              .nextPage(AddressPage, answers, departureId, CheckMode)
-              .mustEqual(routes.AddContactYesNoController.onPageLoad(departureId, CheckMode))
+      "must go from PhoneNumberPage to check your answers page" in
+        forAll(arbitrary[UserAnswers]) { answers =>
+          navigator
+            .nextPage(PhoneNumberPage, answers, departureId, CheckMode)
+            .mustEqual(controllers.routes.CheckYourAnswersController.onPageLoad(departureId))
         }
 
-      }
+      "must go from CountryPage to AddressPage" in
+        forAll(arbitrary[UserAnswers]) { answers =>
+          navigator
+            .nextPage(pages.locationOfGoods.CountryPage, answers, departureId, CheckMode)
+            .mustEqual(controllers.locationOfGoods.routes.AddressController.onPageLoad(departureId, CheckMode))
+        }
+
+      "must go from AddressPage to AddContactYesNoPage" in
+        forAll(arbitrary[UserAnswers]) { answers =>
+          navigator
+            .nextPage(AddressPage, answers, departureId, CheckMode)
+            .mustEqual(routes.AddContactYesNoController.onPageLoad(departureId, CheckMode))
+        }
 
     }
   }
+
 }

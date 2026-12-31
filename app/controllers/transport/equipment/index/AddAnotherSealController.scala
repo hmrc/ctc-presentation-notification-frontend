@@ -36,14 +36,14 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class AddAnotherSealController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  actions: Actions,
-  formProvider: AddAnotherFormProvider,
-  navigatorProvider: SealGroupNavigatorProvider,
-  val controllerComponents: MessagesControllerComponents,
-  view: AddAnotherSealView,
-  viewModelProvider: AddAnotherSealViewModelProvider
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    actions: Actions,
+    formProvider: AddAnotherFormProvider,
+    navigatorProvider: SealGroupNavigatorProvider,
+    val controllerComponents: MessagesControllerComponents,
+    view: AddAnotherSealView,
+    viewModelProvider: AddAnotherSealViewModelProvider
 )(implicit config: FrontendAppConfig, ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
@@ -51,11 +51,15 @@ class AddAnotherSealController @Inject() (
   private def form(viewModel: AddAnotherSealViewModel): Form[Boolean] =
     formProvider(viewModel.prefix, viewModel.allowMore)
 
-  def onPageLoad(departureId: String, mode: Mode, equipmentIndex: Index): Action[AnyContent] = actions.requireData(departureId) {
-    implicit request =>
+  def onPageLoad(departureId: String, mode: Mode, equipmentIndex: Index): Action[AnyContent] =
+    actions.requireData(departureId) { implicit request =>
       val viewModel = viewModelProvider(request.userAnswers, departureId, mode, equipmentIndex)
       viewModel.count match {
-        case 0 => Redirect(controllers.transport.equipment.index.routes.AddSealYesNoController.onPageLoad(departureId, mode, equipmentIndex))
+        case 0 =>
+          Redirect(
+            controllers.transport.equipment.index.routes.AddSealYesNoController
+              .onPageLoad(departureId, mode, equipmentIndex)
+          )
         case _ =>
           val preparedForm = request.userAnswers.get(AddAnotherSealPage(equipmentIndex)) match {
             case None        => form(viewModel)
@@ -63,10 +67,10 @@ class AddAnotherSealController @Inject() (
           }
           Ok(view(preparedForm, viewModel))
       }
-  }
+    }
 
-  def onSubmit(departureId: String, mode: Mode, equipmentIndex: Index): Action[AnyContent] = actions.requireData(departureId).async {
-    implicit request =>
+  def onSubmit(departureId: String, mode: Mode, equipmentIndex: Index): Action[AnyContent] =
+    actions.requireData(departureId).async { implicit request =>
       val viewModel = viewModelProvider(request.userAnswers, departureId, mode, equipmentIndex)
       form(viewModel)
         .bindFromRequest()
@@ -74,14 +78,14 @@ class AddAnotherSealController @Inject() (
           formWithErrors => Future.successful(BadRequest(view(formWithErrors, viewModel))),
           value => redirect(mode, value, departureId, equipmentIndex, viewModel.nextIndex)
         )
-  }
+    }
 
   private def redirect(
-    mode: Mode,
-    value: Boolean,
-    departureId: String,
-    equipmentIndex: Index,
-    nextSealIndex: Index
+      mode: Mode,
+      value: Boolean,
+      departureId: String,
+      equipmentIndex: Index,
+      nextSealIndex: Index
   )(implicit request: MandatoryDataRequest[?]): Future[Result] =
     for {
       updatedAnswers <- Future.fromTry(request.userAnswers.set(AddAnotherSealPage(equipmentIndex), value))

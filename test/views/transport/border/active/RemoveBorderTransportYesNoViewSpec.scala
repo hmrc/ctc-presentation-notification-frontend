@@ -31,21 +31,23 @@ class RemoveBorderTransportYesNoViewSpec extends YesNoViewBehaviours {
   val insetText: Option[String] = Option(s"$identificationType - $identificationNumber")
 
   override def applyView(form: Form[Boolean]): HtmlFormat.Appendable =
-    injector.instanceOf[RemoveBorderTransportYesNoView].apply(form, departureId, NormalMode, index, insetText)(fakeRequest, messages)
+    injector
+      .instanceOf[RemoveBorderTransportYesNoView]
+      .apply(form, departureId, NormalMode, index, insetText)(fakeRequest, messages)
 
   override val prefix: String = "transport.border.active.removeBorderTransport"
 
-  behave like pageWithTitle(index.display)
+  behave.like(pageWithTitle(index.display))
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithSectionCaption("Border means of transport")
+  behave.like(pageWithSectionCaption("Border means of transport"))
 
-  behave like pageWithHeading(index.display)
+  behave.like(pageWithHeading(index.display))
 
-  behave like pageWithRadioItems(args = Seq(index.display))
+  behave.like(pageWithRadioItems(args = Seq(index.display)))
 
-  behave like pageWithInsetText(s"${identificationType.asString} - $identificationNumber")
+  behave.like(pageWithInsetText(s"${identificationType.asString} - $identificationNumber"))
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

@@ -30,25 +30,30 @@ class AddBorderMeansOfTransportYesNoPageSpec extends PageBehaviours {
 
     "cleanup" - {
       "when no selected" - {
-        "must remove ActiveBorderList in ie170" in {
-          forAll(arbitraryIdentificationActive.arbitrary, nonEmptyString, arbitraryNationality.arbitrary, arbitraryCustomsOffice.arbitrary, nonEmptyString) {
-            (identification, identificationNumber, nationality, customsOffice, conveyanceRefNumber) =>
-              val userAnswers = emptyUserAnswers
-                .setValue(AddBorderMeansOfTransportYesNoPage, true)
-                .setValue(IdentificationPage(activeIndex), identification)
-                .setValue(IdentificationNumberPage(activeIndex), identificationNumber)
-                .setValue(NationalityPage(activeIndex), nationality)
-                .setValue(CustomsOfficeActiveBorderPage(activeIndex), customsOffice)
-                .setValue(AddConveyanceReferenceYesNoPage(activeIndex), true)
-                .setValue(ConveyanceReferenceNumberPage(activeIndex), conveyanceRefNumber)
+        "must remove ActiveBorderList in ie170" in
+          forAll(
+            arbitraryIdentificationActive.arbitrary,
+            nonEmptyString,
+            arbitraryNationality.arbitrary,
+            arbitraryCustomsOffice.arbitrary,
+            nonEmptyString
+          ) { (identification, identificationNumber, nationality, customsOffice, conveyanceRefNumber) =>
+            val userAnswers = emptyUserAnswers
+              .setValue(AddBorderMeansOfTransportYesNoPage, true)
+              .setValue(IdentificationPage(activeIndex), identification)
+              .setValue(IdentificationNumberPage(activeIndex), identificationNumber)
+              .setValue(NationalityPage(activeIndex), nationality)
+              .setValue(CustomsOfficeActiveBorderPage(activeIndex), customsOffice)
+              .setValue(AddConveyanceReferenceYesNoPage(activeIndex), true)
+              .setValue(ConveyanceReferenceNumberPage(activeIndex), conveyanceRefNumber)
 
-              val result = userAnswers.setValue(AddBorderMeansOfTransportYesNoPage, false)
+            val result = userAnswers.setValue(AddBorderMeansOfTransportYesNoPage, false)
 
-              result.get(BorderActiveListSection) must not be defined
+            result.get(BorderActiveListSection) must not be defined
 
           }
-        }
       }
     }
   }
+
 }

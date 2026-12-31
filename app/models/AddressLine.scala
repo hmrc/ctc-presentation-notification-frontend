@@ -60,4 +60,5 @@ object AddressLine {
     override val length: Int   = 17
     override val regex: Regex  = alphaNumericWithSpacesRegex
   }
+
 }

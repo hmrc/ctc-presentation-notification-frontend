@@ -36,32 +36,40 @@ object AddAnotherSealViewModel {
 
   class AddAnotherSealViewModelProvider() {
 
-    def apply(userAnswers: UserAnswers, departureId: String, mode: Mode, equipmentIndex: Index): AddAnotherSealViewModel = {
+    def apply(
+        userAnswers: UserAnswers,
+        departureId: String,
+        mode: Mode,
+        equipmentIndex: Index
+    ): AddAnotherSealViewModel = {
 
       val listItems = userAnswers
         .get(SealsSection(equipmentIndex))
         .getOrElse(JsArray())
         .value
         .zipWithIndex
-        .flatMap {
-          case (_, i) =>
-            val sealIndex = Index(i)
-            userAnswers.get(SealIdentificationNumberPage(equipmentIndex, sealIndex)).map {
-              name =>
-                ListItem(
-                  name = name,
-                  changeUrl = routes.SealIdentificationNumberController.onPageLoad(departureId, mode, equipmentIndex, sealIndex).url,
-                  removeUrl = Some(routes.RemoveSealYesNoController.onPageLoad(departureId, mode, equipmentIndex, sealIndex).url)
-                )
-            }
+        .flatMap { case (_, i) =>
+          val sealIndex = Index(i)
+          userAnswers.get(SealIdentificationNumberPage(equipmentIndex, sealIndex)).map { name =>
+            ListItem(
+              name = name,
+              changeUrl =
+                routes.SealIdentificationNumberController.onPageLoad(departureId, mode, equipmentIndex, sealIndex).url,
+              removeUrl =
+                Some(routes.RemoveSealYesNoController.onPageLoad(departureId, mode, equipmentIndex, sealIndex).url)
+            )
+          }
         }
         .toSeq
         .checkRemoveLinks(userAnswers.get(AddSealYesNoPage(equipmentIndex)).isEmpty)
 
       new AddAnotherSealViewModel(
         listItems,
-        onSubmitCall = controllers.transport.equipment.index.routes.AddAnotherSealController.onSubmit(departureId, mode, equipmentIndex)
+        onSubmitCall = controllers.transport.equipment.index.routes.AddAnotherSealController
+          .onSubmit(departureId, mode, equipmentIndex)
       )
     }
+
   }
+
 }

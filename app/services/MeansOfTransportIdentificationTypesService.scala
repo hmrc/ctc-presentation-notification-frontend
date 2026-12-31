@@ -29,14 +29,13 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class MeansOfTransportIdentificationTypesService @Inject() (
-  referenceDataConnector: ReferenceDataConnector,
-  transportModeCodesService: TransportModeCodesService
+    referenceDataConnector: ReferenceDataConnector,
+    transportModeCodesService: TransportModeCodesService
 )(implicit ec: ExecutionContext) {
 
-  def getMeansOfTransportIdentificationTypes(inlandMode: Option[InlandMode])(implicit
-    hc: HeaderCarrier,
-    request: DataRequest[AnyContent]
-  ): Future[Seq[TransportMeansIdentification]] =
+  def getMeansOfTransportIdentificationTypes(
+      inlandMode: Option[InlandMode]
+  )(implicit hc: HeaderCarrier, request: DataRequest[AnyContent]): Future[Seq[TransportMeansIdentification]] =
     inlandMode match {
       case Some(InlandMode(_, _)) =>
         referenceDataConnector
@@ -63,11 +62,13 @@ class MeansOfTransportIdentificationTypesService @Inject() (
     referenceDataConnector.getMeansOfTransportIdentificationType(code).map(_.resolve())
 
   private def filter(
-    identificationTypes: Seq[TransportMeansIdentification],
-    inlandMode: Future[Option[InlandMode]]
+      identificationTypes: Seq[TransportMeansIdentification],
+      inlandMode: Future[Option[InlandMode]]
   ): Future[Seq[TransportMeansIdentification]] =
     inlandMode.map {
-      case Some(InlandMode(code, _)) if code != Fixed && code != Unknown => identificationTypes.filter(_.code.startsWith(code))
-      case _                                                             => identificationTypes.filterNot(_.code == UnknownIdentification)
+      case Some(InlandMode(code, _)) if code != Fixed && code != Unknown =>
+        identificationTypes.filter(_.code.startsWith(code))
+      case _ => identificationTypes.filterNot(_.code == UnknownIdentification)
     }
+
 }

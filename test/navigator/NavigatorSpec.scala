@@ -29,55 +29,56 @@ class NavigatorSpec extends SpecBase with Generators {
 
   val nonExhaustiveNavigator: Navigator = new Navigator {
 
-    override protected def normalRoutes(departureId: String, mode: Mode): PartialFunction[Page, UserAnswers => Option[Call]] = {
-      case page: QuestionPage[?] => _ => None
-    }
+    override protected def normalRoutes(
+        departureId: String,
+        mode: Mode
+    ): PartialFunction[Page, UserAnswers => Option[Call]] = { case page: QuestionPage[?] => _ => None }
 
-    override protected def checkRoutes(departureId: String, mode: Mode): PartialFunction[Page, UserAnswers => Option[Call]] = {
-      case page: QuestionPage[?] => _ => None
-    }
+    override protected def checkRoutes(
+        departureId: String,
+        mode: Mode
+    ): PartialFunction[Page, UserAnswers => Option[Call]] = { case page: QuestionPage[?] => _ => None }
   }
 
   val errorControllerNavigator: Navigator = new Navigator {
 
-    override protected def normalRoutes(departureId: String, mode: Mode): PartialFunction[Page, UserAnswers => Option[Call]] = {
-      case TestBadPage => _ => None
-    }
+    override protected def normalRoutes(
+        departureId: String,
+        mode: Mode
+    ): PartialFunction[Page, UserAnswers => Option[Call]] = { case TestBadPage => _ => None }
 
-    override protected def checkRoutes(departureId: String, mode: Mode): PartialFunction[Page, UserAnswers => Option[Call]] = {
-      case TestBadPage => _ => None
-    }
+    override protected def checkRoutes(
+        departureId: String,
+        mode: Mode
+    ): PartialFunction[Page, UserAnswers => Option[Call]] = { case TestBadPage => _ => None }
   }
 
   "Navigator" - {
 
     "in Normal mode" - {
       val mode = NormalMode
-      "must go to index page with bad navigation" in {
+      "must go to index page with bad navigation" in
         nonExhaustiveNavigator
           .nextPage(TestBadPage, emptyUserAnswers, departureId, mode)
           .mustEqual(controllers.routes.IndexController.redirect(departureId))
-      }
-      "must go to the error controller when the route returns a None for the page" in {
+      "must go to the error controller when the route returns a None for the page" in
         errorControllerNavigator
           .nextPage(TestBadPage, emptyUserAnswers, departureId, mode)
           .mustEqual(controllers.routes.ErrorController.technicalDifficulties())
-      }
 
     }
 
     "in Check mode" - {
       val mode = CheckMode
-      "must go to index page with bad navigation" in {
+      "must go to index page with bad navigation" in
         nonExhaustiveNavigator
           .nextPage(TestBadPage, emptyUserAnswers, departureId, mode)
           .mustEqual(controllers.routes.IndexController.redirect(departureId))
-      }
-      "must go to the error controller when the route returns a None for the page" in {
+      "must go to the error controller when the route returns a None for the page" in
         errorControllerNavigator
           .nextPage(TestBadPage, emptyUserAnswers, departureId, mode)
           .mustEqual(controllers.routes.ErrorController.technicalDifficulties())
-      }
     }
   }
+
 }

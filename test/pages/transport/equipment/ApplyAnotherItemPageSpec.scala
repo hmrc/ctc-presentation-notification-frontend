@@ -29,4 +29,5 @@ class ApplyAnotherItemPageSpec extends PageBehaviours {
 
     beRemovable[Boolean](ApplyAnotherItemPage(equipmentIndex))
   }
+
 }

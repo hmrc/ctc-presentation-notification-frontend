@@ -25,4 +25,5 @@ case class TransportMeans(identificationType: TransportMeansIdentification, iden
     case Some(value) => s"${identificationType.asString} - $value"
     case None        => identificationType.asString
   }
+
 }

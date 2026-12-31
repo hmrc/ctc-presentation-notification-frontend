@@ -25,6 +25,7 @@ sealed trait Mode {
     case NormalMode => false
     case CheckMode  => true
   }
+
 }
 
 case object NormalMode extends Mode {
@@ -38,7 +39,5 @@ case object CheckMode extends Mode {
 object Mode {
   implicit val jsLiteral: JavascriptLiteral[Mode] = (mode: Mode) => s""""$mode""""
 
-  implicit def writes[T <: Mode]: Writes[T] = Writes {
-    mode => JsString(mode.toString)
-  }
+  implicit def writes[T <: Mode]: Writes[T] = Writes(mode => JsString(mode.toString))
 }

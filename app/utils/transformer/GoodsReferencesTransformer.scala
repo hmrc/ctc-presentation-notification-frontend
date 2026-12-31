@@ -26,12 +26,12 @@ import scala.concurrent.{ExecutionContext, Future}
 class GoodsReferencesTransformer @Inject() (implicit ec: ExecutionContext) extends PageTransformer {
 
   def transform(
-    goodsReferences: Seq[GoodsReferenceType01],
-    equipmentIndex: Index
+      goodsReferences: Seq[GoodsReferenceType01],
+      equipmentIndex: Index
   ): UserAnswers => Future[UserAnswers] =
-    goodsReferences.mapWithSets {
-      (value, itemIndex) => userAnswers =>
-        val item = userAnswers.departureData.items.find(_.declarationGoodsItemNumber == value.declarationGoodsItemNumber)
-        set(ItemPage(equipmentIndex, itemIndex), item).apply(userAnswers)
+    goodsReferences.mapWithSets { (value, itemIndex) => userAnswers =>
+      val item = userAnswers.departureData.items.find(_.declarationGoodsItemNumber == value.declarationGoodsItemNumber)
+      set(ItemPage(equipmentIndex, itemIndex), item).apply(userAnswers)
     }
+
 }

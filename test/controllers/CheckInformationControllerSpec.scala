@@ -40,4 +40,5 @@ class CheckInformationControllerSpec extends SpecBase with AppWithDefaultMockFix
       contentAsString(result) mustEqual view(lrn.value, departureId)(request, messages).toString
     }
   }
+
 }

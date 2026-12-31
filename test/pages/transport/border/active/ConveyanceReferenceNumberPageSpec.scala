@@ -28,4 +28,5 @@ class ConveyanceReferenceNumberPageSpec extends PageBehaviours {
 
     beRemovable[String](ConveyanceReferenceNumberPage(index))
   }
+
 }

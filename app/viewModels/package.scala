@@ -30,6 +30,7 @@ package object viewModels {
         case head :: Nil if predicate => Seq(head.copy(removeUrl = None))
         case _                        => value
       }
+
   }
 
   implicit class RichSummaryListRowOption(row: Option[SummaryListRow]) {
@@ -41,4 +42,5 @@ package object viewModels {
 
     def toSeq: Seq[Section] = Seq(section)
   }
+
 }

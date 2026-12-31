@@ -26,10 +26,10 @@ import uk.gov.hmrc.govukfrontend.views.Aliases.SummaryListRow
 import viewModels.{Link, Section}
 
 class DepartureTransportMeansAnswersHelper(
-  userAnswers: UserAnswers,
-  departureId: String,
-  mode: Mode,
-  transportIndex: Index
+    userAnswers: UserAnswers,
+    departureId: String,
+    mode: Mode,
+    transportIndex: Index
 )(implicit messages: Messages)
     extends AnswersHelper(userAnswers, departureId, mode) {
 
@@ -70,7 +70,9 @@ class DepartureTransportMeansAnswersHelper(
       Link(
         id = "add-or-remove-departure-transport-means",
         text = messages("checkYourAnswers.departureTransportMeans.addOrRemove"),
-        href = controllers.transport.departureTransportMeans.routes.AddAnotherTransportMeansController.onPageLoad(departureId, mode).url
+        href = controllers.transport.departureTransportMeans.routes.AddAnotherTransportMeansController
+          .onPageLoad(departureId, mode)
+          .url
       )
     )
 
@@ -83,4 +85,5 @@ class DepartureTransportMeansAnswersHelper(
       addAnotherLink = if (lastIndex == transportIndex) addOrRemoveDepartureTransportsMeans() else None
     )
   }
+
 }
